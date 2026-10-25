@@ -54,8 +54,8 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
     private val density = resources.displayMetrics.density.toDouble()
 
     private val params = FableSolParams().also { FableSolTuning.applyStored(context, it) }
-    private val sim = FableSolSimulation(params)
     private val mapper = FableSolFeatureMapper(params)
+    private val sim = mapper.createSimulation()
 
     private var c1Base = FableSolColor.fromColor(Color.parseColor("#F02A4B"))
     private var c2Base = FableSolLayerColorPolicy.baseColors(c1Base, null).end
@@ -342,6 +342,17 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
     internal fun clearPendingAudio() {
         audioInbox.clear()
     }
+    private var transparentEnvironment = false
+    internal fun setOverlayMode(enabled: Boolean) { transparentEnvironment = enabled; invalidate() }
+    private var contentOffsetDp = 0f
+    internal fun setContentVerticalOffsetDp(value: Float) {
+        contentOffsetDp = value
+        if (width > 0 && height > 0) {
+            sim.setRenderViewportDp(width / density, height / density, transparentEnvironment, value.toDouble())
+            if (transparentEnvironment) sim.update(0.0)
+        }
+        invalidate()
+    }
 
     // ------------------------------------------------------------------ 帧循环
     override fun onDraw(canvas: Canvas) {
@@ -466,9 +477,10 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (w > 0 && density > 0.0) {
+        if (w > 0 && h > 0 && density > 0.0) {
             // 必须使用布局系统最终测得的 View 宽度；XML 280dp/TimelyClockView 只参与上游测量。
-            sim.setContainerWidthDp(w / density)
+            sim.setRenderViewportDp(w / density, h / density, transparentEnvironment, contentOffsetDp.toDouble())
+            if (transparentEnvironment) sim.update(0.0)
         }
         // attach 常先于首次 layout：onAttachedToWindow 时宽高仍为 0，帧循环不会启动。
         // 首次拿到有效尺寸后必须再次尝试，否则只会留下布局触发的那一张静止画面。
@@ -510,7 +522,7 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
             sim.moodBright,
             breath
         )
-        drawEnvironment(canvas, w, h)
+        if (!transparentEnvironment) drawEnvironment(canvas, w, h)
 
         val continuous = params.get("surface2d_on") >= 0.5
         val info = if (continuous) sim.continuousRenderInfo() else sim.renderInfo()
@@ -528,16 +540,17 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
                 surfaceSourceFraction[j] = fraction
                 surfaceSourceUDp[j] = sim.uGrid[index] * (1.0 - fraction) +
                     sim.uGrid[index + 1] * fraction
-                surfaceHermiteWeights.update(j, fraction, FableSolSpec.DX_DP)
+                surfaceHermiteWeights.update(j, fraction, sim.gridSpacingDp)
                 xsPx[j] = surfaceSourceUDp[j] * density
             }
         } else {
             for (j in 0 until cnt) xsPx[j] = sim.uGrid[i0 + j] * density
         }
-        val fillBottom = hG / 2.0 * density + FILL_EXTRA_DP * density
+        val fillBottom = if (transparentEnvironment) sim.coveredFillBottomDp(hG / 2.0 + FILL_EXTRA_DP) * density
+            else hG / 2.0 * density + FILL_EXTRA_DP * density
 
         val save = canvas.save()
-        canvas.translate(w / 2f, h / 2f)
+        canvas.translate(w / 2f, h / 2f + contentOffsetDp * density.toFloat())
         canvas.rotate(-Math.toDegrees(info.thetaRad).toFloat())
         poolPhase = (poolPhase + 1) % 3  // 三帧轮换防跨帧位图别名
         dataBitmapIdx = 0  // 位图池按帧复位（必须在层循环之前——填充与软带都会取用）

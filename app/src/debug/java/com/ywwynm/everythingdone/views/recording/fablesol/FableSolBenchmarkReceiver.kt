@@ -26,11 +26,24 @@ class FableSolBenchmarkReceiver : BroadcastReceiver() {
         val dumpTag = intent.getStringExtra("dump")
         Thread({
             try {
+                if (intent.getBooleanExtra("validateField", false)) {
+                    val result = FableSolNativeFieldParity.run()
+                    java.io.File(appContext.getExternalFilesDir(null), "fablesol_frames_$dumpTag/field-parity.json").also {
+                        it.parentFile?.mkdirs(); it.writeText(result.toString(2))
+                    }
+                    return@Thread
+                }
                 FableSolOffscreenBenchmark.run(
-                    appContext, frames, fps, hdr, width, height, dumpTag
+                    appContext, frames, fps, hdr, width, height, dumpTag,
+                    intent.getBooleanExtra("validateGlare", false),
+                    intent.getBooleanExtra("overlay", false), intent.getFloatExtra("angle", 0f).toDouble(),
+                    intent.getBooleanExtra("validateScene", false), intent.getBooleanExtra("sceneReferenceOnly", false)
                 )
             } catch (error: Throwable) {
                 Log.e("FableSolBench", "offscreen benchmark failed", error)
+                if (dumpTag != null) java.io.File(appContext.getExternalFilesDir(null), "fablesol_frames_$dumpTag/error.txt").also {
+                    it.parentFile?.mkdirs(); it.writeText(error.stackTraceToString())
+                }
             }
         }, "FableSolBench").start()
     }

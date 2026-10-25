@@ -18,7 +18,8 @@ class FableSolGlRenderTargetSourceTest {
         assertTrue(drawFrame.contains("drawEnvironmentTo(preWaterFramebufferId)"))
         // MSAA 时场景画进多重采样目标，再 resolve 进单采样 sceneFramebufferId；pre-water 始终单采样。
         // 两目标独立与折射采样源不变的契约必须继续成立。
-        assertTrue(drawFrame.contains("drawEnvironmentTo(sceneDrawFramebufferId)"))
+        // 首页仅让可见场景天空透明，折射背景仍完整绘制且独立。
+        assertTrue(drawFrame.contains("drawEnvironmentTo(sceneDrawFramebufferId, transparent = overlayMode)"))
         assertTrue(
             drawFrame.contains(
                 "if (sceneSamples > 1) sceneMsaaFramebufferId else sceneFramebufferId"

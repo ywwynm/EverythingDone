@@ -16,6 +16,9 @@ import java.util.Locale
  */
 internal class FableSolPerformanceMonitor(context: Context) {
 
+    /** Debug 技术原型的轻量观测；回调在 GL 线程，不能执行 IO 或更新 View。 */
+    @Volatile var onPrototypeGlFrame: ((intervalMs: Double, workMs: Double) -> Unit)? = null
+
     private val appContext = context.applicationContext
     private val frameWindows = Array(FRAME_METRIC_NAMES.size) { FableSolMetricWindow(WINDOW_SIZE) }
     private val drawWindows = Array(DRAW_STAGE_NAMES.size) { FableSolMetricWindow(WINDOW_SIZE) }
@@ -180,6 +183,10 @@ internal class FableSolPerformanceMonitor(context: Context) {
 
         // 实际渲染帧率：用相邻 GL 帧的墙钟间隔滑动平均，供屏幕 HUD 直接显示。
         val nowNs = System.nanoTime()
+        onPrototypeGlFrame?.invoke(
+            if (lastGlFrameNs == 0L) 0.0 else (nowNs - lastGlFrameNs) / NS_PER_MS,
+            (drainNs + physicsNs + buildNs + drawNs + swapNs) / NS_PER_MS
+        )
         if (lastGlFrameNs != 0L) {
             val deltaMs = (nowNs - lastGlFrameNs) / NS_PER_MS
             if (deltaMs > 0.0 && deltaMs < 500.0) glIntervalWindow.add(deltaMs)

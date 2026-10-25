@@ -8,7 +8,9 @@ import kotlin.math.ln
  * 动态浪（对应 waves.py 的 DynamicWave）：1D 波动方程 heightfield（速度形式），
  * 能量注入 = 平滑位移 + 行波速度对。
  */
-class FableSolDynamicWave(private val n: Int, private val dx: Double) {
+class FableSolDynamicWave(private val n: Int, private var dx: Double) {
+
+    internal fun setGridSpacingDp(value: Double) { dx = value }
 
     @JvmField val u = DoubleArray(n)   // 高度偏移 dp
     @JvmField val v = DoubleArray(n)   // 垂直速度 dp/s

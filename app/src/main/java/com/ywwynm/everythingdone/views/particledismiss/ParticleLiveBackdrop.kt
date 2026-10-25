@@ -28,7 +28,7 @@ internal class ParticleLiveBackdrop(private val root: ViewGroup, private val exc
         HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE)
     private var nodes = emptyList<RenderNode>()
     private val contentCache = ParticleViewCaptureTree.Cache()
-    private var closed = false
+    @Volatile private var closed = false
     private var active = false
     private var rendering = false
     private var first: ((Boolean) -> Unit)? = null
@@ -37,7 +37,7 @@ internal class ParticleLiveBackdrop(private val root: ViewGroup, private val exc
     private var requestedNanos = 0L
     private val retainedImages = java.util.concurrent.atomic.AtomicInteger()
     @Volatile private var readerClosing = false
-    private val timeout = Runnable { fail() }
+    private val timeout = Runnable { fail("capture_timeout") }
     private val preDraw = ViewTreeObserver.OnPreDrawListener {
         if (active && !rendering && !closed) capture()
         true
@@ -50,32 +50,62 @@ internal class ParticleLiveBackdrop(private val root: ViewGroup, private val exc
         node.setPosition(0, 0, root.width, root.height)
         renderer.setContentRoot(node)
         ParticleWindowLighting.apply(renderer, root)
-        reader.setOnImageAvailableListener({ images ->
-            var acquired: android.media.Image? = null
-            val bitmap = runCatching {
-                images.acquireLatestImage()?.let { image ->
-                    acquired = image
-                    retainedImages.incrementAndGet()
-                    if (Build.VERSION.SDK_INT >= 33 && !image.fence.await(Duration.ofMillis(700))) null
-                    else image.hardwareBuffer?.use { Bitmap.wrapHardwareBuffer(it, null) }
+        var pendingImage = false
+        lateinit var consumeImage: () -> Unit
+        consumeImage = consume@{
+            if (readerClosing) return@consume
+            // HWUI 的波纹可自行产生后续帧。通知端也要限制租约，给 acquireLatestImage 留出槽位。
+            if (retainedImages.get() >= 2) {
+                pendingImage = true
+                diagnostic?.event("live_backdrop_image_backpressure")
+                return@consume
+            }
+            pendingImage = false
+            val acquired = runCatching { reader.acquireLatestImage() }
+            val held = acquired.getOrNull()
+            if (held == null) {
+                // acquireLatestImage 会一并消费旧帧，已排队的逐帧通知可能因此取不到图像。
+                // 这不是捕获失败；保留正在上传的有效帧与原超时，继续等待下一帧。
+                if (acquired.isFailure) main.post {
+                    diagnostic?.event("live_backdrop_acquire_failed", mapOf("error" to acquired.exceptionOrNull().toString()))
+                    if (!closed) fail("image_acquire")
                 }
-            }.getOrNull()
-            val held = acquired
+                else diagnostic?.event("live_backdrop_empty_notification")
+                return@consume
+            }
+            retainedImages.incrementAndGet()
+            var fenceReady = true
+            val wrapped = runCatching {
+                fenceReady = Build.VERSION.SDK_INT < 33 || held.fence.await(Duration.ofMillis(700))
+                if (!fenceReady) null
+                else held.hardwareBuffer?.use { Bitmap.wrapHardwareBuffer(it, null) }
+            }
+            val bitmap = wrapped.getOrNull()
             val release = {
-                if (held != null) {
-                    held.close()
-                    if (retainedImages.decrementAndGet() == 0 && readerClosing) worker.post { reader.close() }
-                    main.post { if (!closed && !rendering && first != null) capture() }
+                held.close()
+                retainedImages.decrementAndGet()
+                worker.post {
+                    if (readerClosing) {
+                        if (retainedImages.get() == 0) reader.close()
+                    } else if (pendingImage) consumeImage()
                 }
+                main.post { if (!closed && !rendering && first != null) capture() }
                 Unit
             }
-            main.post {
-                if (closed) { bitmap?.recycle(); release() }
-                else if (bitmap == null) { release(); fail() }
-                else window.uploadGlImage(layer, bitmap, 0f, 0f, 1f, release) { ready ->
+            if (closed) { bitmap?.recycle(); release() }
+            else if (bitmap == null) {
+                main.post {
+                    diagnostic?.event("live_backdrop_image_failed", mapOf("fenceReady" to fenceReady,
+                        "error" to wrapped.exceptionOrNull().toString()))
+                    release(); if (!closed) fail("image_wrap")
+                }
+            } else {
+                // 消费与归还缓冲不能等待主线程：它可能正等待同一 RenderThread 的 syncAndDraw。
+                // uploadGlImage 直接排入 GL 线程，完成回调仍由窗口切回主线程。
+                window.uploadGlImage(layer, bitmap, 0f, 0f, 1f, release) { ready ->
                     rendering = false; main.removeCallbacks(timeout)
                     if (!closed) {
-                        if (!ready) fail()
+                        if (!ready) fail("image_upload")
                         else {
                             frames++
                             if (frames == 1 || frames % 30 == 0) diagnostic?.event("live_backdrop_frame",
@@ -87,7 +117,8 @@ internal class ParticleLiveBackdrop(private val root: ViewGroup, private val exc
                     }
                 }
             }
-        }, worker)
+        }
+        reader.setOnImageAvailableListener({ consumeImage() }, worker)
         renderer.start()
     }
 
@@ -107,12 +138,12 @@ internal class ParticleLiveBackdrop(private val root: ViewGroup, private val exc
     }
     private fun capture() {
         if (closed || rendering || retainedImages.get() >= 2) return
-        if (!root.isAttachedToWindow || root.width != reader.width || root.height != reader.height) { fail(); return }
+        if (!root.isAttachedToWindow || root.width != reader.width || root.height != reader.height) { fail("root_changed"); return }
         rendering = true; main.postDelayed(timeout, 1200)
         requestedNanos = System.nanoTime()
         ParticleSurfaceFrames.capture(root, excluded) { pixels ->
             if (closed) { pixels?.values?.forEach { it.recycle() }; return@capture }
-            if (pixels == null) { fail(); return@capture }
+            if (pixels == null) { fail("surface_capture"); return@capture }
             try {
                 val previous = nodes
                 val began = System.nanoTime()
@@ -127,14 +158,20 @@ internal class ParticleLiveBackdrop(private val root: ViewGroup, private val exc
                 // RenderThread 已同步本次树；位图内容在对应显示列表中持有原生引用。
                 pixels.values.forEach { it.recycle() }
                 previous.forEach { it.discardDisplayList() }
-                if (status != HardwareRenderer.SYNC_OK && status != HardwareRenderer.SYNC_REDRAW_REQUESTED) fail()
+                if (status and (HardwareRenderer.SYNC_LOST_SURFACE_REWARD_IF_FOUND or
+                    HardwareRenderer.SYNC_CONTEXT_IS_STOPPED) != 0) fail("render_status_$status")
+                else if (status and HardwareRenderer.SYNC_FRAME_DROPPED != 0) {
+                    // 内容已同步，系统会在下一次 vsync 继续产帧；仍等待图像和原超时。
+                    diagnostic?.event("live_backdrop_frame_deferred")
+                }
             } catch (failure: Exception) {
                 pixels.values.forEach { if (!it.isRecycled) it.recycle() }
-                diagnostic?.event("live_backdrop_failed", mapOf("error" to failure.toString())); fail()
+                fail(failure.toString())
             }
         }
     }
-    private fun fail() {
+    private fun fail(reason: String) {
+        diagnostic?.event("live_backdrop_failed", mapOf("error" to reason))
         val callback = first ?: waitingFresh; first = null; waitingFresh = null
         close()
         if (callback != null) callback(false) else onFailure()

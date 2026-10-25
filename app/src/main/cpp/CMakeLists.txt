@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10.2)
 project(particle_material LANGUAGES CXX)
-add_library(particle_material SHARED particle_material.cpp particle_frame_timestamps.cpp particle_window_lighting.cpp
+add_library(particle_material SHARED particle_material.cpp particle_frame_timestamps.cpp particle_window_lighting.cpp fablesol_field.cpp
             particle_hardware_texture.cpp)
 target_compile_features(particle_material PRIVATE cxx_std_17)
 # 调试包也优化纯数值热循环；禁止融合和快速数学改写，保留原 float/double 交界。

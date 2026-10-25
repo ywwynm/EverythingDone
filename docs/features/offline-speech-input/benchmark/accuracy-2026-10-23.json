@@ -1,0 +1,460 @@
+[
+  {
+    "id": "zh-note",
+    "chunkMs": 160,
+    "category": "zh",
+    "reference": "明天早上九点半去医院复查，带上身份证和上次的检查报告。回来以后去超市买牛奶、鸡蛋和苹果。",
+    "hypothesis": "明天早上九点半去医院复查， 带上身份证和上次的检查报告。回来以后去超市买牛奶、鸡蛋和苹果",
+    "units": 40,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "zh-numbers",
+    "chunkMs": 160,
+    "category": "zh",
+    "reference": "会议改到下周三下午两点四十五分，预算是三千六百元，订十二份午餐，房间号码是二零六。",
+    "hypothesis": "会议改到下周三下午两点四十五分， 预算是三千六百元， 定十二份午餐， 房间号码是二零六",
+    "units": 37,
+    "edits": 1,
+    "errorRate": 0.02702702702702703,
+    "alignment": [
+      [
+        "S",
+        "订",
+        "定"
+      ]
+    ]
+  },
+  {
+    "id": "zh-long",
+    "chunkMs": 160,
+    "category": "zh",
+    "reference": "今天先整理上周的会议记录，把还没有完成的任务放到清单里。客户提出的新需求暂时不要排期，等周五讨论以后再决定。",
+    "hypothesis": "今天先整理上周的会议记录， 把还没有完成的任务放到清单里。客户提出的新需求暂时不要排期， 等周五讨论以后再决定",
+    "units": 50,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "en-note",
+    "chunkMs": 160,
+    "category": "en",
+    "reference": "Remind me to review the project tomorrow morning. Send the meeting notes to the design team and check whether the new feature works without an internet connection.",
+    "hypothesis": "Remind me to review the project tomorrow morning. Send the meeting notes to the design team and check whether the new feature works without an internet connection",
+    "units": 27,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "en-numbers",
+    "chunkMs": 160,
+    "category": "en",
+    "reference": "Move the meeting to Wednesday afternoon at two forty five. The budget is three thousand six hundred dollars. Order twelve lunches and book room two zero six.",
+    "hypothesis": "Move the meeting to Wednesday afternoon at two forty five. The budget is three thousand six hundred dollars. Order twelve lunches and bookroom two zero six",
+    "units": 27,
+    "edits": 2,
+    "errorRate": 0.07407407407407407,
+    "alignment": [
+      [
+        "D",
+        "book",
+        ""
+      ],
+      [
+        "S",
+        "room",
+        "bookroom"
+      ]
+    ]
+  },
+  {
+    "id": "en-tech",
+    "chunkMs": 160,
+    "category": "en",
+    "reference": "Create an Android debug build and review the pull request. Check offline speech recognition, animation performance, and memory usage before updating the read me file.",
+    "hypothesis": "Create an Android debug built and review the poll request check offline speech recognition, animation performance, and memory usage before updating the readme file",
+    "units": 25,
+    "edits": 4,
+    "errorRate": 0.16,
+    "alignment": [
+      [
+        "S",
+        "build",
+        "built"
+      ],
+      [
+        "S",
+        "pull",
+        "poll"
+      ],
+      [
+        "D",
+        "read",
+        ""
+      ],
+      [
+        "S",
+        "me",
+        "readme"
+      ]
+    ]
+  },
+  {
+    "id": "mix-meeting",
+    "chunkMs": 160,
+    "category": "mixed",
+    "reference": "明天下午开 meeting，先 review 一下这个项目的 design，再把新的 task 加进 todo list。记得发 email 给测试同学。",
+    "hypothesis": "明天下午开 meeting， 先 review 一下这个项目的 design， 再把新的 task 加进 todo list， 记得发 email 给测试同学",
+    "units": 34,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "mix-tech",
+    "chunkMs": 160,
+    "category": "mixed",
+    "reference": "这个 Android app 要支持 offline speech recognition，今天先检查 debug build，修复 memory leak，再测试 animation performance。",
+    "hypothesis": "这个 Android app 要支持 offline speech recognition， 今天先检查 debug build， 修复 memory leak， 再测试 Animation performance",
+    "units": 26,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "mix-actions",
+    "chunkMs": 160,
+    "category": "mixed",
+    "reference": "周五之前完成 code review，把 pull request 合并，然后更新 README。下次 meeting 讨论 bug fix 和 release plan。",
+    "hypothesis": "周五之前完成 code review， 把 poll request 合并， 然后更新 read me， 下次 meeting 讨论 but fix 和 release plan",
+    "units": 28,
+    "edits": 4,
+    "errorRate": 0.14285714285714285,
+    "alignment": [
+      [
+        "S",
+        "pull",
+        "poll"
+      ],
+      [
+        "I",
+        "",
+        "read"
+      ],
+      [
+        "S",
+        "readme",
+        "me"
+      ],
+      [
+        "S",
+        "bug",
+        "but"
+      ]
+    ]
+  },
+  {
+    "id": "mix-meeting-snr20",
+    "chunkMs": 160,
+    "category": "mixed-snr20",
+    "reference": "明天下午开 meeting，先 review 一下这个项目的 design，再把新的 task 加进 todo list。记得发 email 给测试同学。",
+    "hypothesis": "明天下午开 meeting， 先 review 一下这个项目的 design， 再把新的 task 加进 todo list， 记得发 email 给测试同学",
+    "units": 34,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "mix-tech-snr20",
+    "chunkMs": 160,
+    "category": "mixed-snr20",
+    "reference": "这个 Android app 要支持 offline speech recognition，今天先检查 debug build，修复 memory leak，再测试 animation performance。",
+    "hypothesis": "这个 Android 要支持 offline speech recognition， 今天先检查 debug build， 修复 memory leak， 再测试 Animation performance",
+    "units": 26,
+    "edits": 1,
+    "errorRate": 0.038461538461538464,
+    "alignment": [
+      [
+        "D",
+        "app",
+        ""
+      ]
+    ]
+  },
+  {
+    "id": "mix-actions-snr20",
+    "chunkMs": 160,
+    "category": "mixed-snr20",
+    "reference": "周五之前完成 code review，把 pull request 合并，然后更新 README。下次 meeting 讨论 bug fix 和 release plan。",
+    "hypothesis": "周五之前完成 code review， 打破 request 合并， 然后更新 read me， 下次 meeting 讨论 fact fix 和 release plan",
+    "units": 28,
+    "edits": 5,
+    "errorRate": 0.17857142857142858,
+    "alignment": [
+      [
+        "S",
+        "把",
+        "打"
+      ],
+      [
+        "S",
+        "pull",
+        "破"
+      ],
+      [
+        "I",
+        "",
+        "read"
+      ],
+      [
+        "S",
+        "readme",
+        "me"
+      ],
+      [
+        "S",
+        "bug",
+        "fact"
+      ]
+    ]
+  },
+  {
+    "id": "zh-note",
+    "chunkMs": 480,
+    "category": "zh",
+    "reference": "明天早上九点半去医院复查，带上身份证和上次的检查报告。回来以后去超市买牛奶、鸡蛋和苹果。",
+    "hypothesis": "明天早上九点半去医院复查， 带上身份证和上次的检查报告。回来以后去超市买牛奶、鸡蛋和苹果",
+    "units": 40,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "zh-numbers",
+    "chunkMs": 480,
+    "category": "zh",
+    "reference": "会议改到下周三下午两点四十五分，预算是三千六百元，订十二份午餐，房间号码是二零六。",
+    "hypothesis": "会议改到下周三下午两点四十五分， 预算是三千六百元， 定十二份午餐， 房间号码是二零六",
+    "units": 37,
+    "edits": 1,
+    "errorRate": 0.02702702702702703,
+    "alignment": [
+      [
+        "S",
+        "订",
+        "定"
+      ]
+    ]
+  },
+  {
+    "id": "zh-long",
+    "chunkMs": 480,
+    "category": "zh",
+    "reference": "今天先整理上周的会议记录，把还没有完成的任务放到清单里。客户提出的新需求暂时不要排期，等周五讨论以后再决定。",
+    "hypothesis": "今天先整理上周的会议记录， 把还没有完成的任务放到清单里。客户提出的新需求暂时不要排期， 等周五讨论以后再决定",
+    "units": 50,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "en-note",
+    "chunkMs": 480,
+    "category": "en",
+    "reference": "Remind me to review the project tomorrow morning. Send the meeting notes to the design team and check whether the new feature works without an internet connection.",
+    "hypothesis": "Remind me to review the project tomorrow morning. Send the meeting notes to the design team and check whether the new feature works without an internet connection.",
+    "units": 27,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "en-numbers",
+    "chunkMs": 480,
+    "category": "en",
+    "reference": "Move the meeting to Wednesday afternoon at two forty five. The budget is three thousand six hundred dollars. Order twelve lunches and book room two zero six.",
+    "hypothesis": "Move the meeting to Wednesday afternoon at two forty five. The budget is three thousand six hundred dollars. Order twelve lunches in bookroom two zero six.",
+    "units": 27,
+    "edits": 3,
+    "errorRate": 0.1111111111111111,
+    "alignment": [
+      [
+        "D",
+        "and",
+        ""
+      ],
+      [
+        "S",
+        "book",
+        "in"
+      ],
+      [
+        "S",
+        "room",
+        "bookroom"
+      ]
+    ]
+  },
+  {
+    "id": "en-tech",
+    "chunkMs": 480,
+    "category": "en",
+    "reference": "Create an Android debug build and review the pull request. Check offline speech recognition, animation performance, and memory usage before updating the read me file.",
+    "hypothesis": "Create an android debug built and review the poll request check offline speech recognition, animation performance, and memory usage before updating the readme file",
+    "units": 25,
+    "edits": 4,
+    "errorRate": 0.16,
+    "alignment": [
+      [
+        "S",
+        "build",
+        "built"
+      ],
+      [
+        "S",
+        "pull",
+        "poll"
+      ],
+      [
+        "D",
+        "read",
+        ""
+      ],
+      [
+        "S",
+        "me",
+        "readme"
+      ]
+    ]
+  },
+  {
+    "id": "mix-meeting",
+    "chunkMs": 480,
+    "category": "mixed",
+    "reference": "明天下午开 meeting，先 review 一下这个项目的 design，再把新的 task 加进 todo list。记得发 email 给测试同学。",
+    "hypothesis": "明天下午开 meeting， 先 review 一下这个项目的 design， 再把新的 task 加进 total list， 记得发 email 给测试同学",
+    "units": 34,
+    "edits": 1,
+    "errorRate": 0.029411764705882353,
+    "alignment": [
+      [
+        "S",
+        "todo",
+        "total"
+      ]
+    ]
+  },
+  {
+    "id": "mix-tech",
+    "chunkMs": 480,
+    "category": "mixed",
+    "reference": "这个 Android app 要支持 offline speech recognition，今天先检查 debug build，修复 memory leak，再测试 animation performance。",
+    "hypothesis": "这个 Android app 要支持 offline speech recognition， 今天先检查 debug build， 修复 memory leak， 再测试 Animation performance",
+    "units": 26,
+    "edits": 0,
+    "errorRate": 0.0,
+    "alignment": []
+  },
+  {
+    "id": "mix-actions",
+    "chunkMs": 480,
+    "category": "mixed",
+    "reference": "周五之前完成 code review，把 pull request 合并，然后更新 README。下次 meeting 讨论 bug fix 和 release plan。",
+    "hypothesis": "周五之前完成 code review， 把 poll request 合并， 然后更新 read me， 下次 meeting 讨论 but fix 和 release plan",
+    "units": 28,
+    "edits": 4,
+    "errorRate": 0.14285714285714285,
+    "alignment": [
+      [
+        "S",
+        "pull",
+        "poll"
+      ],
+      [
+        "I",
+        "",
+        "read"
+      ],
+      [
+        "S",
+        "readme",
+        "me"
+      ],
+      [
+        "S",
+        "bug",
+        "but"
+      ]
+    ]
+  },
+  {
+    "id": "mix-meeting-snr20",
+    "chunkMs": 480,
+    "category": "mixed-snr20",
+    "reference": "明天下午开 meeting，先 review 一下这个项目的 design，再把新的 task 加进 todo list。记得发 email 给测试同学。",
+    "hypothesis": "明天下午开 meeting， 先 review 一下这个项目的 design， 再把新的 task 加进 total list， 记得发 email 给测试同学",
+    "units": 34,
+    "edits": 1,
+    "errorRate": 0.029411764705882353,
+    "alignment": [
+      [
+        "S",
+        "todo",
+        "total"
+      ]
+    ]
+  },
+  {
+    "id": "mix-tech-snr20",
+    "chunkMs": 480,
+    "category": "mixed-snr20",
+    "reference": "这个 Android app 要支持 offline speech recognition，今天先检查 debug build，修复 memory leak，再测试 animation performance。",
+    "hypothesis": "这个 Android 要支持 offline speech recognition， 今天先检查 debug build， 修复 memory leak， 再测试 Animation performance",
+    "units": 26,
+    "edits": 1,
+    "errorRate": 0.038461538461538464,
+    "alignment": [
+      [
+        "D",
+        "app",
+        ""
+      ]
+    ]
+  },
+  {
+    "id": "mix-actions-snr20",
+    "chunkMs": 480,
+    "category": "mixed-snr20",
+    "reference": "周五之前完成 code review，把 pull request 合并，然后更新 README。下次 meeting 讨论 bug fix 和 release plan。",
+    "hypothesis": "周五之前完成 code review， 把 poll request 合并， 然后更新 read me， 下次 meeting 讨论 fact fix 和 release plan",
+    "units": 28,
+    "edits": 4,
+    "errorRate": 0.14285714285714285,
+    "alignment": [
+      [
+        "S",
+        "pull",
+        "poll"
+      ],
+      [
+        "I",
+        "",
+        "read"
+      ],
+      [
+        "S",
+        "readme",
+        "me"
+      ],
+      [
+        "S",
+        "bug",
+        "fact"
+      ]
+    ]
+  }
+]

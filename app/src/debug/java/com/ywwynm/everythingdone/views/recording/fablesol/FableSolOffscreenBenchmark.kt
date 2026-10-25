@@ -29,7 +29,12 @@ internal object FableSolOffscreenBenchmark {
         hdrScene: Boolean,
         widthPx: Int,
         heightPx: Int,
-        dumpTag: String? = null
+        dumpTag: String? = null,
+        validateGlare: Boolean = false,
+        overlay: Boolean = false,
+        angle: Double = 0.0,
+        validateScene: Boolean = false,
+        sceneReferenceOnly: Boolean = false
     ): String {
         val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
         check(display !== EGL14.EGL_NO_DISPLAY) { "eglGetDisplay failed" }
@@ -73,7 +78,7 @@ internal object FableSolOffscreenBenchmark {
             }
             try {
                 return runOnCurrentContext(context, frames, targetFps, hdrScene,
-                    widthPx, heightPx, dumpTag)
+                    widthPx, heightPx, dumpTag, validateGlare, overlay, angle, validateScene, sceneReferenceOnly)
             } finally {
                 EGL14.eglMakeCurrent(
                     display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT
@@ -93,13 +98,31 @@ internal object FableSolOffscreenBenchmark {
         hdrScene: Boolean,
         widthPx: Int,
         heightPx: Int,
-        dumpTag: String?
+        dumpTag: String?,
+        validateGlare: Boolean,
+        overlay: Boolean,
+        angle: Double,
+        validateScene: Boolean,
+        sceneReferenceOnly: Boolean
     ): String {
+        if (validateScene) {
+            val result = FableSolSceneComparison.run(context, widthPx, heightPx, hdrScene, sceneReferenceOnly)
+            File(context.getExternalFilesDir(null), "fablesol_frames_$dumpTag/scene-parity.json").also {
+                it.parentFile?.mkdirs(); it.writeText(result.toString(2))
+            }
+            return result.toString()
+        }
         val density = context.resources.displayMetrics.density.toDouble()
         val renderer = FableSolGlRenderer(context, density)
         try {
             renderer.initialize(hdrScene)
+            renderer.setOverlayMode(overlay)
             renderer.resize(widthPx, heightPx)
+            renderer.setOfflineTimebase(true)
+            renderer.setOfflineFixedDt(1.0 / targetFps)
+            if (overlay) renderer.setContentVerticalOffsetDp(((heightPx / density - 600.0) * .5).coerceAtLeast(0.0).toFloat())
+            renderer.setGravity(kotlin.math.sin(Math.toRadians(angle)).toFloat(),
+                kotlin.math.cos(Math.toRadians(angle)).toFloat(), .35f)
             renderer.setThingBackground(
                 ThingBackground.gradient(
                     Color.parseColor("#0E7490"),
@@ -121,6 +144,7 @@ internal object FableSolOffscreenBenchmark {
                 timestamp += frameNs
             }
             GLES30.glFinish()
+            val comparison = if (validateGlare) FableSolGlareComparison(context, widthPx, heightPx) else null
 
             val stages = arrayOf(
                 "drain", "physics", "build", "draw", "finish", "frame"
@@ -151,6 +175,7 @@ internal object FableSolOffscreenBenchmark {
                 samples[4][i] = (frameEnd - finishStart) / 1e6
                 samples[5][i] = (frameEnd - frameStart) / 1e6
                 timestamp += frameNs
+                if (comparison != null && i % 30 == 0) comparison.compare(renderer)
                 if (dumpDir != null && readback != null && (i + 1) % DUMP_EVERY == 0) {
                     // 视觉一致性对照：present 输出（默认帧缓冲 = pbuffer）原样落盘，
                     // 跨构建逐字节比较；确定性 demo 驱动保证两次运行同帧同景。
@@ -191,6 +216,15 @@ internal object FableSolOffscreenBenchmark {
                         stages[index], pct(50.0), pct(95.0), pct(99.0)
                     )
                 )
+            }
+            comparison?.let {
+                report.append("glareValidation ").append(it.result()).append('\n')
+                dumpTag?.let { tag ->
+                    File(context.getExternalFilesDir(null), "fablesol_frames_$tag/validation.json").also { file ->
+                        file.parentFile?.mkdirs(); file.writeText(it.result().toString(2))
+                    }
+                }
+                it.close()
             }
             val text = report.toString()
             Log.i(TAG, text)

@@ -158,6 +158,13 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
     override fun setPresentationAlpha(alpha: Float) {
         renderThread.setPresentationAlpha(alpha)
     }
+    override fun setOverlayMode(enabled: Boolean) {
+        homeOverlay = enabled
+        // 透明像素需要显示同一窗口原有内容，不能使用 SurfaceView 的窗口挖洞层级。
+        setZOrderOnTop(enabled)
+        renderThread.setOverlayMode(enabled)
+    }
+    private var homeOverlay = false
 
     override fun setRecordingHdrActive(active: Boolean) {
         recordingHdrRequested = active
@@ -198,17 +205,23 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
 
     /** 新会话在这条 Surface 上真正交出第一帧之后回调一次（主线程）。 */
     override fun onNextPresented(action: () -> Unit) {
-        if (!pqCompatibility) {
-            renderThread.notifyOnNextPresented(action)
-            return
-        }
+        formatPresentedAction = action
         // setFormat 到 surfaceChanged 之间旧会话还可能提交帧；不能用旧帧撤盖。
-        if (desiredSurfaceFormat() != attachedFormat || desiredOutput() != attachedOutput) formatPresentedAction = action
-        else {
-            formatPresentedAction = null
-            renderThread.notifyOnNextPresented(action)
+        if (surfaceReady && desiredSurfaceFormat() == attachedFormat && desiredOutput() == attachedOutput) {
+            armPresentedAction()
             // 冻结预览可能已交出新会话唯一一帧；注册回调后再补一次，避免等到遮盖超时。
             if (frozen) renderThread.renderSingleFrame()
+        }
+    }
+
+    private fun armPresentedAction() {
+        val action = formatPresentedAction ?: return
+        val generation = sessionGeneration
+        renderThread.notifyOnNextPresented {
+            if (generation == sessionGeneration && formatPresentedAction === action) {
+                formatPresentedAction = null
+                action()
+            }
         }
     }
 
@@ -216,6 +229,22 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
         if (!pqCompatibility) return false
         if (!surfaceReady) done(null) else renderThread.copySdrSnapshot(done)
         return true
+    }
+
+    override fun onNextBufferReady(action: () -> Unit) {
+        onNextPresented {
+            // EGL 已交出缓冲仍不等于窗口完成了初始 SurfaceView 定位。
+            // 屏幕外的子 View.invalidate() 会被裁掉，主动绘制根窗口再开始入场。
+            val generation = sessionGeneration
+            val root = rootView
+            val complete = Runnable {
+                post { if (isAttachedToWindow && generation == sessionGeneration) action() }
+            }
+            if (Build.VERSION.SDK_INT >= 29 && root.isHardwareAccelerated && root.viewTreeObserver.isAlive) {
+                root.viewTreeObserver.registerFrameCommitCallback(complete)
+                root.invalidate()
+            } else root.postOnAnimation(complete)
+        }
     }
 
     /**
@@ -347,6 +376,7 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
         )
         renderThread.setHdrStrength(hdrStrength)
         renderThread.setHdrRecordingRequested(recordingHdrRequested)
+        armPresentedAction()
         ensureAnimating()
     }
 
@@ -389,10 +419,7 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
             )
             renderThread.setHdrStrength(hdrStrength)
             renderThread.setHdrRecordingRequested(recordingHdrRequested)
-            formatPresentedAction?.let {
-                formatPresentedAction = null
-                renderThread.notifyOnNextPresented(it)
-            }
+            armPresentedAction()
         } else {
             renderThread.resize(width, height)
         }
@@ -530,7 +557,8 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
         val currentDisplay = display
         // 期望速率 = 同分辨率下支持的最高刷新率，上限 120。与面板此刻处于哪个模式无关。
         val desired = desiredRefreshRate(currentDisplay)
-        applySurfaceFrameRate(desired)
+        if (homeOverlay) renderThread.setTargetFrameRate(desired)
+        applySurfaceFrameRate(desired, preferAtLeast = homeOverlay)
         maybeRecoverFrameRate(desired)
         performanceMonitor?.setDisplayModeRefreshRate(
             (currentDisplay?.mode?.refreshRate ?: 0f).toDouble()
@@ -597,6 +625,9 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
     private fun desiredRefreshRate(currentDisplay: Display?): Double {
         if (currentDisplay == null) return MAX_RENDER_FPS
         val currentMode = currentDisplay.mode ?: return MAX_RENDER_FPS
+        if (homeOverlay) return FableSolRefreshRatePolicy.highest(currentDisplay.supportedModes.map {
+            FableSolRefreshRatePolicy.Mode(it.modeId, it.physicalWidth, it.physicalHeight, it.refreshRate)
+        }, currentMode.physicalWidth, currentMode.physicalHeight)?.hz?.toDouble() ?: MAX_RENDER_FPS
         var best = 0f
         for (mode in currentDisplay.supportedModes) {
             if (mode.physicalWidth != currentMode.physicalWidth) continue
@@ -644,6 +675,14 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
                 surface.setFrameRate(value, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
             }
             votedFrameRate = value
+        } catch (ignored: IllegalArgumentException) {
+            // 部分实现拒绝 API 36 的 AT_LEAST；仅回退兼容语义，保留最高速率数值。
+            if (Build.VERSION.SDK_INT >= 36 && preferAtLeast) {
+                try {
+                    surface.setFrameRate(value, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT, Surface.CHANGE_FRAME_RATE_ALWAYS)
+                    votedFrameRate = value
+                } catch (_: RuntimeException) { votedFrameRate = 0f }
+            }
         } catch (ignored: IllegalStateException) {
             // Surface 已在其它线程被释放；下一轮轮询会重投。
             votedFrameRate = 0f

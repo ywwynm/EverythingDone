@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FableSolDisplayPolicyTest {
+    @Test fun compatibilityKeepsHdrAndOnlyTheUserOffSettingRequestsSdr() {
+        val compatibility = FableSolDisplayPolicy.usesPqCompatibility(36, "HUAWEI", "System 104.3.5.001(00HP)")
+        for (requested in listOf(9.6f, 1f, 3.6f, 1.01f, 9.6f)) {
+            assertEquals(if (requested > 1f) FableSolScreenOutput.PQ else FableSolScreenOutput.SDR,
+                FableSolDisplayPolicy.requestedOutput(36, compatibility, false, false, requested))
+            assertEquals(if (requested > 1f) FableSolScreenOutput.SCRGB else FableSolScreenOutput.SDR,
+                FableSolDisplayPolicy.requestedOutput(36, false, false, true, requested))
+        }
+    }
     @Test fun compatibilityCanTryHdrWithoutReportedCapabilities() {
         val compatibility = FableSolDisplayPolicy.usesPqCompatibility(36, "HUAWEI", "System 104.3.5.001(00HP)")
         assertTrue(compatibility)

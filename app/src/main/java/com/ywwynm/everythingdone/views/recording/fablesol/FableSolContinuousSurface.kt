@@ -3,6 +3,8 @@ package com.ywwynm.everythingdone.views.recording.fablesol
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolSpec.N_LAYERS
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolSpec.N_POINTS
 import java.util.Arrays
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.abs
@@ -123,6 +125,19 @@ class FableSolContinuousSurface(private val p: FableSolParams) {
     private val fieldPacketEnvZ = Array(Z_ROWS) { DoubleArray(MAX_PACKETS) }
     /** 测试专用：强制走旧的「模态外层、列内层」路径，用于与列外层实现逐位对拍。 */
     internal var forceModeOuterFieldForTest = false
+    /** 真机对拍与同 APK 性能对照使用；正常路径在本地库可用时启用批量内核。 */
+    internal var forceKotlinFieldForTest = false
+    private val nativeFieldCoefficients by lazy(LazyThreadSafetyMode.NONE) {
+        ByteBuffer.allocateDirect((wavelength.size * 8 + MAX_PACKETS * (N_POINTS + 10) + N_POINTS + Z_ROWS) * 8)
+            .order(ByteOrder.nativeOrder())
+    }
+    private val nativeFieldValues by lazy(LazyThreadSafetyMode.NONE) { nativeFieldCoefficients.asDoubleBuffer() }
+    private val nativeFieldOutput by lazy(LazyThreadSafetyMode.NONE) {
+        ByteBuffer.allocateDirect(Z_ROWS * N_POINTS * 3 * 8).order(ByteOrder.nativeOrder())
+    }
+    private val nativeOutputRows by lazy(LazyThreadSafetyMode.NONE) {
+        Array(Z_ROWS) { nativeFieldOutput.asDoubleBuffer() }
+    }
 
     @JvmField var pitchEffRad = 0.0
     private var pitchVelocity = 0.0
@@ -383,7 +398,7 @@ class FableSolContinuousSurface(private val p: FableSolParams) {
      * eta/orbitX/orbitZ 三数组的整轮重读重写。
      */
     private fun limitRow(r: Int, rawLo: Int, rawHi: Int, lag: Double, depth: Double,
-                         grandKeep: DoubleArray) {
+                         grandKeep: DoubleArray, gridSpacingDp: Double) {
         val etaRow = sample.eta[r]
         val orbitXRow = rawOrbitX[r]
         val orbitZRow = rawOrbitZ[r]
@@ -405,7 +420,7 @@ class FableSolContinuousSurface(private val p: FableSolParams) {
         // 基线收回；禁止逐点 accumulate/clip 制造局部平段与阶梯。
         if (FableSolCubicResampler.repairOrbitRowMonotone(
                 orbitXRow,
-                FableSolSpec.DX_DP,
+                gridSpacingDp,
                 WORLD_MINIMUM_SPACING_RATIO,
                 rawLo,
                 rawHi
@@ -616,7 +631,7 @@ class FableSolContinuousSurface(private val p: FableSolParams) {
             modeAmp[j] = amp
             modeOrbitXWeight[j] = q * amp * (kx[j] / k[j])
             modeOrbitZWeight[j] = q * amp * (kz[j] / k[j])
-            val phaseStep = kx[j] * FableSolSpec.DX_DP
+            val phaseStep = kx[j] * sim.gridSpacingDp
             modeStepCos[j] = cos(phaseStep)
             modeStepSin[j] = sin(phaseStep)
             modeBaseX[j] = kx[j] * u0
@@ -639,7 +654,7 @@ class FableSolContinuousSurface(private val p: FableSolParams) {
             packetPhaseOffset[index] = packet.phase
             packetCenterZ[index] = packet.z
             packetSigmaZ[index] = packet.sigmaZ
-            val phaseStep = kxp * FableSolSpec.DX_DP
+            val phaseStep = kxp * sim.gridSpacingDp
             packetStepCos[index] = cos(phaseStep)
             packetStepSin[index] = sin(phaseStep)
             val envX = packetEnvX[index]
@@ -650,19 +665,65 @@ class FableSolContinuousSurface(private val p: FableSolParams) {
         }
 
         val pitchIn = Math.toRadians(sim.motionPitchDeg)
+        val nativeFieldThisSample = !forceKotlinFieldForTest && !forceModeOuterFieldForTest && FableSolFieldNative.available
+        if (nativeFieldThisSample) {
+            // GL 线程一次写入，行块共用只读系数；输出分行独占，不复制或锁住 Java 堆。
+            val values = nativeFieldValues
+            for (j in 0 until modeCount) {
+                val at = j * 8
+                values.put(at, modeAmp[j]); values.put(at + 1, modeOrbitXWeight[j])
+                values.put(at + 2, modeOrbitZWeight[j]); values.put(at + 3, modeStepCos[j])
+                values.put(at + 4, modeStepSin[j])
+                values.put(at + 5, modeBaseX[j]); values.put(at + 6, kz[j]); values.put(at + 7, phase[j])
+            }
+            for (j in 0 until packetCount) {
+                val at = modeCount * 8 + j * (N_POINTS + 10)
+                values.put(at, packetAmp[j]); values.put(at + 1, packetOrbitXWeight[j])
+                values.put(at + 2, packetOrbitZWeight[j]); values.put(at + 3, packetStepCos[j])
+                values.put(at + 4, packetStepSin[j])
+                values.put(at + 5, packetBaseX[j]); values.put(at + 6, packetKz[j])
+                values.put(at + 7, packetPhaseOffset[j]); values.put(at + 8, packetCenterZ[j])
+                values.put(at + 9, packetSigmaZ[j])
+                for (x in rawLo..rawHi) values.put(at + 10 + x, packetEnvX[j][x])
+            }
+            val keepAt = modeCount * 8 + packetCount * (N_POINTS + 10)
+            for (x in rawLo..rawHi) values.put(keepAt + x, sim.grandKeep[x])
+            for (r in 0 until Z_ROWS) values.put(keepAt + N_POINTS + r, sample.zDp[r])
+        }
         val lag = (pitchEffRad - pitchIn).coerceIn(-0.24, 0.24)
         val fieldStart = System.nanoTime()
         perfPrepNs = fieldStart - prepStart
         worldRepairRows.set(0)
         val modeOuter = forceModeOuterFieldForTest
-        FableSolRowParallel.run(Z_ROWS) { startRow, endRow ->
+        if (nativeFieldThisSample) {
+            // lazy(NONE) 必须由调用线程初始化完，再发布给常驻行 worker。
+            val outputs = nativeOutputRows
+            val nativeOut = nativeFieldOutput
+            val coefficients = nativeFieldCoefficients
+            val count = rawHi - rawLo + 1
+            FableSolRowParallel.run(Z_ROWS) { startRow, endRow ->
+                val repaired = FableSolFieldNative.sample(coefficients, nativeOut,
+                    modeCount, packetCount, N_POINTS, Z_ROWS, startRow, endRow,
+                    rawLo, rawHi, lag, depth, sim.gridSpacingDp)
+                if (repaired > 0) worldRepairRows.addAndGet(repaired)
+                for (r in startRow until endRow) {
+                    val output = outputs[r]
+                    output.position(r * N_POINTS * 3 + rawLo)
+                    output.get(sample.eta[r], rawLo, count)
+                    output.position(r * N_POINTS * 3 + N_POINTS + rawLo)
+                    output.get(rawOrbitX[r], rawLo, count)
+                    output.position(r * N_POINTS * 3 + N_POINTS * 2 + rawLo)
+                    output.get(rawOrbitZ[r], rawLo, count)
+                }
+            }
+        } else FableSolRowParallel.run(Z_ROWS) { startRow, endRow ->
             for (r in startRow until endRow) {
                 if (modeOuter) {
                     accumulateFieldRowModeOuter(r, rawLo, rawHi, modeCount, packetCount)
                 } else {
                     accumulateFieldRowColumnOuter(r, rawLo, rawHi, modeCount, packetCount)
                 }
-                limitRow(r, rawLo, rawHi, lag, depth, sim.grandKeep)
+                limitRow(r, rawLo, rawHi, lag, depth, sim.grandKeep, sim.gridSpacingDp)
             }
         }
         // 合成真渲染面 worldEta（各层轮廓 + 二维方向场）并 fair 化。打光法线从
@@ -683,15 +744,15 @@ class FableSolContinuousSurface(private val p: FableSolParams) {
                 composeRow(r, heights, sample.eta, rawLo, rawHi)
                 FableSolCubicResampler.fairCubicBsplineRange(
                     rawWorldEta[r], sample.worldEta[r], sample.slopeX[r],
-                    FableSolSpec.DX_DP, fairLo, fairHi
+                    sim.gridSpacingDp, fairLo, fairHi
                 )
                 FableSolCubicResampler.fairCubicBsplineRange(
                     rawOrbitX[r], sample.orbitX[r], sample.orbitXSlope[r],
-                    FableSolSpec.DX_DP, fairLo, fairHi
+                    sim.gridSpacingDp, fairLo, fairHi
                 )
                 FableSolCubicResampler.fairCubicBsplineRange(
                     rawOrbitZ[r], sample.orbitZ[r], sample.orbitZSlope[r],
-                    FableSolSpec.DX_DP, fairLo, fairHi
+                    sim.gridSpacingDp, fairLo, fairHi
                 )
             }
         }

@@ -8,7 +8,7 @@ import androidx.annotation.RequiresApi
 
 /**
  * ADPF 性能提示会话：把 GL 线程与 [FableSolRowParallel] 常驻 worker 绑进同一个
- * hint session，目标时长为 120Hz 一帧的 CPU 预算，逐帧上报实际 work 时长。
+ * hint session，首页目标时长跟随最高刷新率请求，其它界面保持 120Hz 预算，逐帧上报实际 work 时长。
  *
  * 真机 HUD 已确认 work 尖峰是乘性的（各段 p95/p50 同为约 1.8~2 倍，来自 DVFS
  * 降频与调度抖动，而不是 GC 类加性事件）；hint session 让调速器知道帧截止时间，
@@ -24,10 +24,18 @@ internal class FableSolAdpf(context: Context) {
     private val appContext = context.applicationContext
     private var session: Any? = null
     private var creationFailed = false
+    private var targetWorkNanos = TARGET_WORK_NANOS
 
     /** 渲染帧开始前调用：worker tid 注册齐后建会话；已建则为空操作。 */
-    fun onFrameStart() {
-        if (Build.VERSION.SDK_INT >= 31) ensureSession31()
+    fun onFrameStart(targetFps: Double = 120.0) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            val next = (1_000_000_000.0 / targetFps.coerceAtLeast(1.0)).toLong()
+            if (next != targetWorkNanos) {
+                targetWorkNanos = next
+                updateTarget31()
+            }
+            ensureSession31()
+        }
     }
 
     /** 渲染帧收尾后上报本帧实际 CPU work 时长。 */
@@ -57,7 +65,7 @@ internal class FableSolAdpf(context: Context) {
             val tids = IntArray(workerTids.size + 1)
             tids[0] = Process.myTid()
             workerTids.copyInto(tids, 1)
-            val created = manager.createHintSession(tids, TARGET_WORK_NANOS)
+            val created = manager.createHintSession(tids, targetWorkNanos)
             if (created == null) {
                 creationFailed = true
             } else {
@@ -66,6 +74,13 @@ internal class FableSolAdpf(context: Context) {
         } catch (_: Throwable) {
             creationFailed = true
         }
+    }
+
+    @RequiresApi(31)
+    private fun updateTarget31() {
+        val current = session as? PerformanceHintManager.Session ?: return
+        try { current.updateTargetWorkDuration(targetWorkNanos) }
+        catch (_: RuntimeException) { release31(); creationFailed = true }
     }
 
     @RequiresApi(31)

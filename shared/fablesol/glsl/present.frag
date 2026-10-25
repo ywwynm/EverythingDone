@@ -8,6 +8,8 @@ uniform sampler2D uForeground;
 uniform bool uHasForeground;
 uniform vec3 uBackdropColor;
 uniform float uPresentationAlpha;
+// 首页水面叠在现有列表上；默认 false，既有弹窗与导出仍使用不透明环境。
+uniform bool uTransparentBackground;
 uniform vec2 uViewportPx;
 uniform float uCornerRadiusPx;
 // 下两角相对 uCornerRadiusPx 的半径增量（默认 0 = 与上两角一致）。调参 Dialog
@@ -71,7 +73,9 @@ vec3 encodePq(vec3 linear709) {
 }
 
 void main() {
-    vec3 sceneColor = texture(uScene, vUv).rgb;
+    vec4 scene = texture(uScene, vUv);
+    vec3 sceneColor = scene.rgb;
+    if (uTransparentBackground && scene.a > 0.0) sceneColor /= scene.a;
     float presentationAlpha = clamp(uPresentationAlpha, 0.0, 1.0);
     vec3 color;
     if (uSceneLinear) {
@@ -81,6 +85,7 @@ void main() {
         color = mix(uBackdropColor, sceneColor, presentationAlpha);
         color = clamp(color + triangularDither(gl_FragCoord.xy), 0.0, 1.0);
     }
+    if (uTransparentBackground) color = sceneColor;
     if (uHasForeground) {
         // HWUI 硬件缓冲以左上为原点。先取消预乘再做 EOTF，不能对预乘 RGB 直接转线性。
         vec4 ui = texture(uForeground, vec2(vUv.x, 1.0 - vUv.y));
@@ -90,6 +95,7 @@ void main() {
         color = mix(color, foreground, ui.a);
     }
     float coverage = roundedRectCoverage(gl_FragCoord.xy);
+    if (uTransparentBackground) coverage *= scene.a * presentationAlpha;
     if (uOutputPq) {
         color = encodePq(color);
         // 卓易通透明窗口使用 RGBA8：只对 PQ 编码值抖动，不改变线性场景或亮度预算。

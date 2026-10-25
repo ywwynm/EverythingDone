@@ -9,7 +9,6 @@ import com.ywwynm.everythingdone.views.recording.fablesol.FableSolSpec.N_LAYERS
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolSpec.N_POINTS
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolSpec.PHYSICS_DT
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolSpec.REFERENCE_WIDTH_DP
-import com.ywwynm.everythingdone.views.recording.fablesol.FableSolSpec.U_HALF_DP
 import java.util.Arrays
 import kotlin.math.abs
 import kotlin.math.cos
@@ -118,7 +117,11 @@ class FableSolSimulation(private val p: FableSolParams) {
     private var acc = 0.0
     var containerWidthDp = REFERENCE_WIDTH_DP
         private set
-    @JvmField val uGrid = DoubleArray(N_POINTS) { (it - (N_POINTS - 1) / 2.0) * DX_DP }   // ±358dp
+    internal var gridSpacingDp = DX_DP
+        private set
+    private var renderHeightDp = 0.0
+    private val gridHalfDp get() = (N_POINTS - 1) / 2.0 * gridSpacingDp
+    @JvmField val uGrid = DoubleArray(N_POINTS) { (it - (N_POINTS - 1) / 2.0) * DX_DP }   // 默认 ±358dp；首页按视口扩展
     private val auAbs = DoubleArray(N_POINTS) { abs(uGrid[it]) }
     @JvmField val layers = Array(N_LAYERS) { FableSolLayerSim(it) }
     @JvmField val heights = Array(N_LAYERS) { DoubleArray(N_POINTS) }
@@ -304,6 +307,59 @@ class FableSolSimulation(private val p: FableSolParams) {
         containerWidthDp = widthDp
     }
 
+    internal fun setRenderViewportDp(widthDp: Double, heightDp: Double, coverTilt: Boolean,
+                                     contentOffsetDp: Double = 0.0) {
+        if (!widthDp.isFinite() || !heightDp.isFinite() || widthDp <= 0 || heightDp <= 0) return
+        setContainerWidthDp(widthDp)
+        // 屏幕上的构图平移在逆旋转后也有横向分量。围绕原点覆盖平移后的整个视口，
+        // 不能只按未平移的对角线扩展，否则 90° 时仍会在屏幕顶部露边。
+        renderHeightDp = if (coverTilt) heightDp + 2 * abs(contentOffsetDp.takeIf { it.isFinite() } ?: 0.0) else 0.0
+        val nextSpacing = if (coverTilt) FableSolViewportCoverage.gridSpacingDp(widthDp, renderHeightDp) else DX_DP
+        if (nextSpacing == gridSpacingDp) return
+        val oldSpacing = gridSpacingDp
+        val oldHalf = gridHalfDp
+        gridSpacingDp = nextSpacing
+        for (i in uGrid.indices) {
+            uGrid[i] = (i - (N_POINTS - 1) / 2.0) * nextSpacing
+            auAbs[i] = abs(uGrid[i])
+        }
+        // 布局改变时按世界坐标重采样既有波与音频包络，不能把它们随网格整体拉伸。
+        // 只在视口尺寸改变时执行；倾斜本身不调整间距，不分配新数组。
+        val scratch = DoubleArray(N_POINTS)
+        fun remap(values: DoubleArray) {
+            values.copyInto(scratch)
+            for (i in values.indices) {
+                val source = (uGrid[i] + oldHalf) / oldSpacing
+                values[i] = if (source < 0 || source > N_POINTS - 1) 0.0 else {
+                    val lo = source.toInt().coerceAtMost(N_POINTS - 2)
+                    val fraction = source - lo
+                    scratch[lo] * (1 - fraction) + scratch[lo + 1] * fraction
+                }
+            }
+        }
+        for (ls in layers) {
+            remap(ls.wave.u); remap(ls.wave.v)
+            ls.heroBandFieldDp.forEach(::remap)
+            ls.wave.setGridSpacingDp(nextSpacing)
+            val rng = FableSolRng(4200L + ls.i * 17)
+            val lam = rng.uniform(220.0, 420.0); val phi = rng.uniform(0.0, 2.0 * Math.PI)
+            for (i in uGrid.indices) ls.lagShape[i] = 1 + .14 * sin(2 * Math.PI * uGrid[i] / lam + phi)
+        }
+        // 所有边界系数依赖世界坐标；不能留用旧网格的分批重建进度。
+        bcSpan = Double.NaN
+        bcLastUpdateT = Double.NEGATIVE_INFINITY
+        bcNextLayer = N_LAYERS
+        rebuildBc(geometrySpan(), N_LAYERS)
+    }
+
+    private fun renderSpan(): Double = if (renderHeightDp > 0)
+        max(geometrySpan(), FableSolViewportCoverage.horizontalSpanDp(
+            containerWidthDp, renderHeightDp, Math.toRadians(thetaDeg))) else geometrySpan()
+
+    internal fun coveredFillBottomDp(authoredBottomDp: Double): Double = if (renderHeightDp > 0)
+        max(authoredBottomDp, FableSolViewportCoverage.bottomDp(
+            containerWidthDp, renderHeightDp, Math.toRadians(thetaDeg))) else authoredBottomDp
+
     private fun wobbleDeg(): Double {
         if (shakeT < 0.0) return 0.0
         val ts = shakeT
@@ -406,7 +462,7 @@ class FableSolSimulation(private val p: FableSolParams) {
         for (layerIndex in bcNextLayer until endLayer) {
             val ls = layers[layerIndex]
             val i = ls.i
-            val wall = edge + 2.0 * DX_DP + ls.wallOff * blend
+            val wall = edge + 2.0 * gridSpacingDp + ls.wallOff * blend
             for (n in 0 until (N_POINTS + 1) / 2) {
                 val au = auAbs[n]
                 val profSp = clip01((au - edge - SPONGE_FREE_DP) / MARGIN_DP).let { it * it } * (1.0 - blend)
@@ -417,7 +473,7 @@ class FableSolSimulation(private val p: FableSolParams) {
                 val velocity = exp(-PHYSICS_DT * fric)
                 val viscosity = (appr * appr * ls.wallVisc * (0.4 + softEff) * blend +
                     0.055 * bcTargetAgit).coerceIn(0.0, 0.30)
-                val speed = 1.0 - blend * clip01((au - wall) / (2.0 * DX_DP))
+                val speed = 1.0 - blend * clip01((au - wall) / (2.0 * gridSpacingDp))
                 val ct = clip01((au - wall) / 24.0)
                 val taper = (1.0 - 0.7 * appr * blend) * (1.0 - ct * ct * blend)
                 val mirror = N_POINTS - 1 - n
@@ -443,7 +499,7 @@ class FableSolSimulation(private val p: FableSolParams) {
     // ---- 注入 ----
     private fun uLimit(span: Double): Double {
         val margin = if (wallBlend > 0.3) 12.0 else MARGIN_DP + 60.0
-        return min(U_HALF_DP - 12.0, span / 2.0 + margin)
+        return min(gridHalfDp - 12.0, span / 2.0 + margin)
     }
 
     private fun toU(xDp: Double, span: Double): Double {
@@ -473,7 +529,7 @@ class FableSolSimulation(private val p: FableSolParams) {
             // 频繁大幅突变的主因；jitter/pan/frac 的随机尾部越界是次因。
             // need 超出网格容量时先收窄包宽（保持全支撑画外），不牺牲保证。
             val visHalf = span / 2.0
-            val gridCap = U_HALF_DP - 12.0
+            val gridCap = gridHalfDp - 12.0
             val maxW = 2.0 * (gridCap - visHalf - EDGE_BIRTH_GAP_DP)
             if (w > maxW) w = maxW
             if (w < 24.0) return  // 容器占满网格的极端情形：宁可丢弃也不入画
@@ -577,8 +633,8 @@ class FableSolSimulation(private val p: FableSolParams) {
             if (item.t > t || item.stepsLeft <= 0) { idx++; continue }
             val frac = 1.0 / item.total
             val halfW = item.w / 2.0
-            val i0 = max(((item.u - halfW + U_HALF_DP) / DX_DP).toInt(), 0)
-            val i1 = min(((item.u + halfW + U_HALF_DP) / DX_DP).toInt() + 1, N_POINTS)
+            val i0 = max(((item.u - halfW + gridHalfDp) / gridSpacingDp).toInt(), 0)
+            val i1 = min(((item.u + halfW + gridHalfDp) / gridSpacingDp).toInt() + 1, N_POINTS)
             if (i1 - i0 >= 3) {
                 val pk = item.peak
                 val sharp = abs(pk - 1.0) > 1e-3
@@ -910,14 +966,14 @@ class FableSolSimulation(private val p: FableSolParams) {
      */
     private fun prepareHeroSourceBlend(visibleHalf: Double) {
         val upstreamEdge = if (FLOW_DIR < 0.0) uGrid[N_POINTS - 1] else uGrid[0]
-        val available = max(abs(upstreamEdge) - visibleHalf - DX_DP, DX_DP)
+        val available = max(abs(upstreamEdge) - visibleHalf - gridSpacingDp, gridSpacingDp)
         val sourceGap = min(HERO_ENVELOPE_SOURCE_GAP_DP, available)
         val sourceBoundary = if (FLOW_DIR < 0.0) {
             visibleHalf + sourceGap
         } else {
             -visibleHalf - sourceGap
         }
-        val blendWidth = max(HERO_ENVELOPE_BLEND_DP, 6.0 * DX_DP)
+        val blendWidth = max(HERO_ENVELOPE_BLEND_DP, 6.0 * gridSpacingDp)
         for (n in 0 until N_POINTS) {
             val q = if (FLOW_DIR < 0.0) {
                 (uGrid[n] - (sourceBoundary - blendWidth)) / blendWidth
@@ -945,7 +1001,7 @@ class FableSolSimulation(private val p: FableSolParams) {
             val transport = FLOW_DIR * (abs(ls.flowDps) + ls.hero.bandPhaseSpeedDps[band])
             // uGrid 等距；索引 -1/-2 表示左右越界。插值索引/权重按层持有（C3），
             // 层任务之间不会互相踩踏。
-            val positionOffset = -transport * dt / DX_DP
+            val positionOffset = -transport * dt / gridSpacingDp
             for (n in 0 until N_POINTS) {
                 val position = n + positionOffset
                 when {
@@ -989,10 +1045,10 @@ class FableSolSimulation(private val p: FableSolParams) {
     // ---- 渲染取数 ----
     /** 当前可见窗口（对应 render_geometry 的 abs(u)<=span/2+4dx 掩码，连续区间）。 */
     fun renderInfo(): FableSolRenderInfo {
-        val span = geometrySpan()
+        val span = renderSpan()
         val hG = geometryHg()
         val th = Math.toRadians(thetaDeg)
-        val half = span / 2.0 + 4.0 * DX_DP
+        val half = span / 2.0 + 4.0 * gridSpacingDp
         var i0 = 0
         while (i0 < N_POINTS && uGrid[i0] < -half) i0++
         var i1 = N_POINTS
@@ -1005,13 +1061,13 @@ class FableSolSimulation(private val p: FableSolParams) {
      * 若复用旧九层的未投影窗口，滚转/俯仰时两侧会露出环境背景。
      */
     fun continuousRenderInfo(): FableSolRenderInfo {
-        val span = geometrySpan()
+        val span = renderSpan()
         val hG = geometryHg()
         val th = Math.toRadians(thetaDeg)
         val perspectiveDen = 1.0 + CONTINUOUS_PERSPECTIVE * CONTINUOUS_MAX_Z01
         val requiredHalf = min(
-            U_HALF_DP - 2.0 * DX_DP,
-            (span / 2.0 + 2.0 * DX_DP) * perspectiveDen + CONTINUOUS_MAX_ORBIT_DP
+            gridHalfDp - 2.0 * gridSpacingDp,
+            (span / 2.0 + 2.0 * gridSpacingDp) * perspectiveDen + CONTINUOUS_MAX_ORBIT_DP
         )
         var i0 = 0
         while (i0 < N_POINTS && uGrid[i0] < -requiredHalf) i0++

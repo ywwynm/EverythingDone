@@ -1,0 +1,22 @@
+离线语音技术验证原型依赖来源
+
+sherpa-onnx 1.13.8（Apache-2.0）
+https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8
+使用官方 static-link-onnxruntime AAR，保留 ARM32、ARM64、x86_64 分支。
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8
+
+X-ASR-zh-en（Apache-2.0）
+https://github.com/Gilgamesh-J/X-ASR
+https://huggingface.co/GilgameshWind/X-ASR-zh-en
+使用 sherpa-onnx asr-models 发布中的 160／480 ms、中英、标点、INT8 版本，模型归档不修改。
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+
+ONNX Runtime（MIT）
+https://github.com/microsoft/onnxruntime/tree/v1.28.2
+原生库由 sherpa AAR 提供；许可及上游 ThirdPartyNotices 一并保留。
+
+Apache Commons Compress 1.27.1（Apache-2.0）
+https://commons.apache.org/proper/commons-compress/
+仅用于校验后的原始模型 tar.bz2 归档解压。使用本目录中的完整 Apache-2.0 许可文本。
+
+本原型不将任何模型或识别结果发送至上述服务。

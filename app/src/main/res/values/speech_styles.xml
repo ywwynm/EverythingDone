@@ -1,0 +1,52 @@
+<resources>
+    <!-- 与空间照片设置共用相同卡片尺寸、字号和行内留白。 -->
+    <style name="SpeechSettingsCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginLeft">@dimen/settings_card_margin_side</item>
+        <item name="android:layout_marginRight">@dimen/settings_card_margin_side</item>
+        <item name="android:layout_marginTop">@dimen/settings_card_margin_top</item>
+        <item name="cardElevation">2dp</item>
+        <item name="cardBackgroundColor">@color/app_chrome_surface_elevated</item>
+        <item name="contentPaddingBottom">2dp</item>
+    </style>
+    <style name="SpeechSettingsGroupTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:layout_marginLeft">18dp</item>
+        <item name="android:layout_marginRight">18dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/app_chrome_on_surface_secondary</item>
+    </style>
+    <style name="SpeechSettingsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">72dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">@drawable/selectable_item_background</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="SpeechSettingsDescription">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/app_chrome_on_surface_hint</item>
+    </style>
+    <style name="SpeechSettingsAction">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:focusable">true</item>
+    </style>
+</resources>

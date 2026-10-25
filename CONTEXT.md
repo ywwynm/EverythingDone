@@ -314,6 +314,18 @@ _Avoid_: dark-mode screen
 A surface that wraps Thing-owned content in App Chrome, such as a reminder dialog whose shell should follow Appearance Mode while the embedded Thing keeps its Thing Background.
 _Avoid_: treating the whole surface as either pure chrome or pure thing UI
 
+**语音输入（Voice Input）**:
+用户通过说话为新建或现有记事提供文本的一种输入方式。
+_Avoid_: 把语音输入等同于保存音频附件、自动执行语音指令
+
+**暂定文字（Provisional Transcript）**:
+语音输入中尚未定稿、仍允许识别器修正的文字；用户已经手动修改的内容不属于可自动修正的范围。
+_Avoid_: 把暂定文字当成不可变化的识别结果、借暂定文字更新覆盖用户编辑
+
+**定稿文字（Finalized Transcript）**:
+语音输入中已经确认、不再由后续识别自动改写的文字，用户仍可手动编辑。
+_Avoid_: 把定稿理解为禁止用户修改、让后续识别回写定稿文字
+
 **Voice Waveform**:
 录音对话框与音频附件播放对话框里随实时音量起伏的可视化，呈现为一片由所属记事的 Thing Background 派生配色的“水体”：多层半透明波浪叠成水面，音量越大水位越高、浪越大。两处都由同一条实时分析链驱动，只是输入不同——录音取麦克风 PCM，播放取正在播出的那段 PCM（按已播出的采样位置对齐喂入），都不做整曲前瞻分析；配色取自 Thing Background——主体水体保留 **记事身份色锚点**，并叠一层克制的竖直明暗（波峰稍提亮、最下方深水区稍压暗）呈现自然水的上亮下暗：纯色记事用同色系提亮/压暗，渐变记事保留其横向渐变关系；表面反射与薄层透射不得被统一拉向固定青蓝/蓝绿色，只有最深传播路径可相对身份色产生不超过约 2°的轻微冷移；更远波浪使用 **水层景深阶梯** 表现景深，与 Appearance Mode 无关。
 _Avoid_: 把它当成整段音频的静态波形图或整曲前瞻分析的产物、当成 App Chrome 的中性控件配色、竖直柱子可视化、把它与 **Voice Waveform Video** 混为一谈

@@ -149,7 +149,8 @@ open class FloatingActionButton : com.google.android.material.floatingactionbutt
     }
 
     fun fall() {
-        animate()!!.translationY(0f).setInterpolator(null).setDuration(200)
+        // 一个提示结束时，仍需避开另一个正在显示的已绑定提示。
+        animate()!!.translationY(-showingSnackbarHeight()).setInterpolator(null).setDuration(200)
     }
 
     fun spread() {
@@ -182,7 +183,7 @@ open class FloatingActionButton : com.google.android.material.floatingactionbutt
 
     fun showFromBottom() {
         if (!mOnScreen) {
-            animate()!!.translationY(if (isSnackbarShowing()) -mSnackbars!![0]!!.getHeight() else 0f)
+            animate()!!.translationY(-showingSnackbarHeight())
                     .setInterpolator(mAccelerateDecelerateInterpolator).setDuration(200)
             isClickable = true
             mOnScreen = true
@@ -198,15 +199,8 @@ open class FloatingActionButton : com.google.android.material.floatingactionbutt
         }
     }
 
-    private fun isSnackbarShowing(): Boolean {
-        val snackbars: Array<Snackbar?> = mSnackbars ?: return false
-        for (snackbar in snackbars) {
-            if (snackbar != null && snackbar.isShowing()) {
-                return true
-            }
-        }
-        return false
-    }
+    private fun showingSnackbarHeight(): Float =
+        mSnackbars?.firstOrNull { it?.isShowing() == true }?.getHeight() ?: 0f
 
     companion object {
         const val TAG: String = "FloatingActionButton"

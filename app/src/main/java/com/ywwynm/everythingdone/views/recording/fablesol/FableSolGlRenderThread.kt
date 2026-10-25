@@ -30,9 +30,13 @@ internal class FableSolGlRenderThread(
 ) {
 
     private val renderer = FableSolGlRenderer(context, density)
+    @Volatile internal var frameTimingObserver: ((FableSolGlRenderer.Timing) -> Unit)? = null
+    internal var usePresentationTimelineForTest = true
+    internal var presentationExtraIntervalsForTest = 1
     @Volatile private var acceptingFrames = false
     @Volatile private var animating = false
     private val singleFramePending = AtomicBoolean()
+    private val singleFrameNeedsScene = AtomicBoolean()
     private val mainHandler = Handler(Looper.getMainLooper())
     /** 一次性的「下一帧已上屏」回调：GL 线程置空取走，主线程执行。 */
     private val onNextPresented = AtomicReference<(() -> Unit)?>(null)
@@ -54,9 +58,8 @@ internal class FableSolGlRenderThread(
     // UI 线程的降档看门狗读它判断系统是否只按低速率服务本应用
     // （见 WaveVisualizerFableSolGl.maybeRecoverFrameRate）。
     @Volatile private var smoothedVsyncIntervalNs = 0L
-    // 节拍器固定按上限 120 计。Choreographer 本来就只在 vsync 触发，60Hz 面板上
-    // 自然只有 60 次回调；节拍器唯一的职责是在 >120Hz 面板上封顶，因此它不该、
-    // 也不需要跟随当前显示模式——跟随会在面板掉档时把自己也锁到低帧率。
+    // 首页按支持模式中的最高值调度，不跟随当前低档。其它既有界面继续使用原 120 上限。
+    @Volatile private var targetFps = MAX_TARGET_FPS
     private val framePacer = FableSolFramePacer(MAX_TARGET_FPS)
     private val adpf = FableSolAdpf(context)
     @Volatile private var monitor: FableSolPerformanceMonitor? = null
@@ -71,6 +74,7 @@ internal class FableSolGlRenderThread(
     private val foreground = FableSolForegroundTexture()
     private var needsForeground = false
     private var directBufferReady: ((FableSolScreenOutput) -> Unit)? = null
+    private var reusePreparedScene = false
     private data class PendingForeground(val frame: FableSolForegroundFrame, val done: () -> Unit,
                                          val perf: FableSolCompositionPerformance?, val queuedAt: Long)
     private val foregroundMailbox = FableSolForegroundMailbox<PendingForeground> {
@@ -87,7 +91,8 @@ internal class FableSolGlRenderThread(
             try {
                 if (consumeForeground()) {
                     if (directBufferReady != null) finishDirectBuffers()
-                    else if (!animating || !presentForegroundOnly()) renderFrame(System.nanoTime())
+                    else if ((!animating && !overlayMode) || !renderer.preparedSceneMatchesBackground() ||
+                        !presentCachedOutput()) renderFrame(System.nanoTime())
                 }
             } catch (error: Throwable) { fail(error) }
         }
@@ -118,7 +123,7 @@ internal class FableSolGlRenderThread(
      * SurfaceFlinger 发一次性 vsync 请求；SF 给的是「请求时刻之后的第一个唤醒点」。
      * 若放在约 8ms 的渲染之后才申请，申请时刻已越过下一个唤醒点，只能拿到再下一拍。
      */
-    private fun onFrameTick(frameTimeNanos: Long) {
+    private fun onFrameTick(frameTimeNanos: Long, presentationTimeNanos: Long = frameTimeNanos) {
         frameCallbackPosted = false
         if (!(animating && acceptingFrames)) return
         postFrameCallback()
@@ -134,6 +139,7 @@ internal class FableSolGlRenderThread(
             smoothedVsyncIntervalNs =
                 if (previous == 0L) vsyncDeltaNs else (previous * 3 + vsyncDeltaNs) shr 2
         }
+        framePacer.setTargetFps(targetFps)
         val rendering = framePacer.shouldRender(frameTimeNanos)
         compositionPerformance?.let { perf ->
             perf.count(FableSolPerfCount.GL_CALLBACK)
@@ -143,8 +149,8 @@ internal class FableSolGlRenderThread(
         }
         monitor?.recordFrameCallback(vsyncDeltaNs, armNs, rendering)
         if (rendering) {
-            adpf.onFrameStart()
-            renderFrame(frameTimeNanos)
+            adpf.onFrameStart(targetFps)
+            renderFrame(frameTimeNanos, presentationTimeNanos)
         }
         val endNs = System.nanoTime()
         monitor?.recordCallbackSpan(endNs - enterNs, idleNs)
@@ -184,7 +190,27 @@ internal class FableSolGlRenderThread(
             val preferred = data.preferredFrameTimeline
             val leadNs = preferred.expectedPresentationTimeNanos - frameTimeNanos
             val deadlineNs = preferred.deadlineNanos - frameTimeNanos
-            owner.onFrameTick(frameTimeNanos)
+            // 模拟用本拍起点，队列用系统预测的上屏时刻。把已经过去的帧起点
+            // 写进 EGL 会让同一显示周期内的多个缓冲都立即可呈现，前帧可能被替换。
+            var present = frameTimeNanos
+            if (owner.overlayMode && owner.usePresentationTimelineForTest) {
+                present = preferred.expectedPresentationTimeNanos
+                // 高刷新率下预留一拍给 GPU；60Hz 已有足够预算，不额外排队。
+                if (gridNs in 1L..12_000_000L) present += owner.presentationExtraIntervalsForTest * gridNs
+                // 物理模拟仍沿用 frameTime。缓冲使用系统预期呈现时间，并避免两帧
+                // 因 preferred timeline 前后调整而投向同一显示时隙。
+                if (present <= owner.lastOutputTimestampNs && gridNs > 0L) {
+                    present = owner.lastOutputTimestampNs + gridNs
+                    for (timeline in timelines) {
+                        val candidate = timeline.expectedPresentationTimeNanos
+                        if (candidate > owner.lastOutputTimestampNs) {
+                            present = candidate
+                            break
+                        }
+                    }
+                }
+            }
+            owner.onFrameTick(frameTimeNanos, present)
             owner.monitor?.recordVsyncTimeline(gridNs, leadNs, deadlineNs, count)
             owner.compositionPerformance?.let { perf ->
                 perf.sample(FableSolPerfMetric.GL_TIMELINE_GRID, gridNs)
@@ -245,7 +271,7 @@ internal class FableSolGlRenderThread(
         mainHandler.post(action)
     }
 
-    private fun renderFrame(frameTimeNanos: Long) {
+    private fun renderFrame(frameTimeNanos: Long, presentationTimeNanos: Long = frameTimeNanos) {
         try {
             val session = egl
             if (acceptingFrames && frameTimeNanos != 0L && session != null) {
@@ -254,12 +280,13 @@ internal class FableSolGlRenderThread(
                 if (needsForeground) foreground.pollRetiredBuffers()
                 renderer.setForegroundTexture(foreground.texture())
                 val timing = renderer.render(frameTimeNanos, if (needsForeground) beforePresentation else null)
+                if (BuildConfig.DEBUG) frameTimingObserver?.invoke(timing)
                 if (needsForeground) foreground.markSampled()
                 // 主线程的 surfaceDestroyed→detachBlocking 与本帧并发时，render 期间
                 // acceptingFrames 已被清掉，surface 随时失效——放弃 swap，等 detach 消息收尾。
                 if (!acceptingFrames) return
                 val swapStart = System.nanoTime()
-                if (!swapOutput(session, frameTimeNanos)) {
+                if (!swapOutput(session, presentationTimeNanos)) {
                     perf?.count(FableSolPerfCount.GL_SWAP_FAILED)
                     handleSwapFailure()
                     return
@@ -382,6 +409,7 @@ internal class FableSolGlRenderThread(
                 rendererInitialized = true
                 renderer.resize(width, height)
                 renderWidth = width; renderHeight = height
+                if (!acceptingFrames) return@post
                 val hdrContent = session.isHdrOutput && renderer.isHdrContentEnabled()
                 val diagnostic = if (session.isHdrOutput && !hdrContent) {
                     "${session.diagnostic}; rgba16f-scene-fallback"
@@ -404,6 +432,25 @@ internal class FableSolGlRenderThread(
             } catch (error: Throwable) {
                 fail(error)
             }
+        }
+    }
+
+    /** 首页离屏准备的同一 Surface 开始显示；保留 EGL、程序、网格及场景纹理，重新等待真实前景。 */
+    fun presentPreparedDirect(ratio: Float, sessionId: Long, requireForeground: Boolean, preferPq: Boolean,
+                              ready: (FableSolScreenOutput) -> Unit) {
+        handler?.post {
+            try {
+                val session = checkNotNull(egl) { "prepared_egl_unavailable" }
+                check(rendererInitialized && acceptingFrames) { "prepared_renderer_unavailable" }
+                needsForeground = requireForeground
+                renderer.setDisplayHdrSdrRatio(ratio)
+                renderer.resetFrameTimeAnchor()
+                onHdrStatus(session.isHdrOutput && renderer.isHdrContentEnabled(), session.diagnostic,
+                    preferPq, sessionId)
+                directBufferReady = ready
+                reusePreparedScene = renderer.preparedSceneMatchesBackground()
+                finishDirectBuffers()
+            } catch (error: Throwable) { fail(error) }
         }
     }
 
@@ -453,8 +500,10 @@ internal class FableSolGlRenderThread(
         val buffer = foreground.frame?.buffer
         if (needsForeground && (buffer == null || buffer.width != renderWidth || buffer.height != renderHeight)) return
         val before = submittedFrames
-        renderFrame(System.nanoTime())
-        renderFrame(System.nanoTime())
+        repeat(2) {
+            if (!reusePreparedScene || !presentCachedOutput()) renderFrame(System.nanoTime())
+        }
+        reusePreparedScene = false
         check(submittedFrames >= before + 2) { "direct_first_buffers_missing" }
         val finishStart = if (compositionPerformance != null) System.nanoTime() else 0L
         android.opengl.GLES30.glFinish()
@@ -499,13 +548,13 @@ internal class FableSolGlRenderThread(
         return true
     }
 
-    private fun presentForegroundOnly(): Boolean {
-        if (!needsForeground || !acceptingFrames) return false
+    private fun presentCachedOutput(): Boolean {
+        if (!acceptingFrames) return false
         val session = egl ?: return false
         val perf = compositionPerformance
         val start = System.nanoTime()
         if (!renderer.presentCachedScene()) return false
-        foreground.markSampled()
+        if (needsForeground) foreground.markSampled()
         if (!acceptingFrames) return true
         val swapStart = System.nanoTime()
         if (!swapOutput(session, swapStart)) {
@@ -516,8 +565,10 @@ internal class FableSolGlRenderThread(
         transientSwapFailures = 0
         submittedFrames++
         presentedOnce()
-        perf?.foregroundSwapped(start, System.nanoTime() - swapStart, foreground.frame)
-        foreground.pollRetiredBuffers()
+        if (needsForeground) {
+            perf?.foregroundSwapped(start, System.nanoTime() - swapStart, foreground.frame)
+            foreground.pollRetiredBuffers()
+        }
         return true
     }
 
@@ -613,14 +664,17 @@ internal class FableSolGlRenderThread(
      *
      * 只在帧循环确实停着时才画：循环在跑时下一拍自然会覆盖，重复渲染只是白付一帧。
      */
-    fun renderSingleFrame() {
+    fun renderSingleFrame(reuseScene: Boolean = false) {
         val current = handler ?: return
+        if (!reuseScene) singleFrameNeedsScene.set(true)
         // 首次 attach/resize/可见性会连续请求同一冻结画面，只保留一次待执行绘制。
         if (!singleFramePending.compareAndSet(false, true)) return
         if (!current.post {
             singleFramePending.set(false)
+            val rebuild = singleFrameNeedsScene.getAndSet(false)
             if (animating || !acceptingFrames) return@post
-            renderFrame(System.nanoTime())
+            if (rebuild || !renderer.preparedSceneMatchesBackground() || !presentCachedOutput())
+                renderFrame(System.nanoTime())
         }) singleFramePending.set(false)
     }
 
@@ -669,6 +723,11 @@ internal class FableSolGlRenderThread(
 
     fun setContentVerticalOffsetDp(offsetDp: Float) {
         renderer.setContentVerticalOffsetDp(offsetDp)
+        if (overlayMode) renderSingleFrame()
+    }
+
+    internal fun setTargetFrameRate(hz: Double) {
+        if (hz.isFinite() && hz > 0.0) targetFps = hz
     }
 
     fun setBottomCornerRadiusPx(radiusPx: Float) {
@@ -690,7 +749,10 @@ internal class FableSolGlRenderThread(
 
     fun setPresentationAlpha(alpha: Float) {
         renderer.setPresentationAlpha(alpha)
+        if (overlayMode) renderSingleFrame(reuseScene = true)
     }
+    private var overlayMode = false
+    fun setOverlayMode(enabled: Boolean) { overlayMode = enabled; renderer.setOverlayMode(enabled) }
 
     fun setHdrRecordingRequested(requested: Boolean) {
         renderer.setHdrRecordingRequested(requested)
@@ -783,6 +845,7 @@ internal class FableSolGlRenderThread(
     }
 
     private fun releaseOnGlThread(retainForeground: Boolean = false) {
+        reusePreparedScene = false
         if (!retainForeground) foregroundMailbox.close()
         handler?.removeCallbacks(foregroundDrain)
         foregroundDrainPosted.set(false)

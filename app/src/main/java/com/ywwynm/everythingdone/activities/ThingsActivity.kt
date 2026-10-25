@@ -275,6 +275,7 @@ class ThingsActivity :
     private val mProjectionRetractionStates = HashMap<String, Float>()
 
     private var mFab: FloatingActionButton? = null
+    private var homeSpeech: com.ywwynm.everythingdone.speech.HomeSpeechInput? = null
 
     private var mRecyclerView: RecyclerView? = null
     private var mAdapter: ThingsAdapterWrapper? = null
@@ -391,6 +392,8 @@ class ThingsActivity :
     private var mSpan: Int = 0
 
     private var mNormalSnackbar: Snackbar? = null
+    private var mSpeechUndoSnackbar: Snackbar? = null
+    private val mSpeechUndoTimeout = Runnable { dismissSpeechSavedNotice() }
     private var mUndoThings: MutableList<Thing>? = null
     private var mUndoPositions: MutableList<Int>? = null
     private var mUndoLocations: MutableList<Long>? = null
@@ -1045,6 +1048,7 @@ class ThingsActivity :
         App.ensureNewThingBackground()
         ParticleCreationPrewarm
             .onHomeVisible(this) { idleCreationPrewarmKey() }
+        homeSpeech?.onResume()
     }
 
     override fun onUserInteraction() {
@@ -1090,6 +1094,7 @@ class ThingsActivity :
     }
 
     override fun onPause() {
+        homeSpeech?.onPause()
         detailReturnTransition?.finish("activity-paused")
         mListRemovalAnimator?.finish()
         mSwipeParticleAnimator.reset()
@@ -1123,6 +1128,8 @@ class ThingsActivity :
     }
 
     override fun onDestroy() {
+        homeSpeech?.dispose()
+        homeSpeech = null
         detailReturnTransition?.finish("activity-destroyed")
         listResultTasks.keys.forEach { mDrawerLayout?.removeCallbacks(it) }
         listResultTasks.clear()
@@ -2511,6 +2518,7 @@ class ThingsActivity :
 
         val fl: FrameLayout = f(R.id.fl_things)!!
         mNormalSnackbar = Snackbar(mApp!!, Snackbar.NORMAL, fl, mFab)
+        mSpeechUndoSnackbar = Snackbar(mApp!!, Snackbar.UNDO, fl, mFab)
 
         mModeManager = ModeManager(
             mApp, mDrawerLayout, mFab, mActivityHeader,
@@ -6817,7 +6825,12 @@ class ThingsActivity :
 
     private fun setFabEvents() {
         mFab!!.attachToRecyclerView(mRecyclerView!!)
-        mFab!!.bindSnackbars(mNormalSnackbar)
+        mFab!!.bindSnackbars(mNormalSnackbar, mSpeechUndoSnackbar)
+        homeSpeech = com.ywwynm.everythingdone.speech.HomeSpeechInput(this, mFab!!,
+            canStart = { !mIsRevealAnimPlaying && !mCreationLaunchPending && returnPresentation == null &&
+                mListRemovalAnimator?.isRunning != true },
+            folder = { mThingManager!!.getProjection().currentFolderId },
+            changed = ::refreshAfterSpeechNote)
         mFab!!.setOnClickListener {
             if (mIsRevealAnimPlaying) return@setOnClickListener
             // 2a 的链路起点就是这一刻（点击在抬手时派发）；release 包里是空调用。
@@ -6869,11 +6882,50 @@ class ThingsActivity :
         mNewItemRevealHolder = null
     }
 
-    /**
-     * Abort a pending gated new-item reveal (rotation, undo, a new create, etc.).
-     * The armed card may already be hidden waiting for the reveal, so restore it to
-     * visible before clearing so it can never be left stuck invisible.
-     */
+    private fun refreshAfterSpeechNote() {
+        mThingManager!!.setTypeFilterMask(ThingWidgetInfo.TYPE_FILTER_ALL, false)
+        if (mApp!!.getStatus() != Def.ThingStatus.UNDERWAY) mApp!!.setStatus(Def.ThingStatus.UNDERWAY, true)
+        mThingManager!!.loadThings()
+        justNotifyAll(false)
+        afterUpdateMainUiForCreateDone()
+    }
+
+    /** 语音保存提示使用首页已有的 Snackbar／FAB 管理，不另建窗口或累积超时回调。 */
+    internal fun showSpeechSavedNotice(completion: com.ywwynm.everythingdone.speech.SpeechInput.Completion) {
+        val thing = completion.thing ?: return
+        dismissSnackbars()
+        val notice = mSpeechUndoSnackbar ?: return
+        notice.setMessage(completion.error ?: getString(if (completion.interrupted)
+            R.string.speech_interrupted_saved else R.string.speech_saved))
+        notice.setUndoText(R.string.speech_undo)
+        notice.setUndoListener {
+            dismissSpeechSavedNotice()
+            animateHomeListRemoval {
+                if (!com.ywwynm.everythingdone.speech.SpeechInput.undoCreated(thing)) {
+                    Toast.makeText(this, R.string.speech_undo_changed, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        notice.show()
+        mFab?.postDelayed(mSpeechUndoTimeout, 8000L)
+    }
+
+    internal fun dismissSpeechSavedNotice() {
+        mFab?.removeCallbacks(mSpeechUndoTimeout)
+        mSpeechUndoSnackbar?.let { notice ->
+            if (notice.isShowing()) notice.dismiss()
+            notice.setUndoListener(null)
+        }
+    }
+
+    internal fun prepareSpeechNoteLanding(source: androidx.cardview.widget.CardView, thing: Thing,
+        onFlying: () -> Unit, onFinished: () -> Unit): com.ywwynm.everythingdone.speech.SpeechNoteLanding {
+        abortGatedNewItemRevealIfNeeded()
+        return com.ywwynm.everythingdone.speech.SpeechNoteLanding(this, mRecyclerView!!, mAdapter!!,
+            source, thing.id, thing.getBackground()!!, ::refreshAfterSpeechNote, onFlying, onFinished)
+    }
+
+    /** 等待揭示的卡片可能已经隐藏；中止时先恢复可见，再清理门控状态。 */
     private fun abortGatedNewItemRevealIfNeeded() {
         if (!mNewItemRevealGating) return
         revealLog("abortGatedNewItemReveal holder=${mNewItemRevealHolder?.let { System.identityHashCode(it) }} rvState=${mRecyclerView?.scrollState}")
@@ -7324,7 +7376,8 @@ class ThingsActivity :
                     // 头部照常按滚动距离折叠；顶栏不跟着隐藏，「退出接收」按钮挂在它下面
                     mActivityHeader!!.updateAll(findFirstVisibleThingListPosition(), false)
                 } else if (mScrollCausedByFinger) {
-                    dismissSnackbars()
+                    // 查看刚创建记事的邻近内容仍保留撤销机会，FAB 继续由绑定关系避开提示。
+                    dismissSnackbars(includeSpeech = false)
                     mActivityHeader!!.updateAll(findFirstVisibleThingListPosition(), false)
                     // Home Chrome Retraction: only finger scrolls drive it, and only
                     // after the Activity Header is fully collapsed (see method).
@@ -8212,7 +8265,8 @@ class ThingsActivity :
         }
     }
 
-    private fun dismissSnackbars() {
+    private fun dismissSnackbars(includeSpeech: Boolean = true) {
+        if (includeSpeech) dismissSpeechSavedNotice()
         if (mNormalSnackbar!!.isShowing()) {
             mNormalSnackbar!!.dismiss()
         }

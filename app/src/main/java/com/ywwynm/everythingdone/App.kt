@@ -39,6 +39,7 @@ import com.ywwynm.everythingdone.managers.ThingManager
 import com.ywwynm.everythingdone.model.Thing
 import com.ywwynm.everythingdone.model.ThingBackground
 import com.ywwynm.everythingdone.model.ThingListProjection
+import com.ywwynm.everythingdone.speech.SpeechInput
 import com.ywwynm.everythingdone.services.AlarmHealthWorker
 import com.ywwynm.everythingdone.services.PullAliveJobService
 import com.ywwynm.everythingdone.utils.AnimatorDurationScale
@@ -103,6 +104,7 @@ open class App : Application() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            SpeechInput.memoryPressure()
             com.ywwynm.everythingdone.helpers.MediaPreviewThumbnail.clear()
             com.ywwynm.everythingdone.helpers.DetailViewPreparation.clear()
             ParticleGl.trimMemory()
@@ -114,6 +116,7 @@ open class App : Application() {
 
     override fun onLowMemory() {
         super.onLowMemory()
+        SpeechInput.memoryPressure()
         com.ywwynm.everythingdone.helpers.MediaPreviewThumbnail.clear()
         com.ywwynm.everythingdone.helpers.DetailViewPreparation.clear()
         ParticleGl.trimMemory()
@@ -149,6 +152,7 @@ open class App : Application() {
         }
 
         mThingManager = ThingManager.getInstance(this)
+        SpeechInput.install(this)
         // P1：私密文件夹认证为会话级——app 切到后台即清空已认证集合，回前台需重新认证。
         // 用前台 Activity 计数判定"真正后台"，并用 isChangingConfigurations 排除旋转等配置变更。
         registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {

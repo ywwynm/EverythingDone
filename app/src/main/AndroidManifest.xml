@@ -227,6 +227,10 @@
             android:label="@string/spatial_settings_title"
             android:theme="@style/EverythingDoneTheme.Settings"/>
 
+        <activity android:name=".activities.SpeechSettingsActivity"
+            android:exported="false" android:label="@string/speech_settings_title"
+            android:theme="@style/EverythingDoneTheme.Settings" />
+
         <!--
             记事文件的接收入口，两条路都注册。
 

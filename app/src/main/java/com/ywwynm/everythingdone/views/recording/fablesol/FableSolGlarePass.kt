@@ -123,6 +123,7 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
     private val blurWeights = FloatArray(BLUR_TAP_RADIUS + 1)
     private val needleUniform = FloatArray(MAX_NEEDLE_LINES * 4)
     private var failed = false
+    private val needleLengthsPx = FloatArray(FableSolStarField.MAX_STARS)
 
     /**
      * 逐星生成针芒线表（D210~D213）：慢旋（有界摆动，逐星转速/相位不同）
@@ -199,6 +200,7 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
             return 0
         }
         GLES30.glDisable(GLES30.GL_BLEND)
+        GLES30.glDisable(GLES30.GL_SCISSOR_TEST)
 
         val halfPerDp = density * 0.5
         val kneePx = (NEEDLE_KNEE_DP * density).toFloat()
@@ -220,6 +222,22 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
             drawStarDots(starField, width, height, rotationRad, density)
         }
 
+        // 四次模糊只处理星点与卷积核覆盖的区域。保持原缓冲尺寸、采样间隔、
+        // tap 数与着色器；每个目标先完整清零，移动／消失的星点不会留下旧数据。
+        var dotBounds = FableSolPixelBounds.EMPTY
+        val dotExtent = (STAR_DOT_SIGMA_DP * STAR_DOT_EXTENT_SIGMAS * density).toFloat()
+        for (index in 0 until starCount) {
+            val at = index * 6 * FLOATS_PER_QUAD_VERTEX
+            dotBounds = dotBounds.union(FableSolPixelBounds.quad(
+                starVertexData[at + 2], starVertexData[at + 3], dotExtent,
+                width, height, halfWidth, halfHeight))
+        }
+        val blurH = dotBounds.expanded(4 * spacingPx, 0f, halfWidth, halfHeight)
+        val aura = blurH.expanded(0f, 4 * spacingPx, halfWidth, halfHeight)
+        val wideH = aura.expanded(12 * wideSpacingPx, 0f, halfWidth, halfHeight)
+        val wide = wideH.expanded(0f, 12 * wideSpacingPx, halfWidth, halfHeight)
+        val combined = wide.union(aura).expanded(0f, 0f, halfWidth, halfHeight)
+
         // 2) 近核弥散 E → S（blurH 进 ping，blurV 进 aura）。
         computeBlurWeights(sigmaPx, spacingPx)
         val blur = blurProgram!!
@@ -229,11 +247,11 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
         // sigma1.2 只需 ±4 tap（3.3σ 覆盖），宽晕 ±12（D214 性能）。
         GLES30.glUniform1i(blur.uniform("uTapCount"), 4)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, pingFramebufferId)
+        sparseTarget(pingFramebufferId, blurH)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, excessTextureId)
         GLES30.glUniform2f(blur.uniform("uTexelStep"), spacingPx / halfWidth, 0f)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, auraFramebufferId)
+        sparseTarget(auraFramebufferId, aura)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, pingTextureId)
         GLES30.glUniform2f(blur.uniform("uTexelStep"), 0f, spacingPx / halfHeight)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
@@ -242,11 +260,11 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
         computeBlurWeights(wideSigmaPx, wideSpacingPx)
         GLES30.glUniform1fv(blur.uniform("uWeights[0]"), blurWeights.size, blurWeights, 0)
         GLES30.glUniform1i(blur.uniform("uTapCount"), 12)
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, pingFramebufferId)
+        sparseTarget(pingFramebufferId, wideH)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, auraTextureId)
         GLES30.glUniform2f(blur.uniform("uTexelStep"), wideSpacingPx / halfWidth, 0f)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, wideFramebufferId)
+        sparseTarget(wideFramebufferId, wide)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, pingTextureId)
         GLES30.glUniform2f(blur.uniform("uTexelStep"), 0f, wideSpacingPx / halfHeight)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
@@ -254,7 +272,7 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
         // 3) 光轮 + 宽晕合成写回 ping。
         val combine = combineProgram!!
         combine.use()
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, pingFramebufferId)
+        sparseTarget(pingFramebufferId, combined)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, auraTextureId)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE1)
@@ -269,6 +287,7 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
 
         // 4) 逐星针芒精灵（D213）：每颗星各带自己的针表，加性叠进 ping。
+        GLES30.glDisable(GLES30.GL_SCISSOR_TEST)
         if (starCount > 0) {
             drawNeedleSprites(
                 starField, width, height, rotationRad, density,
@@ -298,6 +317,15 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, 0)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
         return outputTextureId
+    }
+
+    private fun sparseTarget(framebuffer: Int, bounds: FableSolPixelBounds) {
+        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, framebuffer)
+        GLES30.glDisable(GLES30.GL_SCISSOR_TEST)
+        GLES30.glClearColor(0f, 0f, 0f, 0f)
+        GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
+        GLES30.glEnable(GLES30.GL_SCISSOR_TEST)
+        GLES30.glScissor(bounds.left, bounds.bottom, bounds.width, bounds.height)
     }
 
     /** 星点/针芒精灵共用的四边形填充（extent 按用途不同）。 */
@@ -402,7 +430,7 @@ internal class FableSolGlarePass(private val assets: AssetManager) {
         val halfViewX = width * 0.5f
         val halfViewY = height * 0.5f
         val count = starField.starCount
-        val lengthsPx = FloatArray(count)
+        val lengthsPx = needleLengthsPx
         for (index in 0 until count) {
             val base = index * FableSolStarField.FLOATS_PER_STAR
             val seed = starField.starData[base + 6].toDouble()

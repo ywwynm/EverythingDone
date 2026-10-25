@@ -1486,6 +1486,9 @@ class SettingsActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialog
 
     private fun setAdvancedEvents() {
         setQuickCreateEvents()
+        f<View>(R.id.rl_speech_settings_as_bt).setOnClickListener {
+            startActivity(Intent(this, SpeechSettingsActivity::class.java))
+        }
 
         f<View>(R.id.rl_close_notification_later_as_bt).setOnClickListener {
             mCbCloseNotificationLater!!.isChecked = !mCbCloseNotificationLater!!.isChecked

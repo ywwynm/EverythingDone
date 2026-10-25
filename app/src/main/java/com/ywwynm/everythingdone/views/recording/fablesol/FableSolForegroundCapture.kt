@@ -161,7 +161,8 @@ internal class FableSolForegroundCapture(
                     val waited = fenceNs / 1e6
                     perf?.sample(FableSolPerfMetric.CAPTURE_FENCE, fenceNs)
                     // 仅 debug 的两次稀疏检查，证明离屏缓冲里确实有前景像素；不保存图像。
-                    val probe = if (ready && BuildConfig.DEBUG && (id == 1L || id == 16L)) {
+                    val probe = if (ready && BuildConfig.DEBUG && (owner.automaticPixelDiagnostics || perf != null) &&
+                        (id == 1L || id == 16L)) {
                         val probeStart = System.nanoTime()
                         runCatching { sampleAlpha(slot.buffer, id) }.getOrNull().also {
                             perf?.sample(FableSolPerfMetric.ALPHA_PROBE, System.nanoTime() - probeStart)

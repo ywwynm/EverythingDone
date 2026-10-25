@@ -1,0 +1,1214 @@
+{
+  "说明": "2026-10-25 已完成验证的归档摘要，实际显示与提交频率分别保存；不是新一轮设备测试。",
+  "protocol": {
+    "warmupMs": 4000,
+    "sampleMs": 10000,
+    "input": "真实系统静止按住，麦克风及本地识别继续工作；固定配色、演示驱动与持续倾斜，开始前重置模拟。",
+    "baseline": "同 APK 关闭本轮行块 JNI、背景缓存及预期呈现策略；保留上一版全屏与光晕裁切。",
+    "actualFps": "SurfaceFlinger 水体图层的不同呈现时间戳，并与 EGL 呈现记录交叉核对。",
+    "longInterval": "超过当时显示周期 1.5 倍。",
+    "limits": "短时固定场景，温控并非恒定。卓易通未连接；强制 PQ 不能替代目标设备验证。"
+  },
+  "performance": {
+    "samsung": {
+      "before": {
+        "source": "build/offline-speech-home/performance-20261025/finalsweep-base/normal/performance/samsung",
+        "output": "SDR",
+        "widthPx": 1440,
+        "heightPx": 3088,
+        "presentation": {
+          "angle": "sweep",
+          "submittedFps": 91.12706287868289,
+          "presentedFps": 86.5246545643018,
+          "presentedFrames": 865,
+          "presentP95Ms": 16.672864,
+          "longIntervalsPct": 37.38425925925926,
+          "meanIntervalMs": 11.557399506944444,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 86.5246545643018,
+          "submittedFrames": 912,
+          "sfRequestedFrames": 910,
+          "maximumPollGapSeconds": 0.5
+        },
+        "submitToPresentP50Ms": 19.069427,
+        "cpuP50Ms": 7.932708,
+        "sampleP50Ms": 1.905,
+        "thermalBefore": {
+          "status": 1,
+          "temperaturesCelsius": {
+            "SUBBAT": 0.0,
+            "AP": 46.4,
+            "PA": 44.4,
+            "BAT": 41.1,
+            "USB": 39.1,
+            "SKIN": 40.6,
+            "MAINBATRAW": 41.1
+          }
+        },
+        "thermalAfter": {
+          "status": 1,
+          "temperaturesCelsius": {
+            "SUBBAT": 0.0,
+            "AP": 57.4,
+            "PA": 47.5,
+            "BAT": 41.2,
+            "USB": 39.1,
+            "SKIN": 41.6,
+            "MAINBATRAW": 41.2
+          }
+        }
+      },
+      "after": {
+        "source": "build/offline-speech-home/performance-20261025/finalsweep-opt-warm/normal/performance/samsung",
+        "output": "SDR",
+        "widthPx": 1440,
+        "heightPx": 3088,
+        "presentation": {
+          "angle": "sweep",
+          "submittedFps": 112.63076670792015,
+          "presentedFps": 106.16426867394357,
+          "presentedFrames": 1062,
+          "presentP95Ms": 16.671771,
+          "longIntervalsPct": 10.65032987747408,
+          "meanIntervalMs": 9.41936503204524,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 106.16426867394357,
+          "submittedFrames": 1126,
+          "sfRequestedFrames": 1127,
+          "maximumPollGapSeconds": 0.5
+        },
+        "submitToPresentP50Ms": 25.432552,
+        "cpuP50Ms": 6.4982809999999995,
+        "sampleP50Ms": 1.09375,
+        "thermalBefore": {
+          "status": 1,
+          "temperaturesCelsius": {
+            "SUBBAT": 0.0,
+            "AP": 44.6,
+            "PA": 44.7,
+            "BAT": 41.1,
+            "USB": 38.7,
+            "SKIN": 40.5,
+            "MAINBATRAW": 41.1
+          }
+        },
+        "thermalAfter": {
+          "status": 1,
+          "temperaturesCelsius": {
+            "SUBBAT": 0.0,
+            "AP": 58.8,
+            "PA": 47.1,
+            "BAT": 40.9,
+            "USB": 38.7,
+            "SKIN": 41.4,
+            "MAINBATRAW": 41.0
+          }
+        }
+      }
+    },
+    "meizu": {
+      "before": {
+        "source": "build/offline-speech-home/performance-20261025/finalsweep-base/normal/performance/meizu",
+        "output": "SCRGB",
+        "widthPx": 1368,
+        "heightPx": 3192,
+        "presentation": {
+          "angle": "sweep",
+          "submittedFps": 55.52771028538558,
+          "presentedFps": 55.587571292359726,
+          "presentedFrames": 556,
+          "presentP95Ms": 33.072865,
+          "longIntervalsPct": 8.64864864864865,
+          "meanIntervalMs": 17.989632875675678,
+          "displayHz": 60.000004,
+          "eglPresentedFps": 55.579454793572964,
+          "submittedFrames": 555,
+          "sfRequestedFrames": 555,
+          "maximumPollGapSeconds": 0.5940000000409782
+        },
+        "submitToPresentP50Ms": 45.87901,
+        "cpuP50Ms": 13.736562,
+        "sampleP50Ms": 1.480834,
+        "thermalBefore": {
+          "status": 3,
+          "temperaturesCelsius": {
+            "battery": 48.0,
+            "usb": 37.0,
+            "CPU0": 59.7,
+            "CPU1": 57.7,
+            "CPU2": 58.1,
+            "CPU3": 61.4,
+            "CPU4": 60.6,
+            "CPU5": 61.0,
+            "CPU6": 59.4,
+            "CPU7": 63.0,
+            "GPU0": 54.8,
+            "GPU1": 55.2,
+            "GPU2": 54.0,
+            "GPU3": 54.4,
+            "GPU4": 56.8,
+            "GPU5": 56.0,
+            "GPU6": 54.8,
+            "GPU7": 55.6,
+            "ibat": 0.281,
+            "nsp0": 54.5,
+            "nsp1": 54.9,
+            "nsp2": 53.7,
+            "nsp3": 54.1,
+            "skin": 52.428,
+            "socd": 10.0,
+            "vbat": 4.185
+          }
+        },
+        "thermalAfter": {
+          "status": 3,
+          "temperaturesCelsius": {
+            "battery": 48.0,
+            "usb": 37.0,
+            "CPU0": 61.7,
+            "CPU1": 60.9,
+            "CPU2": 60.5,
+            "CPU3": 61.4,
+            "CPU4": 62.6,
+            "CPU5": 63.0,
+            "CPU6": 61.0,
+            "CPU7": 62.6,
+            "GPU0": 59.2,
+            "GPU1": 59.2,
+            "GPU2": 58.8,
+            "GPU3": 58.8,
+            "GPU4": 59.9,
+            "GPU5": 59.9,
+            "GPU6": 59.2,
+            "GPU7": 59.9,
+            "ibat": 0.281,
+            "nsp0": 58.1,
+            "nsp1": 58.5,
+            "nsp2": 57.3,
+            "nsp3": 58.1,
+            "skin": 55.096,
+            "socd": 10.0,
+            "vbat": 4.185
+          }
+        }
+      },
+      "after": {
+        "source": "build/offline-speech-home/performance-20261025/finalsweep-opt-retry/normal/performance/meizu",
+        "output": "SCRGB",
+        "widthPx": 1368,
+        "heightPx": 3192,
+        "presentation": {
+          "angle": "sweep",
+          "submittedFps": 58.26697730774548,
+          "presentedFps": 57.99259244611131,
+          "presentedFrames": 580,
+          "presentP95Ms": 16.604687,
+          "longIntervalsPct": 4.1450777202072535,
+          "meanIntervalMs": 17.243581599309152,
+          "displayHz": 60.000004,
+          "eglPresentedFps": 57.99259244611131,
+          "submittedFrames": 583,
+          "sfRequestedFrames": 579,
+          "maximumPollGapSeconds": 0.6720000000204891
+        },
+        "submitToPresentP50Ms": 41.142786,
+        "cpuP50Ms": 9.028802,
+        "sampleP50Ms": 1.352917,
+        "thermalBefore": {
+          "status": 3,
+          "temperaturesCelsius": {
+            "battery": 48.0,
+            "usb": 37.0,
+            "CPU0": 59.7,
+            "CPU1": 58.5,
+            "CPU2": 58.5,
+            "CPU3": 60.2,
+            "CPU4": 61.0,
+            "CPU5": 61.4,
+            "CPU6": 59.0,
+            "CPU7": 62.2,
+            "GPU0": 54.8,
+            "GPU1": 55.2,
+            "GPU2": 54.4,
+            "GPU3": 54.4,
+            "GPU4": 56.4,
+            "GPU5": 56.4,
+            "GPU6": 55.2,
+            "GPU7": 55.6,
+            "ibat": 0.281,
+            "nsp0": 54.1,
+            "nsp1": 54.5,
+            "nsp2": 53.7,
+            "nsp3": 54.1,
+            "skin": 52.784,
+            "socd": 10.0,
+            "vbat": 4.185
+          }
+        },
+        "thermalAfter": {
+          "status": 3,
+          "temperaturesCelsius": {
+            "battery": 49.0,
+            "usb": 37.0,
+            "CPU0": 61.3,
+            "CPU1": 60.9,
+            "CPU2": 60.1,
+            "CPU3": 61.8,
+            "CPU4": 62.2,
+            "CPU5": 62.2,
+            "CPU6": 61.4,
+            "CPU7": 62.2,
+            "GPU0": 58.8,
+            "GPU1": 59.2,
+            "GPU2": 58.4,
+            "GPU3": 58.4,
+            "GPU4": 60.3,
+            "GPU5": 60.3,
+            "GPU6": 59.2,
+            "GPU7": 59.6,
+            "ibat": 0.281,
+            "nsp0": 58.1,
+            "nsp1": 58.5,
+            "nsp2": 56.9,
+            "nsp3": 57.7,
+            "skin": 55.202,
+            "socd": 10.0,
+            "vbat": 4.185
+          }
+        }
+      }
+    },
+    "oneplus": {
+      "before": {
+        "source": "build/offline-speech-home/performance-20261025/finalsweep-base/normal/performance/oneplus",
+        "output": "SCRGB",
+        "widthPx": 1216,
+        "heightPx": 2640,
+        "presentation": {
+          "angle": "sweep",
+          "submittedFps": 120.52580889050742,
+          "presentedFps": 101.12277362462241,
+          "presentedFrames": 1011,
+          "presentP95Ms": 16.592083,
+          "longIntervalsPct": 19.10891089108911,
+          "meanIntervalMs": 9.888969261386139,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 101.12277362462241,
+          "submittedFrames": 1206,
+          "sfRequestedFrames": 1205,
+          "maximumPollGapSeconds": 0.6879999999655411
+        },
+        "submitToPresentP50Ms": 11.665885,
+        "cpuP50Ms": 3.93224,
+        "sampleP50Ms": 0.879115,
+        "thermalBefore": {
+          "status": 0,
+          "temperaturesCelsius": {
+            "battery": 39.5,
+            "CPU0": 84.5,
+            "CPU1": 75.3,
+            "CPU2": 81.8,
+            "CPU3": 76.4,
+            "CPU4": 86.1,
+            "CPU5": 76.8,
+            "CPU6": 76.9,
+            "CPU7": 86.1,
+            "GPU0": 52.1,
+            "GPU1": 52.5,
+            "GPU2": 54.0,
+            "GPU3": 50.9,
+            "GPU4": 51.7,
+            "GPU5": 52.1,
+            "GPU6": 55.6,
+            "GPU7": 57.9,
+            "GPU8": 55.6,
+            "GPU9": 56.0,
+            "ibat": 0.631,
+            "nsp0": 50.4,
+            "nsp1": 49.6,
+            "nsp2": 48.8,
+            "nsp3": 48.8,
+            "nsp4": 49.6,
+            "nsp5": 51.5,
+            "nsp6": 53.5,
+            "nsp7": 55.0,
+            "skin": 37.10964,
+            "socd": 0.0,
+            "vbat": 0.009,
+            "GPU10": 54.4
+          }
+        },
+        "thermalAfter": {
+          "status": 0,
+          "temperaturesCelsius": {
+            "battery": 39.6,
+            "CPU0": 55.6,
+            "CPU1": 56.0,
+            "CPU2": 55.2,
+            "CPU3": 55.2,
+            "CPU4": 56.0,
+            "CPU5": 55.6,
+            "CPU6": 51.9,
+            "CPU7": 52.6,
+            "GPU0": 50.9,
+            "GPU1": 50.9,
+            "GPU2": 51.7,
+            "GPU3": 50.9,
+            "GPU4": 50.9,
+            "GPU5": 51.3,
+            "GPU6": 51.7,
+            "GPU7": 51.7,
+            "GPU8": 52.1,
+            "GPU9": 51.7,
+            "ibat": 4.283,
+            "nsp0": 49.6,
+            "nsp1": 49.2,
+            "nsp2": 48.4,
+            "nsp3": 48.8,
+            "nsp4": 48.8,
+            "nsp5": 49.2,
+            "nsp6": 49.6,
+            "nsp7": 49.2,
+            "skin": 40.27428,
+            "socd": 0.0,
+            "vbat": 0.081,
+            "GPU10": 51.7
+          }
+        }
+      },
+      "after": {
+        "source": "build/offline-speech-home/performance-20261025/finalsweep-opt/normal/performance/oneplus",
+        "output": "SCRGB",
+        "widthPx": 1216,
+        "heightPx": 2640,
+        "presentation": {
+          "angle": "sweep",
+          "submittedFps": 120.53897243154252,
+          "presentedFps": 114.83374607169685,
+          "presentedFrames": 1148,
+          "presentP95Ms": 8.298126,
+          "longIntervalsPct": 4.969485614646905,
+          "meanIntervalMs": 8.708241559721012,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 114.83374607169685,
+          "submittedFrames": 1206,
+          "sfRequestedFrames": 1205,
+          "maximumPollGapSeconds": 0.48499999998603016
+        },
+        "submitToPresentP50Ms": 29.032812,
+        "cpuP50Ms": 5.397031999999999,
+        "sampleP50Ms": 0.714375,
+        "thermalBefore": {
+          "status": 0,
+          "temperaturesCelsius": {
+            "battery": 39.4,
+            "CPU0": 45.5,
+            "CPU1": 45.1,
+            "CPU2": 45.5,
+            "CPU3": 46.3,
+            "CPU4": 45.5,
+            "CPU5": 45.5,
+            "CPU6": 42.6,
+            "CPU7": 43.4,
+            "GPU0": 42.4,
+            "GPU1": 42.8,
+            "GPU2": 43.2,
+            "GPU3": 42.8,
+            "GPU4": 42.4,
+            "GPU5": 42.8,
+            "GPU6": 42.8,
+            "GPU7": 43.2,
+            "GPU8": 43.2,
+            "GPU9": 42.8,
+            "ibat": 0.022,
+            "nsp0": 41.8,
+            "nsp1": 41.5,
+            "nsp2": 41.5,
+            "nsp3": 41.8,
+            "nsp4": 41.5,
+            "nsp5": 41.8,
+            "nsp6": 41.8,
+            "nsp7": 41.5,
+            "skin": 36.8216,
+            "socd": 0.0,
+            "vbat": 0.097,
+            "GPU10": 43.2
+          }
+        },
+        "thermalAfter": {
+          "status": 0,
+          "temperaturesCelsius": {
+            "battery": 39.4,
+            "CPU0": 52.9,
+            "CPU1": 53.2,
+            "CPU2": 52.1,
+            "CPU3": 51.7,
+            "CPU4": 53.6,
+            "CPU5": 53.6,
+            "CPU6": 49.6,
+            "CPU7": 49.9,
+            "GPU0": 48.6,
+            "GPU1": 48.6,
+            "GPU2": 49.4,
+            "GPU3": 48.6,
+            "GPU4": 48.6,
+            "GPU5": 49.0,
+            "GPU6": 49.4,
+            "GPU7": 49.4,
+            "GPU8": 49.4,
+            "GPU9": 49.4,
+            "ibat": 0.059,
+            "nsp0": 47.7,
+            "nsp1": 47.3,
+            "nsp2": 46.9,
+            "nsp3": 46.9,
+            "nsp4": 46.9,
+            "nsp5": 47.7,
+            "nsp6": 47.7,
+            "nsp7": 47.7,
+            "skin": 39.09932,
+            "socd": 0.0,
+            "vbat": 0.093,
+            "GPU10": 49.4
+          }
+        }
+      }
+    },
+    "tablet": {
+      "before": {
+        "source": "build/offline-speech-home/performance-20261025/finalsweep-base/normal/performance/tablet",
+        "output": "SCRGB",
+        "widthPx": 2520,
+        "heightPx": 1680,
+        "presentation": {
+          "angle": "sweep",
+          "submittedFps": 120.149114747365,
+          "presentedFps": 110.3402794210839,
+          "presentedFrames": 1104,
+          "presentP95Ms": 16.646511,
+          "longIntervalsPct": 8.884859474161377,
+          "meanIntervalMs": 9.062873551223936,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 110.3402794210839,
+          "submittedFrames": 1202,
+          "sfRequestedFrames": 1103,
+          "maximumPollGapSeconds": 0.5160000000614673
+        },
+        "submitToPresentP50Ms": 17.286457499999997,
+        "cpuP50Ms": 6.109271000000001,
+        "sampleP50Ms": 1.663229,
+        "thermalBefore": {
+          "status": 0,
+          "temperaturesCelsius": {
+            "battery": 34.2,
+            "CPU0": 88.8,
+            "CPU1": 73.8,
+            "CPU2": 79.9,
+            "CPU3": 78.4,
+            "CPU4": 78.8,
+            "CPU5": 70.7,
+            "CPU6": 94.6,
+            "CPU7": 91.5,
+            "GPU0": 51.3,
+            "GPU1": 49.4,
+            "GPU2": 52.5,
+            "GPU3": 51.7,
+            "GPU4": 50.5,
+            "GPU5": 55.2,
+            "GPU6": 57.5,
+            "GPU7": 59.0,
+            "ibat": 0.656,
+            "nsp0": 53.1,
+            "nsp1": 53.1,
+            "nsp2": 51.9,
+            "nsp4": 57.7,
+            "nsp5": 60.8,
+            "skin": 33.1934,
+            "socd": 0.0,
+            "vbat": 4.334,
+            "shell_skin": 36.0
+          }
+        },
+        "thermalAfter": {
+          "status": 0,
+          "temperaturesCelsius": {
+            "battery": 34.2,
+            "CPU0": 63.8,
+            "CPU1": 63.4,
+            "CPU2": 63.8,
+            "CPU3": 60.3,
+            "CPU4": 62.6,
+            "CPU5": 61.5,
+            "CPU6": 60.2,
+            "CPU7": 60.6,
+            "GPU0": 57.9,
+            "GPU1": 56.7,
+            "GPU2": 57.9,
+            "GPU3": 57.9,
+            "GPU4": 57.9,
+            "GPU5": 58.7,
+            "GPU6": 59.4,
+            "GPU7": 59.4,
+            "ibat": 0.656,
+            "nsp0": 57.4,
+            "nsp1": 57.4,
+            "nsp2": 57.0,
+            "nsp4": 58.5,
+            "nsp5": 58.5,
+            "skin": 36.5966,
+            "socd": 0.0,
+            "vbat": 4.384,
+            "shell_skin": 36.0
+          }
+        }
+      },
+      "after": {
+        "source": "build/offline-speech-home/performance-20261025/finalsweep-opt/normal/performance/tablet",
+        "output": "SCRGB",
+        "widthPx": 2520,
+        "heightPx": 1680,
+        "presentation": {
+          "angle": "sweep",
+          "submittedFps": 120.11873490702152,
+          "presentedFps": 116.13929927415803,
+          "presentedFrames": 1162,
+          "presentP95Ms": 8.324063,
+          "longIntervalsPct": 3.4453057708871664,
+          "meanIntervalMs": 8.610349866494403,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 116.13596561267481,
+          "submittedFrames": 1201,
+          "sfRequestedFrames": 1162,
+          "maximumPollGapSeconds": 0.5
+        },
+        "submitToPresentP50Ms": 32.383228,
+        "cpuP50Ms": 6.6060929999999995,
+        "sampleP50Ms": 0.711823,
+        "thermalBefore": {
+          "status": 0,
+          "temperaturesCelsius": {
+            "battery": 34.5,
+            "CPU0": 42.6,
+            "CPU1": 39.2,
+            "CPU2": 42.3,
+            "CPU3": 39.6,
+            "CPU4": 41.5,
+            "CPU5": 39.2,
+            "CPU6": 46.3,
+            "CPU7": 42.8,
+            "GPU0": 38.2,
+            "GPU1": 37.4,
+            "GPU2": 37.4,
+            "GPU3": 37.8,
+            "GPU4": 37.8,
+            "GPU5": 38.6,
+            "GPU6": 39.0,
+            "GPU7": 39.3,
+            "ibat": 0.656,
+            "nsp0": 37.6,
+            "nsp1": 38.0,
+            "nsp2": 37.6,
+            "nsp4": 38.7,
+            "nsp5": 38.7,
+            "skin": 32.2302,
+            "socd": 0.0,
+            "vbat": 4.384,
+            "shell_skin": 36.0
+          }
+        },
+        "thermalAfter": {
+          "status": 0,
+          "temperaturesCelsius": {
+            "battery": 34.5,
+            "CPU0": 59.9,
+            "CPU1": 56.9,
+            "CPU2": 58.8,
+            "CPU3": 58.0,
+            "CPU4": 58.0,
+            "CPU5": 57.3,
+            "CPU6": 56.3,
+            "CPU7": 56.7,
+            "GPU0": 54.0,
+            "GPU1": 53.6,
+            "GPU2": 54.0,
+            "GPU3": 54.0,
+            "GPU4": 53.6,
+            "GPU5": 54.8,
+            "GPU6": 54.8,
+            "GPU7": 55.2,
+            "ibat": 0.656,
+            "nsp0": 53.5,
+            "nsp1": 53.9,
+            "nsp2": 53.5,
+            "nsp4": 54.6,
+            "nsp5": 55.0,
+            "skin": 35.4838,
+            "socd": 0.0,
+            "vbat": 4.384,
+            "shell_skin": 36.0
+          }
+        }
+      }
+    }
+  },
+  "geometry": [
+    {
+      "path": "finalsweep-geometry\\compatibility\\geometry\\meizu\\report.json",
+      "fullScreen": true,
+      "cases": 12,
+      "wetSamples": 56633,
+      "holes": 0
+    },
+    {
+      "path": "finalsweep-geometry\\normal\\geometry\\meizu\\report.json",
+      "fullScreen": true,
+      "cases": 12,
+      "wetSamples": 55571,
+      "holes": 0
+    },
+    {
+      "path": "finalsweep-geometry\\normal\\geometry\\oneplus\\report.json",
+      "fullScreen": true,
+      "cases": 12,
+      "wetSamples": 40035,
+      "holes": 0
+    },
+    {
+      "path": "finalsweep-geometry\\normal\\geometry\\samsung\\report.json",
+      "fullScreen": true,
+      "cases": 12,
+      "wetSamples": 56082,
+      "holes": 0
+    },
+    {
+      "path": "finalsweep-geometry\\normal\\geometry\\tablet\\report.json",
+      "fullScreen": true,
+      "cases": 12,
+      "wetSamples": 43603,
+      "holes": 0
+    },
+    {
+      "path": "finalsweep-portraitreal\\normal\\geometry\\tablet\\report.json",
+      "fullScreen": true,
+      "cases": 12,
+      "wetSamples": 52861,
+      "holes": 0
+    }
+  ],
+  "scenePixels": [
+    {
+      "path": "scenefinal\\samsung\\scenefinal-false.json",
+      "hdr": false,
+      "width": 1440,
+      "height": 3088,
+      "captures": 13,
+      "comparedBytes": 231079924,
+      "differentBytes": 0,
+      "maximumByteDelta": 0,
+      "referenceOnly": false
+    },
+    {
+      "path": "scenefinal\\samsung\\scenefinal-true.json",
+      "hdr": true,
+      "width": 1440,
+      "height": 3088,
+      "captures": 13,
+      "comparedBytes": 924319696,
+      "differentBytes": 0,
+      "maximumByteDelta": 0,
+      "referenceOnly": false
+    },
+    {
+      "path": "scenecheck\\oneplus\\scenecheck-false.json",
+      "hdr": false,
+      "width": 1216,
+      "height": 2640,
+      "captures": 13,
+      "comparedBytes": 166805364,
+      "differentBytes": 0
+    },
+    {
+      "path": "scenecheck\\oneplus\\scenecheck-true.json",
+      "hdr": true,
+      "width": 1216,
+      "height": 2640,
+      "captures": 13,
+      "comparedBytes": 667221456,
+      "differentBytes": 0
+    },
+    {
+      "path": "scenecheck\\meizu\\scenecheck-false.json",
+      "hdr": false,
+      "width": 1368,
+      "height": 3192,
+      "captures": 13,
+      "comparedBytes": 226916852,
+      "differentBytes": 0
+    },
+    {
+      "path": "scenecheck\\meizu\\scenecheck-true.json",
+      "hdr": true,
+      "width": 1368,
+      "height": 3192,
+      "captures": 13,
+      "comparedBytes": 907667408,
+      "differentBytes": 0
+    },
+    {
+      "path": "sceneisolated\\tablet\\sceneisolated-false.json",
+      "hdr": false,
+      "width": 1680,
+      "height": 2520,
+      "captures": 13,
+      "comparedBytes": 220003028,
+      "differentBytes": 0,
+      "maximumByteDelta": 0,
+      "referenceOnly": false
+    },
+    {
+      "path": "sceneisolated\\tablet\\sceneisolated-true.json",
+      "hdr": true,
+      "width": 1680,
+      "height": 2520,
+      "captures": 13,
+      "comparedBytes": 880012112,
+      "differentBytes": 0,
+      "maximumByteDelta": 0,
+      "referenceOnly": false
+    }
+  ],
+  "nativeField": {
+    "meizu": {
+      "nativeAvailable": true,
+      "cases": 30,
+      "benchmark": [
+        {
+          "round": 0,
+          "kotlin": true,
+          "sampleP50Ms": 2.051771,
+          "fieldP50Ms": 1.414323
+        },
+        {
+          "round": 0,
+          "kotlin": false,
+          "sampleP50Ms": 1.766406,
+          "fieldP50Ms": 1.058698
+        },
+        {
+          "round": 1,
+          "kotlin": false,
+          "sampleP50Ms": 1.787604,
+          "fieldP50Ms": 1.020782
+        },
+        {
+          "round": 1,
+          "kotlin": true,
+          "sampleP50Ms": 1.867656,
+          "fieldP50Ms": 1.340105
+        },
+        {
+          "round": 2,
+          "kotlin": true,
+          "sampleP50Ms": 2.080573,
+          "fieldP50Ms": 1.491875
+        },
+        {
+          "round": 2,
+          "kotlin": false,
+          "sampleP50Ms": 1.586614,
+          "fieldP50Ms": 0.921667
+        },
+        {
+          "round": 3,
+          "kotlin": false,
+          "sampleP50Ms": 1.535104,
+          "fieldP50Ms": 0.903594
+        },
+        {
+          "round": 3,
+          "kotlin": true,
+          "sampleP50Ms": 1.784166,
+          "fieldP50Ms": 1.303907
+        }
+      ],
+      "comparedComponents": 4507008,
+      "differentComponents": 0
+    },
+    "oneplus": {
+      "nativeAvailable": true,
+      "cases": 30,
+      "benchmark": [
+        {
+          "round": 0,
+          "kotlin": true,
+          "sampleP50Ms": 1.221979,
+          "fieldP50Ms": 0.831406
+        },
+        {
+          "round": 0,
+          "kotlin": false,
+          "sampleP50Ms": 1.008593,
+          "fieldP50Ms": 0.470365
+        },
+        {
+          "round": 1,
+          "kotlin": false,
+          "sampleP50Ms": 0.998021,
+          "fieldP50Ms": 0.470833
+        },
+        {
+          "round": 1,
+          "kotlin": true,
+          "sampleP50Ms": 1.206354,
+          "fieldP50Ms": 0.824167
+        },
+        {
+          "round": 2,
+          "kotlin": true,
+          "sampleP50Ms": 1.172917,
+          "fieldP50Ms": 0.820156
+        },
+        {
+          "round": 2,
+          "kotlin": false,
+          "sampleP50Ms": 0.933594,
+          "fieldP50Ms": 0.451771
+        },
+        {
+          "round": 3,
+          "kotlin": false,
+          "sampleP50Ms": 0.951094,
+          "fieldP50Ms": 0.451719
+        },
+        {
+          "round": 3,
+          "kotlin": true,
+          "sampleP50Ms": 1.154166,
+          "fieldP50Ms": 0.822709
+        }
+      ],
+      "comparedComponents": 4507008,
+      "differentComponents": 0
+    },
+    "samsung": {
+      "nativeAvailable": true,
+      "cases": 30,
+      "benchmark": [
+        {
+          "round": 0,
+          "kotlin": true,
+          "sampleP50Ms": 2.297083,
+          "fieldP50Ms": 1.702187
+        },
+        {
+          "round": 0,
+          "kotlin": false,
+          "sampleP50Ms": 1.3175,
+          "fieldP50Ms": 0.640052
+        },
+        {
+          "round": 1,
+          "kotlin": false,
+          "sampleP50Ms": 1.285156,
+          "fieldP50Ms": 0.614948
+        },
+        {
+          "round": 1,
+          "kotlin": true,
+          "sampleP50Ms": 2.345729,
+          "fieldP50Ms": 1.726145
+        },
+        {
+          "round": 2,
+          "kotlin": true,
+          "sampleP50Ms": 2.294323,
+          "fieldP50Ms": 1.69026
+        },
+        {
+          "round": 2,
+          "kotlin": false,
+          "sampleP50Ms": 1.3175,
+          "fieldP50Ms": 0.618907
+        },
+        {
+          "round": 3,
+          "kotlin": false,
+          "sampleP50Ms": 1.286614,
+          "fieldP50Ms": 0.612761
+        },
+        {
+          "round": 3,
+          "kotlin": true,
+          "sampleP50Ms": 2.186823,
+          "fieldP50Ms": 1.641927
+        }
+      ],
+      "comparedComponents": 4507008,
+      "differentComponents": 0
+    },
+    "tablet": {
+      "nativeAvailable": true,
+      "cases": 30,
+      "benchmark": [
+        {
+          "round": 0,
+          "kotlin": true,
+          "sampleP50Ms": 3.523177,
+          "fieldP50Ms": 2.830208
+        },
+        {
+          "round": 0,
+          "kotlin": false,
+          "sampleP50Ms": 1.310886,
+          "fieldP50Ms": 0.497291
+        },
+        {
+          "round": 1,
+          "kotlin": false,
+          "sampleP50Ms": 1.376302,
+          "fieldP50Ms": 0.573073
+        },
+        {
+          "round": 1,
+          "kotlin": true,
+          "sampleP50Ms": 3.55,
+          "fieldP50Ms": 2.894375
+        },
+        {
+          "round": 2,
+          "kotlin": true,
+          "sampleP50Ms": 3.663333,
+          "fieldP50Ms": 2.914635
+        },
+        {
+          "round": 2,
+          "kotlin": false,
+          "sampleP50Ms": 1.376511,
+          "fieldP50Ms": 0.60401
+        },
+        {
+          "round": 3,
+          "kotlin": false,
+          "sampleP50Ms": 1.515521,
+          "fieldP50Ms": 0.505729
+        },
+        {
+          "round": 3,
+          "kotlin": true,
+          "sampleP50Ms": 3.622448,
+          "fieldP50Ms": 2.880156
+        }
+      ],
+      "comparedComponents": 4507008,
+      "differentComponents": 0
+    }
+  },
+  "interaction": [
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-cancel/compatibility/meizu/speech-home-cancellation/report.json",
+      "passed": true,
+      "cases": [
+        "swipe-cancel-1",
+        "swipe-cancel-2",
+        "cancel-during-entry",
+        "cancel-before-first-frame",
+        "back-cancel-and-rapid-reentry",
+        "pause-during-exit",
+        "tilt-true",
+        "tilt-false"
+      ],
+      "compatibility": true
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-cancel/normal/meizu/speech-home-cancellation/report.json",
+      "passed": true,
+      "cases": [
+        "swipe-cancel-1",
+        "swipe-cancel-2",
+        "cancel-during-entry",
+        "cancel-before-first-frame",
+        "back-cancel-and-rapid-reentry",
+        "pause-during-exit",
+        "tilt-true",
+        "tilt-false"
+      ],
+      "compatibility": false
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-cancel/normal/oneplus/speech-home-cancellation/report.json",
+      "passed": true,
+      "cases": [
+        "swipe-cancel-1",
+        "swipe-cancel-2",
+        "cancel-during-entry",
+        "cancel-before-first-frame",
+        "back-cancel-and-rapid-reentry",
+        "pause-during-exit",
+        "tilt-true",
+        "tilt-false"
+      ],
+      "compatibility": false
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-cancel/normal/samsung/speech-home-cancellation/report.json",
+      "passed": true,
+      "cases": [
+        "swipe-cancel-1",
+        "swipe-cancel-2",
+        "cancel-during-entry",
+        "cancel-before-first-frame",
+        "back-cancel-and-rapid-reentry",
+        "pause-during-exit",
+        "tilt-true",
+        "tilt-false"
+      ],
+      "compatibility": false
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-cancel/normal/tablet/speech-home-cancellation/report.json",
+      "passed": true,
+      "cases": [
+        "swipe-cancel-1",
+        "swipe-cancel-2",
+        "cancel-during-entry",
+        "cancel-before-first-frame",
+        "back-cancel-and-rapid-reentry",
+        "pause-during-exit",
+        "tilt-true",
+        "tilt-false"
+      ],
+      "compatibility": false
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-undo-meizu/meizu/speech-note-landing-probe/report.json",
+      "passed": true,
+      "cases": [
+        "undo-style-0",
+        "undo-style-1",
+        "undo-particle-empty",
+        "undo-particle-back",
+        "replacement-timeout-and-normal-notice",
+        "changed-note-not-deleted"
+      ],
+      "originalDatabaseUnchanged": true,
+      "originalCountCacheUnchanged": true
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-undo-samsung/samsung/speech-note-landing-probe/report.json",
+      "passed": true,
+      "cases": [
+        "undo-style-0",
+        "undo-style-1",
+        "undo-particle-empty",
+        "undo-particle-back",
+        "replacement-timeout-and-normal-notice",
+        "changed-note-not-deleted"
+      ],
+      "originalDatabaseUnchanged": true,
+      "originalCountCacheUnchanged": true
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-undo-tablet/tablet/speech-note-landing-probe/report.json",
+      "passed": true,
+      "cases": [
+        "undo-style-0",
+        "undo-style-1",
+        "undo-particle-empty",
+        "undo-particle-back",
+        "replacement-timeout-and-normal-notice",
+        "changed-note-not-deleted"
+      ],
+      "originalDatabaseUnchanged": true,
+      "originalCountCacheUnchanged": true
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-touch-meizu/meizu/speech-note-landing-probe/report.json",
+      "passed": true,
+      "cases": [
+        "undo-style-0",
+        "undo-style-1"
+      ],
+      "originalDatabaseUnchanged": true,
+      "originalCountCacheUnchanged": true
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-touch-oneplus/oneplus/speech-note-landing-probe/report.json",
+      "passed": true,
+      "cases": [
+        "undo-style-0",
+        "undo-style-1"
+      ],
+      "originalDatabaseUnchanged": true,
+      "originalCountCacheUnchanged": true
+    },
+    {
+      "source": "build/offline-speech-home/performance-20261025/finalsweep-handoff-oneplus/oneplus/speech-note-landing-probe/report.json",
+      "passed": true,
+      "cases": [
+        "handoff-short",
+        "handoff-pinned-long",
+        "handoff-gradient",
+        "handoff-back",
+        "handoff-pause",
+        "handoff-window-change"
+      ],
+      "originalDatabaseUnchanged": true,
+      "originalCountCacheUnchanged": true
+    }
+  ],
+  "jvmTests": {
+    "total": 1819,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "release": {
+    "debugUpdateCode": 202610250527,
+    "apkUrl": "http://120.25.194.207/everythingdone-updates/debug/apk/app-debug-202610250527.apk",
+    "sha256": "643324c2205885fa4606735002c0a74c1c88fb4a03daac746658637d4cdc2bdf",
+    "sizeBytes": 36957266,
+    "apksigner.bat": "passed",
+    "signerSha256": "06b552f17449b489e168f368716adbc3c8bbc371b1355a1413f53afeeda836ed",
+    "zipalign.exe": "passed"
+  },
+  "installed": [
+    {
+      "device": "samsung",
+      "debugUpdateCode": 202610250527,
+      "installedSha256": "643324c2205885fa4606735002c0a74c1c88fb4a03daac746658637d4cdc2bdf",
+      "homeForeground": true,
+      "speechEnabled": true
+    },
+    {
+      "device": "meizu",
+      "debugUpdateCode": 202610250527,
+      "installedSha256": "643324c2205885fa4606735002c0a74c1c88fb4a03daac746658637d4cdc2bdf",
+      "homeForeground": true,
+      "speechEnabled": true
+    },
+    {
+      "device": "oneplus",
+      "debugUpdateCode": 202610250527,
+      "installedSha256": "643324c2205885fa4606735002c0a74c1c88fb4a03daac746658637d4cdc2bdf",
+      "homeForeground": true,
+      "speechEnabled": true
+    },
+    {
+      "device": "tablet",
+      "debugUpdateCode": 202610250527,
+      "installedSha256": "643324c2205885fa4606735002c0a74c1c88fb4a03daac746658637d4cdc2bdf",
+      "homeForeground": true,
+      "speechEnabled": true
+    }
+  ],
+  "codeVerification": {
+    "testedCodeMatchesPublished": true,
+    "nativeAbis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ]
+  },
+  "testedApkSha256": "7e03954172e7424a501cbc4dde27ab4619f3d40c6935664e38316a2b3e1815ea"
+}

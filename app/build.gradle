@@ -425,3 +425,6 @@ dependencies {
     // 使用真实 Glide 缓存与帧加载器验证多显示位置的 GIF 播放隔离。
     testImplementation 'org.robolectric:robolectric:4.17'
 }
+
+// 独立 Debug 语音验证页；运行库按固定摘要下载，模型由页面单独准备。
+apply from: "$rootDir/gradle/offline-speech-prototype.gradle"

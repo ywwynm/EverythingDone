@@ -8,6 +8,7 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
+import android.media.AudioRecordingConfiguration
 import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AudioEffect
@@ -42,11 +43,23 @@ import kotlin.math.abs
  */
 class AudioCaptureEngine(private val appContext: Context) {
 
+    /** 同一采集流的只读旁路；数组会复用，消费者必须立即复制且不能阻塞采集线程。 */
+    fun interface PcmObserver {
+        fun onPcm(samples: ShortArray, count: Int, sampleRate: Int)
+    }
+
+    @Volatile var pcmObserver: PcmObserver? = null
+
+    /** 原型性能对照可关闭特征分析；正式录音默认行为保持不变。 */
+    @Volatile var fableSolAnalysisEnabled: Boolean = true
+
     interface Listener {
         fun onSystemSilenceChanged(mode: AudioInputMode, silent: Boolean)
         fun onCaptureFailure(mode: AudioInputMode, source: CaptureSource, errorCode: Int)
         /** 已写入的数据量逼近 WAV 32 位上限；上层应立即"停止并保留"。整个录音只回调一次。 */
         fun onRecordingSizeLimitReached(mode: AudioInputMode)
+        /** 系统因并发收音策略静音了本次麦克风；普通安静环境不触发。 */
+        fun onMicrophoneSilenced() {}
     }
 
     enum class CaptureSource {
@@ -81,6 +94,7 @@ class AudioCaptureEngine(private val appContext: Context) {
     private var sampleRate = SAMPLE_RATE_CANDIDATES[0]
     private var outputChannels = 1
     private var microphoneRecord: AudioRecord? = null
+    private var microphoneCallback: AudioManager.AudioRecordingCallback? = null
     private var systemRecord: AudioRecord? = null
     // volatile：捕获线程退出时无锁清理自身状态。若退出清理与 stopListening 持有的引擎锁
     // 互斥，join 只会白等满超时——每次停止预览/切换来源都多付 600ms。
@@ -164,6 +178,17 @@ class AudioCaptureEngine(private val appContext: Context) {
             }
 
             microphoneRecord = mic
+            if (Build.VERSION.SDK_INT >= 29 && mic != null) {
+                val callback = object : AudioManager.AudioRecordingCallback() {
+                    override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
+                        if (microphoneRecord === mic && listening && configs.any { it.isClientSilenced }) {
+                            listener?.onMicrophoneSilenced()
+                        }
+                    }
+                }
+                mic.registerAudioRecordingCallback(appContext.mainExecutor, callback)
+                microphoneCallback = callback
+            }
             systemRecord = system
             sampleRate = rate
             if (BuildConfig.DEBUG) {
@@ -267,6 +292,7 @@ class AudioCaptureEngine(private val appContext: Context) {
         releaseAudioRecords()
         if (clearConsumers) {
             fableSolReceivers.clear()
+            pcmObserver = null
             listener = null
         }
     }
@@ -437,6 +463,8 @@ class AudioCaptureEngine(private val appContext: Context) {
 
     private fun releaseAudioRecords() {
         releaseEffects()
+        if (Build.VERSION.SDK_INT >= 29) microphoneCallback?.let { microphoneRecord?.unregisterAudioRecordingCallback(it) }
+        microphoneCallback = null
         microphoneRecord?.release()
         systemRecord?.release()
         microphoneRecord = null
@@ -541,7 +569,7 @@ class AudioCaptureEngine(private val appContext: Context) {
         @Volatile
         private var shouldRun = true
 
-        private val analyzer = FableSolRealtimeAnalyzer(rate, FableSolCaptureProfile.PHONE_CAPTURE_V1)
+        private val analyzer by lazy { FableSolRealtimeAnalyzer(rate, FableSolCaptureProfile.PHONE_CAPTURE_V1) }
         private var systemSilentFrames = 0L
         private var systemSilenceReported = false
         private var recordedDataBytes = 0L
@@ -666,6 +694,8 @@ class AudioCaptureEngine(private val appContext: Context) {
                     } else {
                         Pcm16AudioMixer.downmixStereoToMono(finalSamples, frames, monoSamples)
                     }
+                    pcmObserver?.onPcm(monoSamples, monoCount, rate)
+                    if (!fableSolAnalysisEnabled) continue
                     for (index in 0 until monoCount) {
                         monoDoubles[index] = monoSamples[index] / 32768.0
                     }

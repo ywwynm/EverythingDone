@@ -119,6 +119,23 @@ class FableSolSheenSlopeFilterTest {
         for (index in actualX.indices) assertEquals(referenceX[index], actualX[index], 0f)
     }
 
+    @Test fun `两路平滑在分块边缘与单行窄列上仍逐位一致`() {
+        val rng = kotlin.random.Random(196)
+        for (rows in listOf(1, 2, 15, 16, 23, 24, 25, 47, 49, 97)) {
+            for (columns in listOf(1, 2, 19, 196)) {
+                val a = FloatArray(rows * columns) { rng.nextDouble(-7.0, 7.0).toFloat() }
+                val b = FloatArray(a.size) { rng.nextDouble(-3.0, 3.0).toFloat() }
+                val expectedA = referenceSmooth(a, rows, columns)
+                val expectedB = referenceSmooth(b, rows, columns)
+                FableSolSheenSlopeFilter.smoothPair(a, FloatArray(a.size), b, FloatArray(b.size), rows, columns)
+                for (i in a.indices) {
+                    assertEquals("A rows=$rows columns=$columns index=$i", expectedA[i], a[i], 0f)
+                    assertEquals("B rows=$rows columns=$columns index=$i", expectedB[i], b[i], 0f)
+                }
+            }
+        }
+    }
+
     private fun referenceSmooth(input: FloatArray, rows: Int, columns: Int): FloatArray {
         var values = input.copyOf()
         repeat(3) {

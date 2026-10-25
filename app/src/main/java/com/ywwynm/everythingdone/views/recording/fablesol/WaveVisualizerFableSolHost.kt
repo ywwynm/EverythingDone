@@ -24,7 +24,8 @@ import kotlin.math.min
 class WaveVisualizerFableSolHost private constructor(
     context: Context,
     attrs: AttributeSet?,
-    useDirectSurface: Boolean
+    useDirectSurface: Boolean,
+    private val overlayMode: Boolean = false
 ) : FrameLayout(context, attrs), FableSolFrameReceiver,
     ParticleSnapshotParticipant {
 
@@ -32,10 +33,14 @@ class WaveVisualizerFableSolHost private constructor(
 
     // 正常 GLES 路径不创建第二份模拟、网格和采样数组；失败时再补齐回退实例与当前状态。
     private var canvasFallback: WaveVisualizerFableSol? = null
-    private val windowUnderlay = if (useDirectSurface && FableSolDisplayPolicy.usesPqCompatibility(
-        android.os.Build.VERSION.SDK_INT, android.os.Build.MANUFACTURER, android.os.Build.DISPLAY))
-        FableSolWindowUnderlay(context) else null
-    private val glView: FableSolRenderView = (if (windowUnderlay != null)
+    private val compatibility = FableSolDisplayPolicy.usesPqCompatibility(
+        android.os.Build.VERSION.SDK_INT, android.os.Build.MANUFACTURER, android.os.Build.DISPLAY) ||
+        (BuildConfig.DEBUG && overlayMode && homeCompatibilityForDiagnostics)
+    // 首页兼容分支也由独立窗口承载，复用音频弹窗的系统暗层与媒体子窗口顺序。
+    private val directSurface = useDirectSurface && compatibility
+    private val windowUnderlay = if (directSurface)
+        FableSolWindowUnderlay(context).apply { followsParentFrameRate = overlayMode } else null
+    private val glView: FableSolRenderView = (if (directSurface)
         WaveVisualizerFableSolDirect(context, windowUnderlay) else WaveVisualizerFableSolGl(context)).apply {
         onGlFailure = { activateCanvasFallback() }
         onHdrAvailabilityChanged = { this@WaveVisualizerFableSolHost.onHdrAvailabilityChanged?.invoke() }
@@ -59,12 +64,16 @@ class WaveVisualizerFableSolHost private constructor(
     private var particleHolds = 0
     private var simulationPaused = false
     private var hostFrozen = false
+    private var contentOffsetDp = 0f
+    private var pendingBufferReady: (() -> Unit)? = null
     private val tuningOverrides = mutableMapOf<String, Double>()
 
     init {
+        glView.setHdrStrength(requestedHdrStrength)
         val match = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         windowUnderlay?.let { addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
         addView(glView.view, match)
+        glView.setOverlayMode(overlayMode)
         setPresentationAlpha(PREPARED_PRESENTATION_ALPHA)
     }
 
@@ -170,6 +179,15 @@ class WaveVisualizerFableSolHost private constructor(
 
     fun setRecordingHdrActive(active: Boolean) {
         glView.setRecordingHdrActive(active && !fallbackActive)
+    }
+
+    /** 首页入场等待输出缓冲和初始窗口定位；监听不改变识别器和模拟的生命周期。 */
+    internal fun onNextBufferReady(action: () -> Unit) {
+        pendingBufferReady = action
+        val complete = {
+            if (pendingBufferReady === action) { pendingBufferReady = null; action() }
+        }
+        if (fallbackActive) postOnAnimation(complete) else glView.onNextBufferReady(complete)
     }
 
     /**
@@ -360,9 +378,11 @@ class WaveVisualizerFableSolHost private constructor(
         canvasFallback?.setThingBackground(background)
     }
 
-    /** 预览取景：内容整体沿屏幕 y 平移（dp，负 = 上移）；仅 GL 路径。 */
+    /** 预览取景：内容整体沿屏幕 y 平移（dp，负 = 上移）。 */
     fun setContentVerticalOffsetDp(offsetDp: Float) {
+        contentOffsetDp = offsetDp
         glView.setContentVerticalOffsetDp(offsetDp)
+        canvasFallback?.setContentVerticalOffsetDp(offsetDp)
     }
 
     /** 底部两角半径覆盖（px；<0 恢复与顶部一致）；仅 GL 路径。 */
@@ -381,6 +401,14 @@ class WaveVisualizerFableSolHost private constructor(
         canvasFallback?.clearPendingAudio()
     }
 
+    internal fun prepareHomeBuffers(width: Int, height: Int) {
+        if (overlayMode && !fallbackActive) (glView as? WaveVisualizerFableSolDirect)?.prepareHomeBuffers(width, height)
+    }
+
+    internal fun releaseHomePreparation() {
+        (glView as? WaveVisualizerFableSolDirect)?.releaseHomePreparation()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(
             MeasureSpec.makeMeasureSpec(resolveIntrinsic(widthMeasureSpec, INTRINSIC_W_DP), MeasureSpec.EXACTLY),
@@ -389,6 +417,7 @@ class WaveVisualizerFableSolHost private constructor(
     }
 
     override fun onDetachedFromWindow() {
+        pendingBufferReady = null
         hdrStrengthRequestId++
         hdrLifecycleId++
         hdrCaptureInFlight = false
@@ -407,6 +436,8 @@ class WaveVisualizerFableSolHost private constructor(
         windowUnderlay?.visibility = View.GONE
         val fallback = WaveVisualizerFableSol(context).also { canvasFallback = it }
         fallback.setGlFallbackDiagnostic(true)
+        fallback.setOverlayMode(overlayMode)
+        fallback.setContentVerticalOffsetDp(contentOffsetDp)
         currentBackground?.let(fallback::setThingBackground)
         fallback.setContainerGravity(gravityX, gravityY, gravityZ)
         fallback.setPerformanceMonitor(performanceMonitor)
@@ -415,6 +446,9 @@ class WaveVisualizerFableSolHost private constructor(
         tuningOverrides.forEach { (key, value) -> fallback.setTuningValue(key, value) }
         fallback.alpha = presentationAlpha
         addView(fallback, 0, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        pendingBufferReady?.let { action -> postOnAnimation {
+            if (pendingBufferReady === action) { pendingBufferReady = null; action() }
+        } }
         onGlFallback?.invoke()
         if (glView.compatibilityHdrSupported != null) onHdrAvailabilityChanged?.invoke()
     }
@@ -431,6 +465,13 @@ class WaveVisualizerFableSolHost private constructor(
     }
 
     companion object {
+        /** 仅 instrumentation 临时选择首页兼容策略，不写设置；发布默认值为 false。 */
+        internal var homeCompatibilityForDiagnostics = false
+        internal fun homeNeedsCompatibilityWindow(): Boolean = FableSolDisplayPolicy.usesPqCompatibility(
+            android.os.Build.VERSION.SDK_INT, android.os.Build.MANUFACTURER, android.os.Build.DISPLAY) ||
+            (BuildConfig.DEBUG && homeCompatibilityForDiagnostics)
+        /** 首页只有水面参与独立图层合成，其余区域透出原生列表与卡片。 */
+        internal fun forHomeOverlay(context: Context) = WaveVisualizerFableSolHost(context, null, true, true)
         /** C／M 等旧 SurfaceView 对照不随生产容器切成 N；仅 debug 诊断页调用。 */
         internal fun forSurfaceViewComparison(context: Context): WaveVisualizerFableSolHost {
             check(BuildConfig.DEBUG)

@@ -4,6 +4,18 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <instrumentation android:name=".speechprototype.SpeechHomeCancellationProbe"
+        android:targetPackage="${applicationId}" android:label="首页语音取消退场与实际重力输入验证" />
+    <instrumentation android:name=".speechprototype.SpeechHomeEntryProbe"
+        android:targetPackage="${applicationId}" android:label="首页语音冷启动首帧与前景合成验证" />
+    <instrumentation android:name=".speechprototype.SpeechNoteLandingProbe"
+        android:targetPackage="${applicationId}" android:label="语音记事落位、阴影与原数据完整性验证" />
+    <instrumentation android:name=".speechprototype.SpeechHomeUiProbe"
+        android:targetPackage="${applicationId}" android:label="首页语音真实触摸序列与跨设备显示验证" />
+    <instrumentation android:name=".speechprototype.SpeechHomeProbe"
+        android:targetPackage="${applicationId}" android:label="首页语音流式会话与附件撤销验证" />
+    <instrumentation android:name=".speechprototype.OfflineSpeechPrototypeProbe"
+        android:targetPackage="${applicationId}" android:label="离线语音与 FableSol 固定音频对照" />
     <instrumentation android:name=".detail.MediaPreviewTransitionProbe"
         android:targetPackage="${applicationId}" android:label="详情媒体预览转场与附件类型回归" />
     <instrumentation android:name=".detail.ThingDetailTransitionProbe"
@@ -87,7 +99,26 @@
         android:usesCleartextTraffic="true"
         tools:replace="android:networkSecurityConfig">
 
+        <!-- 独立桌面入口，便于不使用 adb 的离线验证；仅存在于 Debug 包。 -->
+        <activity android:name=".speechprototype.OfflineSpeechBenchmarkActivity"
+            android:exported="true" android:permission="android.permission.DUMP"
+            android:taskAffinity="${applicationId}.speechprototype.benchmark"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity android:name=".speechprototype.OfflineSpeechPrototypeActivity"
+            android:exported="true" android:label="语音识别技术验证"
+            android:launchMode="singleTask" android:taskAffinity="${applicationId}.speechprototype"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <receiver android:name=".detail.DetailTransitionTimingReceiver"
+            android:exported="true" android:permission="android.permission.DUMP"/>
+        <receiver android:name=".speechprototype.SpeechHomeStartupReceiver"
+            android:exported="true" android:permission="android.permission.DUMP"/>
+        <receiver android:name=".speechprototype.SpeechHomeCoverageReceiver"
             android:exported="true" android:permission="android.permission.DUMP"/>
         <activity android:name=".views.recording.fablesol.FableSolHdrCompositionActivity"
             android:enabled="false" android:exported="false"

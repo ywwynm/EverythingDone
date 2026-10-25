@@ -23,10 +23,10 @@ import org.json.JSONObject
 import java.time.Duration
 import java.util.concurrent.Executors
 
-/** 卓易通 N 路径：自有图层保留最后缓冲；三个音频弹窗在同一缓冲中合成海浪与控件。 */
+/** 卓易通自有图层：媒体子窗口承载 PQ 水体，音频控件与首页提示合入缓冲，记事卡片由上层窗口显示。 */
 @TargetApi(34)
 internal class WaveVisualizerFableSolDirect(context: Context,
-    private val windowUnderlay: FableSolWindowUnderlay) : View(context), FableSolRenderView,
+    private val windowUnderlay: FableSolWindowUnderlay?) : View(context), FableSolRenderView,
     ParticleSnapshotParticipant, ParticleDirectSurfaceSource {
     init { if (BuildConfig.DEBUG) FableSolCompositionPerformance.prepareDiagnosticLogs(context) }
     override val view: View get() = this
@@ -34,10 +34,15 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     override val compatibilityHdrSupported: Boolean get() = !pqUnavailable && !failed
     override var onHdrAvailabilityChanged: (() -> Unit)? = null
     override var onGlFailure: ((String) -> Unit)? = null
-    private val backgroundCutout = FableSolWindowBackgroundCutout(this)
+    private var homeOverlay = false
+    // 只处理当前宿主窗口的背景；首页通过独立透明窗口保留后方 Activity 的列表。
+    private val backgroundCutout = windowUnderlay?.let { FableSolWindowBackgroundCutout(this) }
+    private val orderReference: AttachedSurfaceControl?
+        get() = if (windowUnderlay == null) rootSurfaceControl else windowUnderlay.control
+    private val orderReferenceGeneration: Long get() = windowUnderlay?.generation ?: lifecycle
     private val foregroundProbe = FableSolForegroundProbeSchedule()
     private val foregroundLayout: FableSolForegroundLayout?
-        get() = (parent as? View)?.parent as? FableSolForegroundLayout
+        get() = if (windowUnderlay == null) null else (parent as? View)?.parent as? FableSolForegroundLayout
     private var foregroundSequence = 0L
     private val transition = FableSolLayerTransition()
     private class Layer(val ticket: FableSolLayerTransition.Ticket, val control: SurfaceControl,
@@ -48,9 +53,16 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         var windowDrawRecorded = false
         var pose: Pose? = null
     }
-    private data class Pose(val x: Int, val y: Int, val clip: Rect, val visible: Boolean, val alpha: Float,
+    private data class Pose(val x: Int, val y: Int, val scaleX: Float, val scaleY: Float,
+                            val clip: Rect, val visible: Boolean, val alpha: Float,
                             val reference: AttachedSurfaceControl?, val referenceGeneration: Long)
     private val layers = mutableListOf<Layer>()
+    private class Preparation(val spec: FableSolLayerTransition.Spec, val control: SurfaceControl,
+                              val surface: Surface) {
+        fun release() { surface.release(); control.release() }
+    }
+    private var preparation: Preparation? = null
+    private val retiredPreparations = mutableListOf<Preparation>()
     private var shown: Layer? = null
     private var rendering: Layer? = null
     private var rendererStarted = false
@@ -58,6 +70,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     private var failed = false
     private var pqUnavailable = false
     private var strength = FableSolTuning.hdrStrength(context)
+    private var presentationAlpha = 1f
     private var offAfter = 0L
     private var frozen = false
     private var particleHolds = 0
@@ -68,6 +81,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     private var performance: FableSolCompositionPerformance? = null
     private var performanceStateAt = 0L
     private var nextPresented: (() -> Unit)? = null
+    private var nextBufferReady: (() -> Unit)? = null
     private var lifecycle = 0L
     private var particleGeneration = 0L
     private var transactionSequence = 0L
@@ -99,6 +113,25 @@ internal class WaveVisualizerFableSolDirect(context: Context,
 
     private fun output() = if (!pqUnavailable && strength > FableSolHdrPolicy.STRENGTH_OFF)
         FableSolScreenOutput.PQ else FableSolScreenOutput.SDR
+
+    /** 只预备首页资源：图层没有父节点、没有窗口，也不注册输入或启动持续帧循环。 */
+    internal fun prepareHomeBuffers(width: Int, height: Int) {
+        if (!homeOverlay || isAttachedToWindow || preparation != null || rendererStarted || releasing || failed ||
+            width < 1 || height < 1) return
+        try {
+            val spec = FableSolLayerTransition.Spec(output(), width, height)
+            val control = SurfaceControl.Builder().setName("FableSolHomePrepared-${System.identityHashCode(this)}")
+                .setBufferSize(width, height).setFormat(PixelFormat.RGBA_8888).setOpaque(false).setHidden(true).build()
+            val prepared = try { Preparation(spec, control, Surface(control)) }
+                catch (error: Exception) { control.release(); throw error }
+            preparation = prepared
+            render.attach(prepared.surface, width, height, spec.output == FableSolScreenOutput.PQ,
+                1f, preferPq = true,
+                directReady = { record("ahead_ready", "output=$it size=${width}x$height") })
+        } catch (error: Exception) { fail(error.toString()) }
+    }
+
+    internal fun releaseHomePreparation() { if (!isAttachedToWindow) releaseAll() }
 
     private fun updateRequest() {
         if (width > 0 && height > 0) transition.request(FableSolLayerTransition.Spec(output(), width, height))
@@ -137,7 +170,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
             .put("foregroundRetirementFence", "after_last_foreground_sample")
             .put("foregroundScheduling", "latest_before_present_cached_scene")
             .put("votedFps", votedFps).put("refreshHz", currentDisplay?.refreshRate)
-            .put("frameRatePolicy", "direct_90_if_available_minimum_seamless")
+            .put("frameRatePolicy", if (homeOverlay) "home_highest_same_resolution" else "direct_90_if_available_minimum_seamless")
             .put("desiredFps", desiredFrameRate)
             .put("frameRateMinimum", frameRate.applied?.minimum)
             .put("frameRateMinimumRejected", frameRate.minimumRejected)
@@ -152,9 +185,9 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         super.onAttachedToWindow()
         refreshFrameRateTarget()
         lifecycle++
-        windowUnderlay.onContainerChanged = {
+        windowUnderlay?.onContainerChanged = {
             particleGeneration++
-            record("order_reference_changed", "generation=${windowUnderlay.generation} valid=${windowUnderlay.control != null} failure=${windowUnderlay.failure}")
+            record("order_reference_changed", "generation=$orderReferenceGeneration valid=${orderReference != null} failure=${windowUnderlay?.failure}")
             // 子窗口回调中不重入窗口配置；本帧 preDraw 也会再次核对引用。
             post { reconcile() }
         }
@@ -167,7 +200,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         postDelayed({
             if (token == lifecycle && !releasing && !failed && isAttachedToWindow && isShown &&
                 windowVisibility == VISIBLE && !rendererStarted)
-                fail("window_order_reference_timeout:${windowUnderlay.failure}")
+                fail("window_order_reference_timeout:${windowUnderlay?.failure}")
         }, 6000L)
     }
 
@@ -175,13 +208,13 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         if (failed || releasing || !isAttachedToWindow || width < 1 || height < 1) return
         updateRequest()
         try {
-            windowUnderlay.synchronizeWindow()
-            windowUnderlay.failure?.let { fail("media_window:$it"); return }
-            backgroundCutout.synchronize(shown?.frameReady == true && isShown && windowVisibility == VISIBLE)
+            windowUnderlay?.synchronizeWindow()
+            windowUnderlay?.failure?.let { fail("media_window:$it"); return }
+            backgroundCutout?.synchronize(shown?.frameReady == true && isShown && windowVisibility == VISIBLE)
             shown?.let { updatePose(it) }
             if (transition.preparing == null && (particleHolds == 0 || !rendererStarted) &&
                 SystemClock.uptimeMillis() >= offAfter && isShown && windowVisibility == VISIBLE &&
-                rootSurfaceControl != null && windowUnderlay.control != null) {
+                rootSurfaceControl != null && orderReference != null) {
                 // 若快速反向丢弃过候选，GPU 已不再连接旧屏幕缓冲，需准备同空间的新图层。
                 transition.begin(force = rendererStarted && rendering !== shown)?.let(::prepare)
             }
@@ -197,18 +230,22 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     }
 
     private fun prepare(ticket: FableSolLayerTransition.Ticket) {
-        val control = SurfaceControl.Builder().setName("FableSolDirect-${System.identityHashCode(this)}-${ticket.id}")
+        val prepared = preparation?.takeIf { it.spec == ticket.spec }
+        preparation?.takeUnless { it === prepared }?.let(retiredPreparations::add)
+        preparation = null
+        val control = prepared?.control ?: SurfaceControl.Builder().setName("FableSolDirect-${System.identityHashCode(this)}-${ticket.id}")
             .setBufferSize(ticket.spec.width, ticket.spec.height).setFormat(PixelFormat.RGBA_8888)
             .setOpaque(false).setHidden(true).build()
-        val layer = try { Layer(ticket, control, Surface(control)) }
+        val layer = try { Layer(ticket, control, prepared?.surface ?: Surface(control)) }
             catch (error: Exception) { control.release(); throw error }
-        // 先以隐藏状态附着到下层媒体窗口，候选 PQ 缓冲不会提前露出。
+        // 候选图层先隐藏附着；PQ 缓冲就绪后再随原窗口的绘制事务显示。
         val root = rootSurfaceControl
         val attachment = buildAttachment(control)
         if (root == null || attachment == null) {
             attachment?.close()
             transition.discard(ticket)
-            layer.surface.release(); control.release()
+            if (prepared != null) preparation = prepared
+            else { layer.surface.release(); control.release() }
             postDelayed({ reconcile() }, 32)
             return
         }
@@ -230,15 +267,23 @@ internal class WaveVisualizerFableSolDirect(context: Context,
             layer.frameReady = true
             // 此时旧 EGL 已释放，未显示的过期候选可安全回收。
             layers.filter { it !== layer && it !== shown }.toList().forEach(::releaseLayer)
+            retiredPreparations.toList().forEach { it.release() }; retiredPreparations.clear()
             record("buffers_ready", "target=${ticket.id} actual=$actual")
             updateRequest()
             if (actual != ticket.spec.output || !transition.canPublish(ticket)) {
                 transition.discard(ticket)
                 record("candidate_superseded", "target=${ticket.id}")
                 reconcile()
-            } else publish(layer)
+            } else {
+                publish(layer)
+            }
         }
-        if (!rendererStarted) {
+        if (prepared != null) {
+            rendererStarted = true
+            record("ahead_reused", "target=${ticket.id}")
+            render.presentPreparedDirect(ratio(), ticket.id, foregroundLayout != null,
+                ticket.spec.output == FableSolScreenOutput.PQ, ready)
+        } else if (!rendererStarted) {
             rendererStarted = true
             render.attach(layer.surface, ticket.spec.width, ticket.spec.height,
                 ticket.spec.output == FableSolScreenOutput.PQ, ratio(), preferPq = true,
@@ -264,31 +309,39 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     }
 
     private fun pose(): Pose {
-        val xy = windowUnderlay.positionOf(this)
+        val xy = windowUnderlay?.positionOf(this) ?: IntArray(2).also(::getLocationInSurface)
         val clip = Rect()
-        val reference = windowUnderlay.control
+        val reference = orderReference
         val visible = isShown && windowVisibility == VISIBLE && getLocalVisibleRect(clip) && reference != null
         var opacity = 1f
+        var horizontalScale = 1f
+        var verticalScale = 1f
         var ancestor: View? = this
         while (ancestor != null) {
             opacity *= ancestor.alpha
+            // 首页只做平移及轴向缩放；位置已包含 pivot，缓冲还需同步平板横向拉伸。
+            if (homeOverlay || windowUnderlay == null) {
+                horizontalScale *= ancestor.scaleX
+                verticalScale *= ancestor.scaleY
+            }
             ancestor = ancestor.parent as? View
         }
-        return Pose(xy[0], xy[1], clip, visible, opacity.coerceIn(0f, 1f),
-            reference, windowUnderlay.generation)
+        return Pose(xy[0], xy[1], horizontalScale, verticalScale, clip, visible, opacity.coerceIn(0f, 1f),
+            reference, orderReferenceGeneration)
     }
 
     private fun applyPose(transaction: SurfaceControl.Transaction, layer: Layer, next: Pose) {
-        // 系统保证媒体窗口低于原 Dialog；此处只定位媒体窗口内自有的海浪图层。
+        // 媒体子窗口在 Dialog 下方；直接附着 Activity 时在内容上方、独立预览窗口下方。
         transaction.setPosition(layer.control, next.x.toFloat(), next.y.toFloat())
             .setCrop(layer.control, next.clip).setLayer(layer.control, 1)
             .setOpaque(layer.control, false).setAlpha(layer.control, next.alpha)
             .setVisibility(layer.control, next.visible)
+        if (homeOverlay || windowUnderlay == null) transaction.setScale(layer.control, next.scaleX, next.scaleY)
         layer.pose = next
     }
 
     private fun buildAttachment(control: SurfaceControl): SurfaceControl.Transaction? =
-        windowUnderlay.control?.buildReparentTransaction(control)
+        orderReference?.buildReparentTransaction(control)
 
     private fun publish(layer: Layer) {
         updateRequest()
@@ -299,7 +352,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         }
         val root = rootSurfaceControl
         val transaction = buildAttachment(layer.control)
-        if (root == null || transaction == null || windowUnderlay.control == null) {
+        if (root == null || transaction == null || orderReference == null) {
             transaction?.close()
             val token = lifecycle
             postDelayed({
@@ -316,7 +369,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         particleGeneration++
         frameRate.reset()
         try {
-            backgroundCutout.synchronize(true)
+            backgroundCutout?.synchronize(true)
             foregroundLayout?.showCompositedForeground()
             applyPose(transaction, layer, pose())
             previous?.let { transaction.setVisibility(it.control, false) }
@@ -325,12 +378,15 @@ internal class WaveVisualizerFableSolDirect(context: Context,
                     record("handoff_committed", "transaction=$id target=${layer.ticket.id} previous=${previous?.ticket?.id}")
                     previous?.let(::releaseLayer)
                     nextPresented?.let { nextPresented = null; it() }
+                    nextBufferReady?.let { nextBufferReady = null; it() }
                     reconcile()
                 }
             }
             check(root.applyTransactionOnDraw(transaction)) { "direct_handoff_rejected" }
             record("handoff_scheduled", "transaction=$id target=${layer.ticket.id}")
-            invalidate()
+            // 首页准备时整个水体位于屏幕外，子 View 的失效区域会被裁掉。
+            // 必须请求根窗口绘制，让隐藏位置和图层附着先提交，再允许入场。
+            rootView.invalidate()
         } finally { transaction.close() }
     }
 
@@ -371,7 +427,8 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         if (BuildConfig.DEBUG && !layer.windowDrawRecorded) {
             layer.windowDrawRecorded = true
             val hardware = canvas.isHardwareAccelerated
-            post { record("window_background_cutout", "target=${layer.ticket.id} hardware=$hardware stillShown=${layer === shown}") }
+            post { record(if (windowUnderlay == null) "window_overlay_draw" else "window_background_cutout",
+                "target=${layer.ticket.id} hardware=$hardware stillShown=${layer === shown}") }
         }
     }
 
@@ -423,9 +480,13 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     private fun refreshFrameRateTarget() {
         val current = display ?: return
         val mode = current.mode
-        desiredFrameRate = FableSolDirectFrameRate.desiredRate(current.supportedModes.map {
+        desiredFrameRate = if (homeOverlay) FableSolRefreshRatePolicy.highest(current.supportedModes.map {
+            FableSolRefreshRatePolicy.Mode(it.modeId, it.physicalWidth, it.physicalHeight, it.refreshRate)
+        }, mode.physicalWidth, mode.physicalHeight)?.hz ?: 120f
+        else FableSolDirectFrameRate.desiredRate(current.supportedModes.map {
             FableSolDirectFrameRate.Mode(it.physicalWidth, it.physicalHeight, it.refreshRate)
         }, mode.physicalWidth, mode.physicalHeight)
+        if (homeOverlay) render.setTargetFrameRate(desiredFrameRate.toDouble())
     }
     private fun ratio(): Float = display?.takeIf { it.isHdrSdrRatioAvailable }?.hdrSdrRatio ?: Float.NaN
 
@@ -443,6 +504,19 @@ internal class WaveVisualizerFableSolDirect(context: Context,
 
     override fun willChangeSurfaceFormat(strength: Float) = false // 由本容器保留旧缓冲并事务替换。
     override fun onNextPresented(action: () -> Unit) { nextPresented = action }
+    override fun onNextBufferReady(action: () -> Unit) {
+        nextBufferReady = action
+        // 已有图层复用时不会再次 publish，也要能等到更新后的真实缓冲。
+        if (shown?.frameReady == true && transition.preparing == null) {
+            val token = lifecycle
+            render.notifyOnNextPresented {
+                if (token == lifecycle && !releasing && nextBufferReady === action) {
+                    nextBufferReady = null; action()
+                }
+            }
+            if (frozen) render.renderSingleFrame()
+        }
+    }
     override fun copyCurrentFrame(done: (Bitmap?) -> Unit) { copySdrSnapshot(done) }
     override fun copySdrSnapshot(done: (Bitmap?) -> Unit): Boolean {
         val token = lifecycle
@@ -461,8 +535,8 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     }
 
     override val particleSurfaceValid: Boolean get() = shown?.let {
-        it.frameReady && !it.released && it.surface.isValid && windowUnderlay.control != null &&
-            it.pose?.referenceGeneration == windowUnderlay.generation
+        it.frameReady && !it.released && it.surface.isValid && orderReference != null &&
+            it.pose?.referenceGeneration == orderReferenceGeneration
     } == true
     override val particleSurfaceGeneration: Long get() = if (shown == null) -1 else particleGeneration
     override fun presentForParticleRecovery(done: (Boolean) -> Unit) {
@@ -501,7 +575,14 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     override fun setThingBackground(background: ThingBackground) = render.setThingBackground(background)
     override fun setContainerGravity(x: Float, y: Float, z: Float) = render.setGravity(x, y, z)
     override fun setPerformanceMonitor(monitor: FableSolPerformanceMonitor?) { this.monitor = monitor; render.setPerformanceMonitor(monitor) }
-    override fun setPresentationAlpha(alpha: Float) = render.setPresentationAlpha(alpha)
+    override fun setPresentationAlpha(alpha: Float) {
+        presentationAlpha = alpha.coerceIn(0f, 1f)
+        render.setPresentationAlpha(presentationAlpha)
+    }
+    override fun setOverlayMode(enabled: Boolean) {
+        homeOverlay = enabled
+        render.setOverlayMode(enabled)
+    }
     override fun setRecordingHdrActive(active: Boolean) = render.setHdrRecordingRequested(active)
     override fun setTuningValue(key: String, value: Double) = render.setTuningValue(key, value)
     override fun setSimulationPaused(paused: Boolean) = render.setSimulationPaused(paused)
@@ -517,7 +598,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         record("failed", message)
         releaseAll()
         stopCompositionPerformance()
-        windowUnderlay.close()
+        windowUnderlay?.close()
         onHdrAvailabilityChanged?.invoke()
         onGlFailure?.invoke(message)
     }
@@ -538,12 +619,14 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         removeCallbacks(poll)
         if (releasing) return
         releasing = true
+        preparation?.let(retiredPreparations::add); preparation = null
         transition.reset()
         foregroundProbe.reset()
         foregroundLayout?.stopForegroundCapture()
         foregroundSequence = 0L
-        backgroundCutout.restore()
+        backgroundCutout?.restore()
         nextPresented = null
+        nextBufferReady = null
         layers.forEach { layer ->
             runCatching { SurfaceControl.Transaction().use { it.setVisibility(layer.control, false).reparent(layer.control, null).apply() } }
         }
@@ -552,6 +635,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
         animating = false
         record("release_requested")
         render.detachDirect {
+            retiredPreparations.toList().forEach { it.release() }; retiredPreparations.clear()
             layers.toList().forEach(::releaseLayer)
             rendererStarted = false
             releasing = false
@@ -561,7 +645,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     }
 
     override fun onDetachedFromWindow() {
-        windowUnderlay.onContainerChanged = null
+        windowUnderlay?.onContainerChanged = null
         if (viewTreeObserver.isAlive) viewTreeObserver.removeOnPreDrawListener(preDraw)
         releaseAll()
         stopCompositionPerformance()
@@ -578,17 +662,19 @@ internal class WaveVisualizerFableSolDirect(context: Context,
             .put("preparing", transition.preparing?.id).put("output", shown?.ticket?.spec?.output?.name)
             .put("requestedOutput", output().name).put("surface", shown?.let { System.identityHashCode(it.surface) })
             .put("position", shown?.pose?.let { "${it.x},${it.y}" })
+            .put("scale", shown?.pose?.let { "${it.scaleX},${it.scaleY}" })
             .put("crop", shown?.pose?.clip?.toShortString()).put("alpha", shown?.pose?.alpha)
+            .put("presentationAlpha", presentationAlpha)
             .put("transparentHintPolicy", "preserve_window_pixels")
-            .put("zOrderPolicy", "application_media_window_below_dialog")
-            .put("orderReference", windowUnderlay.control?.let { System.identityHashCode(it) })
-            .put("orderReferenceGeneration", windowUnderlay.generation)
-            .put("orderReferenceFailure", windowUnderlay.failure)
+            .put("zOrderPolicy", if (windowUnderlay == null) "above_activity_below_preview_window" else "application_media_window_below_dialog")
+            .put("orderReference", orderReference?.let { System.identityHashCode(it) })
+            .put("orderReferenceGeneration", orderReferenceGeneration)
+            .put("orderReferenceFailure", windowUnderlay?.failure)
             .put("underlay", System.identityHashCode(windowUnderlay))
-            .put("underlaySize", "${windowUnderlay.width}x${windowUnderlay.height}")
-            .put("underlayViewAlpha", windowUnderlay.alpha)
-            .put("mediaWindow", windowUnderlay.diagnostics())
-            .put("windowBackground", backgroundCutout.diagnostics())
+            .put("underlaySize", windowUnderlay?.let { "${it.width}x${it.height}" })
+            .put("underlayViewAlpha", windowUnderlay?.alpha)
+            .put("mediaWindow", windowUnderlay?.diagnostics())
+            .put("windowBackground", backgroundCutout?.diagnostics())
             .put("foregroundComposite", foregroundLayout?.foregroundDiagnostics())
             .put("foregroundSequence", foregroundSequence)
             .put("performanceSession", performance?.session)
@@ -597,6 +683,7 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     }
 
     private fun sampleWindowForeground(stage: String, layer: Layer, delay: Long = 0L) {
+        if (homeOverlay && performance == null) return
         if (!BuildConfig.DEBUG) return
         val token = lifecycle
         val current = { token == lifecycle && !releasing && !layer.released &&

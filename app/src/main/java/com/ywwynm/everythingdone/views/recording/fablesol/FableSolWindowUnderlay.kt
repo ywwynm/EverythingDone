@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.PorterDuff
 import android.os.IBinder
+import android.os.Build
 import android.view.AttachedSurfaceControl
 import android.view.Gravity
 import android.view.View
@@ -25,6 +26,7 @@ import org.json.JSONObject
 internal class FableSolWindowUnderlay(context: Context) : View(context),
     ParticleTransparentSurfaceContainer {
     var onContainerChanged: (() -> Unit)? = null
+    var followsParentFrameRate = false
     var generation = 0L
         private set
     var failure: String? = null
@@ -113,6 +115,7 @@ internal class FableSolWindowUnderlay(context: Context) : View(context),
                     windowAnimations = 0
                     dimAmount = 0f
                     title = "FableSolMediaUnderlay"
+                    inheritFrameRate(this)
                 }
                 val root = MediaRoot()
                 media = root
@@ -129,7 +132,7 @@ internal class FableSolWindowUnderlay(context: Context) : View(context),
                         onContainerChanged?.invoke()
                     }
                 }, 6000L)
-            } else if (old != null && (old.width != rootView.width || old.height != rootView.height)) {
+            } else if (old != null && (inheritFrameRate(old) || old.width != rootView.width || old.height != rootView.height)) {
                 old.width = rootView.width
                 old.height = rootView.height
                 manager.updateViewLayout(media, old)
@@ -141,6 +144,19 @@ internal class FableSolWindowUnderlay(context: Context) : View(context),
             removeWindow()
             post { onContainerChanged?.invoke() }
         }
+    }
+
+    /** 首页媒体子窗口也沿用宿主的最高刷新率请求，其它弹窗保持既有策略。 */
+    private fun inheritFrameRate(attributes: WindowManager.LayoutParams): Boolean {
+        if (!followsParentFrameRate) return false
+        val parent = rootView.layoutParams as? WindowManager.LayoutParams ?: return false
+        val changed = attributes.preferredRefreshRate != parent.preferredRefreshRate ||
+            attributes.preferredDisplayModeId != parent.preferredDisplayModeId ||
+            (Build.VERSION.SDK_INT >= 35 && attributes.isFrameRatePowerSavingsBalanced)
+        attributes.preferredRefreshRate = parent.preferredRefreshRate
+        attributes.preferredDisplayModeId = parent.preferredDisplayModeId
+        if (Build.VERSION.SDK_INT >= 35) attributes.isFrameRatePowerSavingsBalanced = false
+        return changed
     }
 
     /** 媒体窗口可能有独立的 Surface 内边距，不能直接复用原窗口坐标。 */

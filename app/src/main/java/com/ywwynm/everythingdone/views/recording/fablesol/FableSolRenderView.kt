@@ -15,10 +15,13 @@ internal interface FableSolRenderView : FableSolFrameReceiver {
     fun setContainerGravity(x: Float, y: Float, z: Float)
     fun setPerformanceMonitor(monitor: FableSolPerformanceMonitor?)
     fun setPresentationAlpha(alpha: Float)
+    fun setOverlayMode(enabled: Boolean)
     fun setRecordingHdrActive(active: Boolean)
     fun willChangeSurfaceFormat(strength: Float): Boolean
     fun copyCurrentFrame(done: (Bitmap?) -> Unit)
     fun onNextPresented(action: () -> Unit)
+    /** 首页入场需缓冲及初始窗口定位均已提交；屏幕外准备也必须主动请求根窗口绘制。 */
+    fun onNextBufferReady(action: () -> Unit) = onNextPresented(action)
     fun setHdrStrength(strength: Float)
     fun setTuningValue(key: String, value: Double)
     fun setSimulationPaused(paused: Boolean)

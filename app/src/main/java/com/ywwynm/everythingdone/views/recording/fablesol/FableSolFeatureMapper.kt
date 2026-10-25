@@ -27,6 +27,9 @@ import kotlin.math.pow
  */
 class FableSolFeatureMapper(private val p: FableSolParams) {
 
+    /** 首帧使用同一连续状态，不等第一批音频才从物理默认层距切换；不推进音频时钟。 */
+    internal fun createSimulation(): FableSolSimulation = FableSolSimulation(p).also(::writeVisualState)
+
     private val rng = FableSolRng(7)
     private var lastIncomingT = -10.0
 
@@ -268,6 +271,24 @@ class FableSolFeatureMapper(private val p: FableSolParams) {
             output = visualChannels
         )
 
+        writeVisualState(sim)
+
+        if (grandWaveGate.step(
+                gatePerceptualFrame,
+                gateStateEvidence.gradeDrive01,
+                gateStateDecision.state,
+                grandWaveRequest
+            )
+        ) {
+            val accepted = sim.triggerGrandWave(
+                expressionGain, amplitude01 = grandWaveRequest.amplitude01)
+            grandWaveGate.resolve(grandWaveRequest, accepted)
+        }
+        applyLevelTargets(sim, visualChannels, perceptualFrame.t, transitionSpeed)
+        return visualChannels
+    }
+
+    private fun writeVisualState(sim: FableSolSimulation) {
         sim.flow01 = visualChannels.flow01
         sim.layerSpread = visualChannels.spread
         sim.visualState = stateDecision.state.name
@@ -289,20 +310,6 @@ class FableSolFeatureMapper(private val p: FableSolParams) {
             FableSolVisualState.GROOVE -> 0.55
             else -> 0.0
         }
-
-        if (grandWaveGate.step(
-                gatePerceptualFrame,
-                gateStateEvidence.gradeDrive01,
-                gateStateDecision.state,
-                grandWaveRequest
-            )
-        ) {
-            val accepted = sim.triggerGrandWave(
-                expressionGain, amplitude01 = grandWaveRequest.amplitude01)
-            grandWaveGate.resolve(grandWaveRequest, accepted)
-        }
-        applyLevelTargets(sim, visualChannels, perceptualFrame.t, transitionSpeed)
-        return visualChannels
     }
 
     private fun applyLevelTargets(

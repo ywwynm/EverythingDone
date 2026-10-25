@@ -41,6 +41,8 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
 
     /** 调试回归按需读取当前已绘制帧；正常运行不安装观察器。 */
     @Volatile internal var presentationObserver: ((FableSolGlRenderer) -> Unit)? = null
+    /** Debug 对照可强制重画环境，核对缓存的画面与整帧收益。 */
+    internal var forceRedrawEnvironmentForTest = false
 
     data class Timing(
         val drainNs: Long,
@@ -90,8 +92,8 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     private val assets = context.assets
     // 持久化调参覆盖必须在 sim/mapper 构造前套用，二者与渲染共享同一 params 实例。
     private val params = FableSolParams().also { FableSolTuning.applyStored(context, it) }
-    private val sim by lazy(LazyThreadSafetyMode.NONE) { FableSolSimulation(params) }
     private val mapper by lazy(LazyThreadSafetyMode.NONE) { FableSolFeatureMapper(params) }
+    private val sim by lazy(LazyThreadSafetyMode.NONE) { mapper.createSimulation() }
     private val inputLock = Any()
     private val audioInbox = FableSolAnalysisBatchInbox()
     private val pendingTuning = HashMap<String, Double>()
@@ -119,6 +121,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     // 预览取景：内容沿屏幕 y 的平移（px，负 = 上移；旋转在 CPU 侧补偿）与
     // 底部两角半径覆盖（<0 = 与顶部一致）。默认零/负一 = 录音界面原样。
     @Volatile private var contentOffsetYPx = 0f
+    private var appliedContentOffsetYPx = Float.NaN
     @Volatile private var bottomCornerRadiusPx = -1f
     // 暂停冻结（与 Python canvas 同语义）：不推进模拟与音频泵，渲染循环
     // 照跑——冻结画面上调参、换色、HDR 切换仍逐帧实时生效。
@@ -178,6 +181,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     private var sceneTargetHeight = 0
     private val indexBufferState = FableSolGlIndexBufferState()
     @Volatile private var presentationAlpha = PREPARED_PRESENTATION_ALPHA
+    @Volatile private var overlayMode = false
     @Volatile private var hdrRecordingRequested = false
     @Volatile private var displayHdrSdrRatio = 1f
     // 用户 HDR 强度（D204）：1.0=关，3.6=峰值表标定档，默认=上限 9.6；只缩放超白增量。
@@ -185,6 +189,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     private val hdrTransition = FableSolHdrTransition()
     private var screenOutput = FableSolScreenOutput.SDR
     private var lastPresentedTextureId = 0
+    private var preparedSceneBackground: BackgroundSnapshot? = null
     private val pqStrengthTransition = FableSolPqStrengthTransition()
     private var sceneLinear = false
     private var hdrContentEnabled = false
@@ -282,6 +287,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     private var materialColorKey: MaterialColorKey? = null
     private var framesUntilGlErrorCheck = GL_ERROR_CHECK_INTERVAL_FRAMES
     private var environmentUniformsDirty = true
+    private var preWaterEnvironmentValid = false
     private var waterMaterialUniformsDirty = true
     // 每帧上传光学顶点后置位；帧内全层共享的光学 uniform 只在首个光学层上传。
     private var opticalUniformsDirty = true
@@ -364,7 +370,10 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     fun resize(width: Int, height: Int) {
         this.width = max(width, 1)
         this.height = max(height, 1)
-        sim.setContainerWidthDp(this.width / density)
+        appliedContentOffsetYPx = contentOffsetYPx
+        sim.setRenderViewportDp(this.width / density, this.height / density, overlayMode, appliedContentOffsetYPx / density)
+        // 冻结预备期间也可能发生布局变化；下一帧按新世界坐标重合成，不能留用旧网格高度。
+        if (overlayMode) surfaceComposed = false
         ensureSceneTargets(this.width, this.height)
         GLES30.glViewport(0, 0, this.width, this.height)
     }
@@ -372,6 +381,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     fun setPresentationAlpha(alpha: Float) {
         presentationAlpha = alpha.coerceIn(0f, 1f)
     }
+    fun setOverlayMode(enabled: Boolean) { overlayMode = enabled }
 
     fun setHdrRecordingRequested(requested: Boolean) {
         hdrRecordingRequested = requested
@@ -531,6 +541,12 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     }
 
     fun render(frameTimeNanos: Long, beforePresentation: (() -> Unit)? = null): Timing {
+        val renderingBackground = background
+        if (overlayMode && appliedContentOffsetYPx != contentOffsetYPx) {
+            appliedContentOffsetYPx = contentOffsetYPx
+            sim.setRenderViewportDp(width / density, height / density, true, appliedContentOffsetYPx / density)
+            surfaceComposed = false
+        }
         val drainStart = SystemClock.elapsedRealtimeNanos()
         val now = if (offlineTimebase) {
             frameTimeNanos / 1_000_000L
@@ -580,6 +596,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
         buildFrame()
         val drawStart = SystemClock.elapsedRealtimeNanos()
         drawFrame(beforePresentation)
+        preparedSceneBackground = renderingBackground.takeIf { it == background && transitionTo == null }
         val drawEnd = SystemClock.elapsedRealtimeNanos()
         if (BuildConfig.DEBUG) presentationObserver?.invoke(this)
         return Timing(
@@ -790,7 +807,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
         viewElevationRad = Math.toRadians(viewElevation).toFloat()
         // 预览取景平移：顶点在旋转前空间，偏移向量按 R^{-1}·(0, dy) 补偿，
         // 使屏幕上是纯垂直平移（录音界面 offset=0，两分量恒 0）。
-        val offsetDy = contentOffsetYPx.toDouble()
+        val offsetDy = (if (overlayMode) appliedContentOffsetYPx else contentOffsetYPx).toDouble()
         val offsetXPx = sin(info.thetaRad) * offsetDy
         val offsetYPx = cos(info.thetaRad) * offsetDy
 
@@ -801,7 +818,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
             val fraction = (source - index).coerceIn(0.0, 1.0)
             sourceFraction[column] = fraction
             sourceUDp[column] = lerp(sim.uGrid[index], sim.uGrid[index + 1], fraction)
-            hermiteWeights.update(column, fraction, FableSolSpec.DX_DP)
+            hermiteWeights.update(column, fraction, sim.gridSpacingDp)
         }
 
         // 逐行独立填充（游标 = 行基址 + 列内偏移），行间无共享写，可安全并行；
@@ -1010,19 +1027,19 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
         )
         for (vertex in 0 until FableSolContinuousSurface.Z_ROWS * columns) {
             val offset = vertex * FableSolGlMeshLayout.COMPONENTS_PER_VERTEX
-            vertexData[offset + FableSolGlMeshLayout.SHEEN_SLOPE_X_OFFSET] = sheenSlopeX[vertex]
-            vertexData[offset + FableSolGlMeshLayout.SHEEN_SLOPE_Z_OFFSET] = sheenSlopeZ[vertex]
+            vertices[offset + FableSolGlMeshLayout.SHEEN_SLOPE_X_OFFSET] = sheenX[vertex]
+            vertices[offset + FableSolGlMeshLayout.SHEEN_SLOPE_Z_OFFSET] = sheenZ[vertex]
         }
         // 分量 8：到本层上轮廓的法向距离。必须排在投影单调修复之后（x 已定稿）。
         val rimStart = SystemClock.elapsedRealtimeNanos()
         perfSheenNs = rimStart - sheenStart
         FableSolGlMeshLayout.writeRimContourDistance(
-            vertexData, FableSolContinuousSurface.Z_ROWS, columns)
+            vertices, FableSolContinuousSurface.Z_ROWS, columns)
         perfRimNs = SystemClock.elapsedRealtimeNanos() - rimStart
         // D156 v17 银丝太阳柱：row 0 可见跨度（与 Python crest_rim_x0/span 一比一）。
-        crestRimX0Px = vertexData[0]
-        crestRimSpanPx = (vertexData[(columns - 1) *
-            FableSolGlMeshLayout.COMPONENTS_PER_VERTEX] - vertexData[0])
+        crestRimX0Px = vertices[0]
+        crestRimSpanPx = (vertices[(columns - 1) *
+            FableSolGlMeshLayout.COMPONENTS_PER_VERTEX] - vertices[0])
             .coerceAtLeast(1f)
         // D151 厚度透光：9 个锚行的可见列均值 y（与 aPositionPx 同空间，y 向下为正，
         // 波峰更小）。与 Python gl_scene 的 layer_mean_y_px 一比一。
@@ -1032,13 +1049,16 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
             for (column in 0 until columns) {
                 val offset = (row * columns + column) *
                     FableSolGlMeshLayout.COMPONENTS_PER_VERTEX
-                sum += vertexData[offset + 1]
+                sum += vertices[offset + 1]
             }
             layerMeanYPx[layer] = (sum / columns).toFloat()
         }
         vertexFloatCount = cursor
 
-        val fillBottom = (info.hG / 2.0 + FILL_EXTRA_DP) * density + offsetYPx
+        val authoredFillBottom = (info.hG / 2.0 + FILL_EXTRA_DP) * density + offsetYPx
+        // 水底也在旋转前坐标中，必须覆盖逆旋转后的视口四角。
+        val fillBottom = if (overlayMode) sim.coveredFillBottomDp(authoredFillBottom / density) * density
+            else authoredFillBottom
         cursor = 0
         // D155：fill 宏观坡度 x 恒 0，闲置的 aSlope.y（slopeZ 分量）改运本列
         // 水面 y（上下两排同值），供片元按"水面下深度"做 Beer–Lambert 衰减；
@@ -1050,30 +1070,30 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
             // fill 到第 0 层水线的法向距离（D221）：顶排恒 0（它就是轮廓），底排取
             // 到底边的竖直跨度按轮廓法向折算。与 Python gl_scene 的 front 分量 8
             // 一比一。
-            val topY = vertexData[sourceOffset + 1]
+            val topY = vertices[sourceOffset + 1]
             val spanY = (fillBottom - topY).coerceAtLeast(1.0)
             val columnPrev = (column - 1).coerceAtLeast(0)
             val columnNext = (column + 1).coerceAtMost(lastColumn)
             val columnSpan =
                 if (columnNext == columnPrev) 1.0 else (columnNext - columnPrev).toDouble()
-            val dxdc = (vertexData[columnNext * stride] -
-                vertexData[columnPrev * stride]) / columnSpan
-            val dydc = (vertexData[columnNext * stride + 1] -
-                vertexData[columnPrev * stride + 1]) / columnSpan
+            val dxdc = (vertices[columnNext * stride] -
+                vertices[columnPrev * stride]) / columnSpan
+            val dydc = (vertices[columnNext * stride + 1] -
+                vertices[columnPrev * stride + 1]) / columnSpan
             // 底排与顶排同 x，位移纯竖直，法向投影退化为 Δy×|dx|/|(dx,dy)|。
             val cosineTop = abs(dxdc) / sqrt(dxdc * dxdc + dydc * dydc).coerceAtLeast(1e-6)
-            frontData[cursor++] = vertexData[sourceOffset]
+            frontData[cursor++] = vertices[sourceOffset]
             frontData[cursor++] = topY
             frontData[cursor++] = 0f
             frontData[cursor++] = topY
             frontData[cursor++] = 0f
-            frontData[cursor++] = vertexData[sourceOffset + 5]
+            frontData[cursor++] = vertices[sourceOffset + 5]
             frontData[cursor++] =
-                vertexData[sourceOffset + FableSolGlMeshLayout.SHEEN_SLOPE_X_OFFSET]
+                vertices[sourceOffset + FableSolGlMeshLayout.SHEEN_SLOPE_X_OFFSET]
             frontData[cursor++] =
-                vertexData[sourceOffset + FableSolGlMeshLayout.SHEEN_SLOPE_Z_OFFSET]
+                vertices[sourceOffset + FableSolGlMeshLayout.SHEEN_SLOPE_Z_OFFSET]
             frontData[cursor++] = 0f
-            frontData[cursor++] = vertexData[sourceOffset]
+            frontData[cursor++] = vertices[sourceOffset]
             frontData[cursor++] = fillBottom.toFloat()
             frontData[cursor++] = 0f
             frontData[cursor++] = topY
@@ -1287,8 +1307,13 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
         // MSAA 时几何画进多重采样目标；pre-water 始终单采样（只是平滑环境，且是折射采样源）。
         val sceneDrawFramebufferId =
             if (sceneSamples > 1) sceneMsaaFramebufferId else sceneFramebufferId
-        drawEnvironmentTo(preWaterFramebufferId)
-        drawEnvironmentTo(sceneDrawFramebufferId)
+        // 折射背景只取环境配色；波形、倾角和声音不改变它。保留全分辨率纹理，
+        // 只在配色、色彩空间或目标重建后重画，避免逐帧重复写回整屏背景。
+        if (!preWaterEnvironmentValid || environmentUniformsDirty || forceRedrawEnvironmentForTest) {
+            drawEnvironmentTo(preWaterFramebufferId)
+            preWaterEnvironmentValid = true
+        }
+        drawEnvironmentTo(sceneDrawFramebufferId, transparent = overlayMode)
         if (vertexFloatCount > 0) {
             ensureIndexBuffer(columns)
             uploadBuffer(vertexBufferId, vertexData, vertexFloatCount, vertexUpload)
@@ -1433,11 +1458,12 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
         GLES30.glUniform1f(waterProgram.uniform("uColorRevealSoftPx"), 0f)
     }
 
-    private fun drawEnvironmentTo(framebufferId: Int) {
+    private fun drawEnvironmentTo(framebufferId: Int, transparent: Boolean = false) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, framebufferId)
         GLES30.glViewport(0, 0, width, height)
         GLES30.glClearColor(0f, 0f, 0f, 0f)
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
+        if (transparent) return
         environmentProgram.use()
         if (environmentUniformsDirty) {
             uploadEnvironmentUniforms(environmentProgram)
@@ -1650,8 +1676,14 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
             sceneTargetWidth != width || sceneTargetHeight != height) return false
         GLES30.glBindVertexArray(vertexArrayId)
         presentScene(lastPresentedTextureId)
+        // 重合成没有消费新音频；诊断不能把上一张水面帧的批次数误记为本次输入。
+        perfAudioFrames = 0
+        perfAudioEvents = 0
+        if (BuildConfig.DEBUG) presentationObserver?.invoke(this)
         return true
     }
+
+    internal fun preparedSceneMatchesBackground() = preparedSceneBackground == background && transitionTo == null
 
     private fun presentScene(sourceTextureId: Int, framebuffer: Int = 0, sdrSnapshot: Boolean = false) {
         if (!sdrSnapshot) lastPresentedTextureId = sourceTextureId
@@ -1686,7 +1718,8 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
             width.toFloat(),
             height.toFloat()
         )
-        GLES30.glUniform1f(presentationProgram.uniform("uCornerRadiusPx"), cornerRadiusPx)
+        GLES30.glUniform1i(presentationProgram.uniform("uTransparentBackground"), if (overlayMode) 1 else 0)
+        GLES30.glUniform1f(presentationProgram.uniform("uCornerRadiusPx"), if (overlayMode) 0f else cornerRadiusPx)
         val bottomRadiusPx = if (bottomCornerRadiusPx >= 0f) bottomCornerRadiusPx else cornerRadiusPx
         GLES30.glUniform1f(
             presentationProgram.uniform("uCornerRadiusBottomDeltaPx"),
@@ -1756,6 +1789,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     }
 
     private fun releaseSceneTargets() {
+        preWaterEnvironmentValid = false
         lastPresentedTextureId = 0
         if (sceneFramebufferId != 0 || preWaterFramebufferId != 0) {
             GLES30.glDeleteFramebuffers(

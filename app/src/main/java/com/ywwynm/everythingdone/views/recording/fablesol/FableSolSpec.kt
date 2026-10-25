@@ -5,7 +5,7 @@ package com.ywwynm.everythingdone.views.recording.fablesol
  *
  * dp 为设计单位；渲染时 px = dp × density（Android 实际 displayMetrics.density，
  * 取代原版固定 DENSITY=2）。模拟网格以容器中心为原点的 u 轴（重力系水面方向），
- * 覆盖任意倾角下的最大湿润跨度 + 画外余量。
+ * 这里是录音容器的默认规格；首页另按实际视口对角线扩展采样域，保持节点数不变。
  */
 object FableSolSpec {
     // Python 版 320dp 只作为网格采样间距和 View 尚未测量时的回退基准；

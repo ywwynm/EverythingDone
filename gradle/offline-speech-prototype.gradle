@@ -1,0 +1,48 @@
+import java.security.MessageDigest
+
+// 无需 Python、模型转换或额外 NDK 编译。大文件仅缓存于被忽略的 build 目录。
+def speechRuntime = rootProject.layout.buildDirectory.file(
+        'offline-speech-prototype/sherpa-onnx-static-link-onnxruntime-1.13.8.aar')
+def runtimeSha256 = 'b22c3fc1b6a45666d28892bb2f7694beeb77a8362d7ebd77c1a5431ec9435471'
+def prepareSpeechRuntime = tasks.register('prepareSpeechPrototypeRuntime') {
+    outputs.file(speechRuntime)
+    // 每次确认摘要，避免不完整缓存被视为有效依赖。
+    outputs.upToDateWhen { false }
+    doLast {
+        def target = speechRuntime.get().asFile
+        def digest = { File file ->
+            def md = MessageDigest.getInstance('SHA-256')
+            file.withInputStream { input ->
+                byte[] buffer = new byte[64 * 1024]
+                int count
+                while ((count = input.read(buffer)) != -1) md.update(buffer, 0, count)
+            }
+            md.digest().encodeHex().toString()
+        }
+        if (target.isFile() && digest(target) == runtimeSha256) return
+        target.parentFile.mkdirs()
+        def partial = new File(target.parentFile, target.name + '.part')
+        try {
+            def connection = new URL('https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/' + target.name).openConnection()
+            connection.connectTimeout = 30000
+            connection.readTimeout = 30000
+            connection.inputStream.withCloseable { input ->
+                partial.withOutputStream { output -> output << input }
+            }
+            if (digest(partial) != runtimeSha256) throw new GradleException('sherpa-onnx AAR 摘要校验失败')
+            java.nio.file.Files.move(partial.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            partial.delete()
+        }
+    }
+}
+
+dependencies {
+    // Kotlin JNI 接口随源码分发；原生库由语音设置按需下载，不进入基础 APK。
+    implementation 'org.apache.commons:commons-compress:1.27.1'
+}
+
+// 上游此 AAR 的 32 位 x86 分支仍动态链接 ORT，不能与空间功能的独立加载机制混用。
+// ARM32、ARM64、x86_64 分支静态链接 ORT；libonnxruntime.so 已由主配置排除。
+android.packaging.jniLibs.excludes += ['**/x86/libsherpa-onnx-jni.so']
+android.defaultConfig.proguardFiles(project.file('proguard-speech.pro'))

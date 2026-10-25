@@ -13,6 +13,7 @@ import com.github.adnansm.timelytextview.TimelyClockView
 class FableSolForegroundLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     FrameLayout(context, attrs) {
     private var capture: FableSolForegroundCapture? = null
+    internal var automaticPixelDiagnostics = true
     private val observedClocks = mutableListOf<TimelyClockView>()
     internal var performance: FableSolCompositionPerformance? = null
         set(value) {

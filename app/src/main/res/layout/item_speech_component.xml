@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/SpeechSettingsRow">
+    <RadioButton android:id="@+id/rb_speech_component"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <LinearLayout android:id="@+id/ll_speech_component_text"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/tv_speech_component_title"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="16sp" />
+        <TextView android:id="@+id/tv_speech_component_description" style="@style/SpeechSettingsDescription" />
+        <TextView android:id="@+id/tv_speech_component_status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textSize="12sp"
+            android:textColor="@color/app_chrome_on_surface_secondary"
+            android:accessibilityLiveRegion="polite" />
+    </LinearLayout>
+    <ImageView android:id="@+id/btn_speech_component" style="@style/SpeechSettingsAction"
+        android:contentDescription="@string/speech_download" />
+    <ImageView android:id="@+id/iv_speech_component_delete" style="@style/SpeechSettingsAction"
+        android:contentDescription="@string/speech_delete" android:visibility="gone" />
+</LinearLayout>
