@@ -52,6 +52,7 @@ class SpeechHomeCoverageReceiver : BroadcastReceiver() {
         val report = JSONObject().put("compatibility", compatibility).put("geometry", geometry)
             .put("refreshExperiment", refreshExperiment)
             .put("resetScene", resetScene)
+            .put("oldHomeTilt", intent.getBooleanExtra("oldHomeTilt", false))
             .put("modeOuter", modeOuter)
             .put("kotlinField", intent.getBooleanExtra("kotlinField", false))
             .put("redrawEnvironment", intent.getBooleanExtra("redrawEnvironment", false))
@@ -362,6 +363,7 @@ class SpeechHomeCoverageReceiver : BroadcastReceiver() {
                                     val mapper = FableSolFeatureMapper(params)
                                     setField(renderer!!, "mapper\$delegate", lazyOf(mapper))
                                     val fresh = mapper.createSimulation()
+                                    fresh.homeTiltResponseEnabledForTest = !intent.getBooleanExtra("oldHomeTilt", false)
                                     fresh.surface2d.forceModeOuterFieldForTest = modeOuter
                                     fresh.surface2d.forceKotlinFieldForTest = intent.getBooleanExtra("kotlinField", false)
                                     renderer!!.forceRedrawEnvironmentForTest = intent.getBooleanExtra("redrawEnvironment", false)

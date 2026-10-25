@@ -120,6 +120,8 @@ class FableSolSimulation(private val p: FableSolParams) {
     internal var gridSpacingDp = DX_DP
         private set
     private var renderHeightDp = 0.0
+    private var homeTiltResponse: FableSolHomeTiltResponse? = null
+    internal var homeTiltResponseEnabledForTest = true
     private val gridHalfDp get() = (N_POINTS - 1) / 2.0 * gridSpacingDp
     @JvmField val uGrid = DoubleArray(N_POINTS) { (it - (N_POINTS - 1) / 2.0) * DX_DP }   // 默认 ±358dp；首页按视口扩展
     private val auAbs = DoubleArray(N_POINTS) { abs(uGrid[it]) }
@@ -305,11 +307,15 @@ class FableSolSimulation(private val p: FableSolParams) {
     fun setContainerWidthDp(widthDp: Double) {
         if (!widthDp.isFinite() || widthDp <= 0.0) return
         containerWidthDp = widthDp
+        homeTiltResponse?.setSampling(uGrid, widthDp)
     }
 
     internal fun setRenderViewportDp(widthDp: Double, heightDp: Double, coverTilt: Boolean,
                                      contentOffsetDp: Double = 0.0) {
         if (!widthDp.isFinite() || !heightDp.isFinite() || widthDp <= 0 || heightDp <= 0) return
+        if (coverTilt && homeTiltResponseEnabledForTest) {
+            if (homeTiltResponse == null) homeTiltResponse = FableSolHomeTiltResponse(layers)
+        } else homeTiltResponse = null
         setContainerWidthDp(widthDp)
         // 屏幕上的构图平移在逆旋转后也有横向分量。围绕原点覆盖平移后的整个视口，
         // 不能只按未平移的对角线扩展，否则 90° 时仍会在屏幕顶部露边。
@@ -323,6 +329,7 @@ class FableSolSimulation(private val p: FableSolParams) {
             uGrid[i] = (i - (N_POINTS - 1) / 2.0) * nextSpacing
             auAbs[i] = abs(uGrid[i])
         }
+        homeTiltResponse?.setSampling(uGrid, widthDp)
         // 布局改变时按世界坐标重采样既有波与音频包络，不能把它们随网格整体拉伸。
         // 只在视口尺寸改变时执行；倾斜本身不调整间距，不分配新数组。
         val scratch = DoubleArray(N_POINTS)
@@ -611,7 +618,8 @@ class FableSolSimulation(private val p: FableSolParams) {
             val kDyn = 0.02 * (1.0 - 0.75 * calm)
             dDyn = kDyn * tanh(dLag / kDyn) / (1.0 + (gap / g0) * (gap / g0))
         } else dDyn = dLag
-        if (abs(dDyn) > 1e-9) {
+        val homeTilt = homeTiltResponse
+        if (homeTilt == null && abs(dDyn) > 1e-9) {
             val wu = ls.wave.u; val lt = lagTaper[ls.i]; val ls2 = ls.lagShape
             for (n in 0 until N_POINTS) wu[n] -= dDyn * uGrid[n] * lt[n] * ls2[n]
         }
@@ -623,6 +631,7 @@ class FableSolSimulation(private val p: FableSolParams) {
         if (agitC > 1e-3) hl *= 1.0 - 0.60 * agitC
         ls.wave.step(PHYSICS_DT, c, hl, spongeDecay[ls.i], cScale[ls.i],
                 vDecay[ls.i], visc[ls.i], ls.flowDps)
+        homeTilt?.advanceLayer(ls.i, dDyn, c, hl, ls.flowDps)
     }
 
     private fun applyInjections(ls: FableSolLayerSim, cDps: Double) {
@@ -702,6 +711,7 @@ class FableSolSimulation(private val p: FableSolParams) {
         var waveNs = 0L
         var surfaceNs = 0L
         var boundaryLayerBudget = BOUNDARY_LAYERS_PER_FRAME
+        var homeBoundaryLayerBudget = BOUNDARY_LAYERS_PER_FRAME
         while (acc >= PHYSICS_DT) {
             substeps++
             acc -= PHYSICS_DT
@@ -726,6 +736,10 @@ class FableSolSimulation(private val p: FableSolParams) {
             val rebuiltLayers = rebuildBc(span, boundaryLayerBudget)
             boundaryLayers += rebuiltLayers
             boundaryLayerBudget -= rebuiltLayers
+            val homeRebuilt = homeTiltResponse?.updateBoundary(Math.toRadians(thetaDeg),
+                wallBlend, p.get("wall_soft"), agitC, t, homeBoundaryLayerBudget) ?: 0
+            homeBoundaryLayerBudget -= homeRebuilt
+            boundaryLayers += homeRebuilt
             boundaryNs += System.nanoTime() - boundaryStart
             val waveStart = System.nanoTime()
             // 节拍振荡器（锁相环）
@@ -938,6 +952,7 @@ class FableSolSimulation(private val p: FableSolParams) {
                 hero
             )
             val wu = ls.wave.u
+            val tiltWave = homeTiltResponse?.sampleLayer(ls.i)
             val row = heights[ls.i]
             // 层判定提到循环外：巨浪只在 L0，逐点重判等于每帧多 216 次比较。
             val dominatedLayer =
@@ -945,6 +960,7 @@ class FableSolSimulation(private val p: FableSolParams) {
             var biasSum = 0.0
             for (n in 0 until N_POINTS) {
                 var detail = wu[n] + amb[n] + hero[n]
+                if (tiltWave != null) detail += tiltWave[n]
                 if (dominatedLayer) {
                     val plain = detail
                     detail = detail * grandKeep[n] + grandProfile!![n]
@@ -1126,8 +1142,8 @@ class FableSolSimulation(private val p: FableSolParams) {
         private const val HERO_ENVELOPE_BLEND_DP = 24.0
         private const val HERO_INTERP_LEFT = -1
         private const val HERO_INTERP_RIGHT = -2
-        private const val SPONGE_RATE = 9.0
-        private const val SPONGE_FREE_DP = 96.0
+        internal const val SPONGE_RATE = 9.0
+        internal const val SPONGE_FREE_DP = 96.0
         private const val EDGE_BIRTH_GAP_DP = 8.0  // 出生支撑外缘到可见边的最小间隙
         private const val WALL_ON_DEG = 8.0
         private const val SHAKE_AMP_DEG = 8.0
@@ -1138,7 +1154,7 @@ class FableSolSimulation(private val p: FableSolParams) {
         private const val CONTINUOUS_MAX_ORBIT_DP = 10.0
         /** 屏幕侧固定重建列数；物理网格仍由 N_POINTS=216 决定。 */
         private const val CONTINUOUS_RENDER_COLUMNS = 196
-        private const val BOUNDARY_PROFILE_DT = 1.0 / 30.0
+        internal const val BOUNDARY_PROFILE_DT = 1.0 / 30.0
         private const val BOUNDARY_LAYERS_PER_FRAME = 5
         private val ATK_MULT = doubleArrayOf(1.15, 1.0, 0.85)
         private val REL_MULT = doubleArrayOf(1.15, 1.0, 0.85)

@@ -1,5 +1,7 @@
 # 对照材料
 
+- `tilt-response/`：首页与音频弹窗的确定性倾斜重放、分析脚本及数值摘要；分开比较物理宽度、扩展采样和渲染频率，不代表实机端到端时延。
+- `home-tilt-validation-2026-10-25.json`：首页倾斜惯性修复的四机实际呈现、温控异常轮次、96 帧像素、72 倾角与 40 项交互回归；可用 `tilt-response/collect-device-validation.py <原始诊断目录>` 只读重新汇总，不连接设备。
 - `references.json`：测试前固定的 12 条参考文本、声音、语速、噪声条件及 WAV 摘要。
 - `accuracy-2026-10-23.json`：160／480 ms 的逐条识别文字、编辑距离与错误回溯；均为已知合成语音，不包含环境录音。
 - `analyze-comparison.py`：用标准库读取本机原始 JSON，生成数值 CSV 与逐条错误。调用方式为 `python analyze-comparison.py <device-tests 目录>`；本轮目录为仓库下 `build/offline-speech-prototype/device-tests`。

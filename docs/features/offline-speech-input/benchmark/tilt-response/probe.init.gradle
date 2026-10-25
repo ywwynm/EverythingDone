@@ -1,0 +1,11 @@
+// 只在显式诊断时编译本目录的 JVM 探针，不进入 APK 或日常单测。
+gradle.beforeProject { target ->
+    if (target.path == ':app') {
+        target.afterEvaluate {
+            def probe = target.rootProject.file('docs/features/offline-speech-input/benchmark/tilt-response')
+            def tests = target.android.sourceSets.getByName('test')
+            tests.java.srcDir(probe)
+            tests.kotlin.srcDir(probe)
+        }
+    }
+}

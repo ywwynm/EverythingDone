@@ -34,7 +34,8 @@ internal object FableSolOffscreenBenchmark {
         overlay: Boolean = false,
         angle: Double = 0.0,
         validateScene: Boolean = false,
-        sceneReferenceOnly: Boolean = false
+        sceneReferenceOnly: Boolean = false,
+        homeTiltParity: Boolean = false
     ): String {
         val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
         check(display !== EGL14.EGL_NO_DISPLAY) { "eglGetDisplay failed" }
@@ -78,7 +79,7 @@ internal object FableSolOffscreenBenchmark {
             }
             try {
                 return runOnCurrentContext(context, frames, targetFps, hdrScene,
-                    widthPx, heightPx, dumpTag, validateGlare, overlay, angle, validateScene, sceneReferenceOnly)
+                    widthPx, heightPx, dumpTag, validateGlare, overlay, angle, validateScene, sceneReferenceOnly, homeTiltParity)
             } finally {
                 EGL14.eglMakeCurrent(
                     display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT
@@ -103,10 +104,11 @@ internal object FableSolOffscreenBenchmark {
         overlay: Boolean,
         angle: Double,
         validateScene: Boolean,
-        sceneReferenceOnly: Boolean
+        sceneReferenceOnly: Boolean,
+        homeTiltParity: Boolean
     ): String {
         if (validateScene) {
-            val result = FableSolSceneComparison.run(context, widthPx, heightPx, hdrScene, sceneReferenceOnly)
+            val result = FableSolSceneComparison.run(context, widthPx, heightPx, hdrScene, sceneReferenceOnly, homeTiltParity)
             File(context.getExternalFilesDir(null), "fablesol_frames_$dumpTag/scene-parity.json").also {
                 it.parentFile?.mkdirs(); it.writeText(result.toString(2))
             }

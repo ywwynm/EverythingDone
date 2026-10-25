@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.opengl.GLES30
 import com.ywwynm.everythingdone.model.ThingBackground
 import org.json.JSONObject
+import org.json.JSONArray
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.cos
@@ -12,7 +13,21 @@ import kotlin.math.sin
 
 /** 同一 EGL 上逐帧比较旧采样＋每帧背景与批量采样＋缓存，含配色／尺寸／HDR 变化。 */
 internal object FableSolSceneComparison {
-    fun run(context: Context, width: Int, height: Int, hdr: Boolean, referenceOnly: Boolean = false): JSONObject {
+    fun run(context: Context, width: Int, height: Int, hdr: Boolean, referenceOnly: Boolean = false,
+            homeTiltParity: Boolean = false): JSONObject {
+        if (!homeTiltParity) return compare(context, width, height, hdr, referenceOnly, true, null, false)
+        // 首页固定倾角的音频画面应逐像素不变；弹窗连动态倾斜画面也必须逐像素不变。
+        val density = context.resources.displayMetrics.density
+        val scenes = JSONArray()
+        for (angle in listOf(0.0, 60.0)) scenes.put(compare(context, width, height, hdr,
+            false, true, angle, true))
+        scenes.put(compare(context, (280 * density).toInt(), (420 * density).toInt(), hdr,
+            false, false, null, true))
+        return JSONObject().put("scenes", scenes).put("hdr", hdr).put("homeTiltParity", true)
+    }
+
+    private fun compare(context: Context, width: Int, height: Int, hdr: Boolean, referenceOnly: Boolean,
+                        overlay: Boolean, staticAngle: Double?, homeTiltParity: Boolean): JSONObject {
         val density = context.resources.displayMetrics.density.toDouble()
         val reference = FableSolGlRenderer(context, density)
         val actual = FableSolGlRenderer(context, density)
@@ -36,7 +51,9 @@ internal object FableSolSceneComparison {
         try {
             for (renderer in listOf(reference, actual)) {
                 renderer.initialize(hdr)
-                renderer.setOverlayMode(true)
+                renderer.setOverlayMode(overlay)
+                if (homeTiltParity && renderer === reference)
+                    field<FableSolSimulation>(renderer, "sim").homeTiltResponseEnabledForTest = false
                 renderer.setPresentationAlpha(1f)
                 renderer.resize(width, height)
                 renderer.setOfflineTimebase(true)
@@ -53,7 +70,7 @@ internal object FableSolSceneComparison {
             }
             for (frame in 0 until 42) {
                 for (renderer in listOf(reference, actual)) {
-                    val angle = frame * .21
+                    val angle = staticAngle?.let(Math::toRadians) ?: (frame * .21)
                     renderer.setGravity(sin(angle).toFloat(), cos(angle).toFloat(), .35f)
                     when (frame) {
                         6 -> renderer.setThingBackground(ThingBackground.gradient(Color.RED, Color.BLUE,
@@ -64,7 +81,8 @@ internal object FableSolSceneComparison {
                         30 -> renderer.setHdrStrength(1.25f)
                     }
                     renderer.render(1_000_000_000L + frame * 33_333_333L)
-                    if (frame in setOf(0, 1, 5, 6, 7, 12, 13, 19, 20, 25, 29, 30, 41)) {
+                    if (frame in (if (homeTiltParity) setOf(0, 7, 20, 41)
+                                  else setOf(0, 1, 5, 6, 7, 12, 13, 19, 20, 25, 29, 30, 41))) {
                         val size = read(renderer, if (renderer === reference) a else b)
                         if (renderer === actual) {
                             val expectedVertices = field<FloatArray>(reference, "vertexData")
@@ -88,6 +106,7 @@ internal object FableSolSceneComparison {
             return JSONObject().put("hdr", hdr).put("width", width).put("height", height)
                 .put("captures", captures).put("comparedBytes", compared).put("differentBytes", different)
                 .put("maximumByteDelta", maximumByteDelta).put("referenceOnly", referenceOnly)
+                .put("overlay", overlay).put("staticAngle", staticAngle ?: JSONObject.NULL)
         } finally {
             actual.release()
             reference.release()

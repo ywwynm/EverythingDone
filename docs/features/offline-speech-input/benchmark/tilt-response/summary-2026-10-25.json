@@ -1,0 +1,381 @@
+{
+  "说明": "2026-10-25 JVM 数值诊断；特定周期的相位差，不是实机端到端延迟，也不是修复验收。",
+  "生产代码基线": "1728f31826dee88764b76ad555c5f8a481f56bcf",
+  "input": {
+    "sensor_hz": 50,
+    "roll_amplitude_deg": 30,
+    "pitch_amplitude_deg": 20,
+    "frequency_hz": 0.4,
+    "duration_s": 9,
+    "fit_from_s": 4,
+    "chord_world_x_dp": [
+      -100,
+      100
+    ],
+    "ambient_and_audio_waves": false
+  },
+  "scenarios": [
+    {
+      "scene": "dialog",
+      "fps": 60,
+      "samples": 301,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.782434,
+          "phase_lag_ms": 186.057073,
+          "residual_rms_deg": 0.022408
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.021812,
+          "phase_lag_ms": 255.718054,
+          "residual_rms_deg": 0.094912
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 18.554134,
+          "phase_lag_ms": 131.374201,
+          "residual_rms_deg": 0.783349
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 19.869807,
+          "phase_lag_ms": 247.069224,
+          "residual_rms_deg": 1.034475
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.786272,
+          "phase_lag_ms": 183.643018,
+          "residual_rms_deg": 0.047943
+        }
+      }
+    },
+    {
+      "scene": "dialog",
+      "fps": 120,
+      "samples": 601,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.780862,
+          "phase_lag_ms": 190.97475,
+          "residual_rms_deg": 0.009608
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.023028,
+          "phase_lag_ms": 260.71398,
+          "residual_rms_deg": 0.095004
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 18.499841,
+          "phase_lag_ms": 134.863644,
+          "residual_rms_deg": 0.780177
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 19.879113,
+          "phase_lag_ms": 251.340243,
+          "residual_rms_deg": 1.041214
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.783125,
+          "phase_lag_ms": 188.409259,
+          "residual_rms_deg": 0.044254
+        }
+      }
+    },
+    {
+      "scene": "home_expanded_grid",
+      "fps": 60,
+      "samples": 301,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.782434,
+          "phase_lag_ms": 186.057073,
+          "residual_rms_deg": 0.022408
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.021812,
+          "phase_lag_ms": 255.718054,
+          "residual_rms_deg": 0.094912
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 20.144703,
+          "phase_lag_ms": 21.072906,
+          "residual_rms_deg": 0.597659
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 19.683983,
+          "phase_lag_ms": 299.500009,
+          "residual_rms_deg": 0.825456
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.786272,
+          "phase_lag_ms": 183.643018,
+          "residual_rms_deg": 0.047943
+        }
+      }
+    },
+    {
+      "scene": "home_expanded_grid",
+      "fps": 120,
+      "samples": 601,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.780862,
+          "phase_lag_ms": 190.97475,
+          "residual_rms_deg": 0.009608
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.023028,
+          "phase_lag_ms": 260.71398,
+          "residual_rms_deg": 0.095004
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 20.141991,
+          "phase_lag_ms": 24.218364,
+          "residual_rms_deg": 0.615227
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 19.654105,
+          "phase_lag_ms": 304.755277,
+          "residual_rms_deg": 0.823724
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.783125,
+          "phase_lag_ms": 188.409259,
+          "residual_rms_deg": 0.044254
+        }
+      }
+    },
+    {
+      "scene": "home_expanded_physics_280",
+      "fps": 60,
+      "samples": 301,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.782434,
+          "phase_lag_ms": 186.057073,
+          "residual_rms_deg": 0.022408
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.021812,
+          "phase_lag_ms": 255.718054,
+          "residual_rms_deg": 0.094912
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 18.47138,
+          "phase_lag_ms": 113.743031,
+          "residual_rms_deg": 0.713702
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 19.872884,
+          "phase_lag_ms": 255.367066,
+          "residual_rms_deg": 1.006747
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.786272,
+          "phase_lag_ms": 183.643018,
+          "residual_rms_deg": 0.047943
+        }
+      }
+    },
+    {
+      "scene": "home_expanded_physics_280",
+      "fps": 120,
+      "samples": 601,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.780862,
+          "phase_lag_ms": 190.97475,
+          "residual_rms_deg": 0.009608
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.023028,
+          "phase_lag_ms": 260.71398,
+          "residual_rms_deg": 0.095004
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 18.425993,
+          "phase_lag_ms": 116.90404,
+          "residual_rms_deg": 0.713134
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 19.883195,
+          "phase_lag_ms": 259.994201,
+          "residual_rms_deg": 1.011592
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.783125,
+          "phase_lag_ms": 188.409259,
+          "residual_rms_deg": 0.044254
+        }
+      }
+    },
+    {
+      "scene": "home_original_grid",
+      "fps": 60,
+      "samples": 301,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.782434,
+          "phase_lag_ms": 186.057073,
+          "residual_rms_deg": 0.022408
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.021812,
+          "phase_lag_ms": 255.718054,
+          "residual_rms_deg": 0.094912
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 19.391945,
+          "phase_lag_ms": 25.860334,
+          "residual_rms_deg": 0.552521
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 20.006485,
+          "phase_lag_ms": 305.174784,
+          "residual_rms_deg": 0.790855
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.786272,
+          "phase_lag_ms": 183.643018,
+          "residual_rms_deg": 0.047943
+        }
+      }
+    },
+    {
+      "scene": "home_original_grid",
+      "fps": 120,
+      "samples": 601,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.780862,
+          "phase_lag_ms": 190.97475,
+          "residual_rms_deg": 0.009608
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.023028,
+          "phase_lag_ms": 260.71398,
+          "residual_rms_deg": 0.095004
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 19.379699,
+          "phase_lag_ms": 29.020284,
+          "residual_rms_deg": 0.571654
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 19.984415,
+          "phase_lag_ms": 310.43356,
+          "residual_rms_deg": 0.785325
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.783125,
+          "phase_lag_ms": 188.409259,
+          "residual_rms_deg": 0.044254
+        }
+      }
+    },
+    {
+      "scene": "tablet_expanded_grid",
+      "fps": 60,
+      "samples": 301,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.782434,
+          "phase_lag_ms": 186.057073,
+          "residual_rms_deg": 0.022408
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.021812,
+          "phase_lag_ms": 255.718054,
+          "residual_rms_deg": 0.094912
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 25.481773,
+          "phase_lag_ms": 140.424268,
+          "residual_rms_deg": 0.668842
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 19.011187,
+          "phase_lag_ms": 267.776808,
+          "residual_rms_deg": 1.496454
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.786272,
+          "phase_lag_ms": 183.643018,
+          "residual_rms_deg": 0.047943
+        }
+      }
+    },
+    {
+      "scene": "tablet_expanded_grid",
+      "fps": 120,
+      "samples": 601,
+      "fit": {
+        "effective_front_deg": {
+          "amplitude_deg": 26.780862,
+          "phase_lag_ms": 190.97475,
+          "residual_rms_deg": 0.009608
+        },
+        "pitch_eff_deg": {
+          "amplitude_deg": 24.023028,
+          "phase_lag_ms": 260.71398,
+          "residual_rms_deg": 0.095004
+        },
+        "rendered_front_deg": {
+          "amplitude_deg": 25.445147,
+          "phase_lag_ms": 144.469959,
+          "residual_rms_deg": 0.681171
+        },
+        "rendered_back_deg": {
+          "amplitude_deg": 18.988185,
+          "phase_lag_ms": 272.294267,
+          "residual_rms_deg": 1.502612
+        },
+        "lag_plane_front_deg": {
+          "amplitude_deg": 26.783125,
+          "phase_lag_ms": 188.409259,
+          "residual_rms_deg": 0.044254
+        }
+      }
+    }
+  ],
+  "inertia_max_delta_deg": {
+    "effective_front_deg": 0.0,
+    "pitch_eff_deg": 0.0,
+    "lag_plane_front_deg": 0.0
+  },
+  "render_rate_max_delta_deg": {
+    "dialog": {
+      "effective_front_deg": 0.370603,
+      "pitch_eff_deg": 0.307975,
+      "rendered_front_deg": 0.238518,
+      "rendered_back_deg": 0.30183,
+      "lag_plane_front_deg": 0.350844
+    },
+    "home_expanded_grid": {
+      "effective_front_deg": 0.370603,
+      "pitch_eff_deg": 0.307975,
+      "rendered_front_deg": 0.246255,
+      "rendered_back_deg": 0.30624,
+      "lag_plane_front_deg": 0.350844
+    },
+    "home_expanded_physics_280": {
+      "effective_front_deg": 0.370603,
+      "pitch_eff_deg": 0.307975,
+      "rendered_front_deg": 0.220933,
+      "rendered_back_deg": 0.297505,
+      "lag_plane_front_deg": 0.350844
+    },
+    "home_original_grid": {
+      "effective_front_deg": 0.370603,
+      "pitch_eff_deg": 0.307975,
+      "rendered_front_deg": 0.262629,
+      "rendered_back_deg": 0.290075,
+      "lag_plane_front_deg": 0.350844
+    },
+    "tablet_expanded_grid": {
+      "effective_front_deg": 0.370603,
+      "pitch_eff_deg": 0.307975,
+      "rendered_front_deg": 0.31574,
+      "rendered_back_deg": 0.256225,
+      "lag_plane_front_deg": 0.350844
+    }
+  }
+}

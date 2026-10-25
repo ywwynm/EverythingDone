@@ -37,7 +37,8 @@ class FableSolBenchmarkReceiver : BroadcastReceiver() {
                     appContext, frames, fps, hdr, width, height, dumpTag,
                     intent.getBooleanExtra("validateGlare", false),
                     intent.getBooleanExtra("overlay", false), intent.getFloatExtra("angle", 0f).toDouble(),
-                    intent.getBooleanExtra("validateScene", false), intent.getBooleanExtra("sceneReferenceOnly", false)
+                    intent.getBooleanExtra("validateScene", false), intent.getBooleanExtra("sceneReferenceOnly", false),
+                    intent.getBooleanExtra("homeTiltParity", false)
                 )
             } catch (error: Throwable) {
                 Log.e("FableSolBench", "offscreen benchmark failed", error)
