@@ -1,0 +1,47 @@
+{
+  "tests": 3,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "已有数量行切换生成状态后图标与文字实际像素居中",
+      "passed": true
+    },
+    {
+      "name": "背景封面的独立图标先于失效文字布局绘制也保持对齐",
+      "passed": true
+    },
+    {
+      "name": "状态更新先绘制后重新布局时图标不能使用失效基线",
+      "passed": true
+    }
+  ],
+  "pixel_diagnostics": [
+    "WAITING: icon=Rect(14, 17 - 43, 45) label=Rect(50, 16 - 311, 47) baseline=44->44 scroll=0",
+    "PREPARING: icon=Rect(14, 17 - 43, 45) label=Rect(51, 16 - 245, 47) baseline=44->44 scroll=0",
+    "GENERATING: icon=Rect(13, 16 - 44, 46) label=Rect(51, 16 - 277, 47) baseline=44->44 scroll=0",
+    "FINALIZING: icon=Rect(14, 17 - 43, 45) label=Rect(51, 16 - 311, 47) baseline=44->44 scroll=0",
+    "FAILED: icon=Rect(13, 16 - 44, 46) label=Rect(51, 16 - 311, 47) baseline=44->44 scroll=0",
+    "WAITING: icon=Rect(6, 12 - 45, 51) label=Rect(85, 16 - 346, 47) baseline=-1->44 scroll=0",
+    "PREPARING: icon=Rect(6, 12 - 45, 51) label=Rect(86, 16 - 280, 47) baseline=-1->44 scroll=0",
+    "GENERATING: icon=Rect(5, 11 - 46, 52) label=Rect(86, 16 - 312, 47) baseline=-1->44 scroll=0",
+    "FINALIZING: icon=Rect(6, 12 - 45, 51) label=Rect(86, 16 - 346, 47) baseline=-1->44 scroll=0",
+    "FAILED: icon=Rect(5, 11 - 46, 52) label=Rect(86, 16 - 346, 47) baseline=-1->44 scroll=0",
+    "WAITING: icon=Rect(13, 15 - 33, 35) label=Rect(39, 14 - 183, 36) baseline=-1->33 scroll=0",
+    "PREPARING: icon=Rect(13, 15 - 33, 35) label=Rect(39, 14 - 169, 36) baseline=-1->33 scroll=0",
+    "GENERATING: icon=Rect(13, 15 - 33, 35) label=Rect(39, 14 - 190, 36) baseline=-1->33 scroll=0",
+    "FINALIZING: icon=Rect(13, 15 - 33, 35) label=Rect(39, 14 - 183, 36) baseline=-1->33 scroll=0",
+    "FAILED: icon=Rect(13, 15 - 33, 35) label=Rect(39, 14 - 183, 36) baseline=-1->33 scroll=0",
+    "WAITING: icon=Rect(14, 17 - 43, 45) label=Rect(50, 16 - 267, 47) baseline=-1->44 scroll=0",
+    "PREPARING: icon=Rect(14, 17 - 43, 45) label=Rect(51, 16 - 245, 47) baseline=-1->44 scroll=0",
+    "GENERATING: icon=Rect(13, 16 - 44, 46) label=Rect(51, 16 - 277, 47) baseline=-1->44 scroll=0",
+    "FINALIZING: icon=Rect(14, 17 - 43, 45) label=Rect(51, 16 - 267, 47) baseline=-1->44 scroll=0",
+    "FAILED: icon=Rect(13, 16 - 44, 46) label=Rect(51, 16 - 267, 47) baseline=-1->44 scroll=0",
+    "WAITING: icon=Rect(15, 20 - 53, 57) label=Rect(62, 18 - 351, 60) baseline=-1->56 scroll=0",
+    "PREPARING: icon=Rect(15, 20 - 53, 57) label=Rect(62, 18 - 322, 60) baseline=-1->56 scroll=0",
+    "GENERATING: icon=Rect(13, 18 - 55, 59) label=Rect(62, 18 - 364, 60) baseline=-1->56 scroll=0",
+    "FINALIZING: icon=Rect(15, 20 - 53, 57) label=Rect(62, 18 - 351, 59) baseline=-1->56 scroll=0",
+    "FAILED: icon=Rect(13, 18 - 55, 59) label=Rect(62, 18 - 351, 60) baseline=-1->56 scroll=0"
+  ]
+}

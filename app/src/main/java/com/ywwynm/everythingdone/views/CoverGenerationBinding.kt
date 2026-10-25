@@ -46,7 +46,13 @@ internal class CoverGenerationBinding(
         val width = inlineIcon?.let { it.layoutParams.width - it.paddingLeft - it.paddingRight } ?: size
         val height = inlineIcon?.let { it.layoutParams.height - it.paddingTop - it.paddingBottom } ?: size
         return CoverGenerationAlignedDrawable(drawable, width.coerceAtLeast(1), height.coerceAtLeast(1)) {
-            val glyphCenter = text.baseline + (glyphBounds.top + glyphBounds.bottom) / 2f
+            // 文案变化后可能先绘制、后重新测量。TextView 先画 compound drawable，
+            // 此时直接读 baseline 会因文字布局失效而得到 -1。单行 TextView 的
+            // totalPaddingTop 会先恢复文字布局，再提供包含 gravity 的实际文字起点。
+            val textTop = text.totalPaddingTop
+            val layout = text.layout ?: return@CoverGenerationAlignedDrawable 0f
+            val glyphCenter = textTop + layout.getLineBaseline(0) - text.scrollY +
+                (glyphBounds.top + glyphBounds.bottom) / 2f
             if (inlineIcon == null) {
                 glyphCenter - (text.paddingTop + text.height - text.paddingBottom) / 2f
             } else {

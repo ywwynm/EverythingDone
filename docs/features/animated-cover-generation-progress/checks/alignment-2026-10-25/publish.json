@@ -1,0 +1,11 @@
+{
+  "debugUpdateCode": 202610251411,
+  "apkUrl": "http://120.25.194.207/everythingdone-updates/debug/apk/app-debug-202610251411.apk",
+  "sizeBytes": 30374154,
+  "sha256": "225dbd26d49cef721eff35058d35c295a0f27ebd39a07d50c549371edbab6db7",
+  "publishedAt": "2026-10-25T14:11:35.706583500Z",
+  "remote_metadata_matches": true,
+  "release_notes_match": true,
+  "apk_zip_crc_valid": true,
+  "package": "com.ywwynm.everythingdone"
+}

@@ -116,9 +116,16 @@ class CoverGenerationProbe : Instrumentation() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as CoverGenerationProbeActivity
             SystemClock.sleep(300)
             await("测试活动获得焦点", 60000) { activity.hasWindowFocus() }
-            val source = File(targetContext.cacheDir, "cover-probe-${SystemClock.uptimeMillis()}.mp4")
-            targetContext.assets.open("selection-appearance/media.mp4").use { input ->
+            // 单独运行布局检查时使用现成 GIF，避免真实 Worker 与人工阶段同时绑定状态行。
+            val extension = if (testCase == "alignment") "gif" else "mp4"
+            val source = File(targetContext.cacheDir, "cover-probe-${SystemClock.uptimeMillis()}.$extension")
+            targetContext.assets.open("selection-appearance/media.$extension").use { input ->
                 source.outputStream().use(input::copyTo)
+            }
+            if (testCase == "alignment") {
+                try { layoutAndInput(source); result.put("ok", true) }
+                finally { source.delete() }
+                return
             }
             if (testCase == "cached-result" || testCase == "output-io-failure") {
                 try {
@@ -313,6 +320,33 @@ class CoverGenerationProbe : Instrumentation() {
                 CoverGenerationState.FAILED, CoverGenerationState.READY)) {
                 main { binding.showState(state) }
                 waitForIdleSync()
+                if (testCase == "alignment" && layout in listOf(0, 4) && state.phase in listOf(
+                        CoverGenerationState.Phase.PREPARING, CoverGenerationState.Phase.GENERATING,
+                        CoverGenerationState.Phase.FINALIZING)) {
+                    val frame = java.util.concurrent.CountDownLatch(1)
+                    main {
+                        holder.itemView.viewTreeObserver.registerFrameCommitCallback { frame.countDown() }
+                        holder.itemView.invalidate()
+                    }
+                    check(frame.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                    // 系统转圈的起始帧只有很短的弧线，取启动后的动画帧以便视觉检查圆心。
+                    if (state.phase != CoverGenerationState.Phase.GENERATING) SystemClock.sleep(250)
+                    screenshot("alignment-$layout-${state.phase}", holder.itemView, hardware = true)
+                    if (state.phase == CoverGenerationState.Phase.FINALIZING) {
+                        for (delay in listOf(250L, 500L)) {
+                            SystemClock.sleep(delay)
+                            screenshot("alignment-$layout-FINALIZING-$delay", holder.itemView, hardware = true)
+                        }
+                        main {
+                            val drawable = if (layout == 4) holder.ivInlineMediaCount!!.drawable else text.compoundDrawablesRelative[0]
+                            File(output, "animation-$layout.json").writeText(JSONObject()
+                                .put("running", (drawable as? android.graphics.drawable.Animatable)?.isRunning)
+                                .put("visible", drawable?.isVisible).put("bounds", drawable?.bounds.toString())
+                                .put("baseline", text.baseline).put("textHeight", text.height)
+                                .put("textTop", text.top).put("textSize", text.textSize).toString(2))
+                        }
+                    }
+                }
                 if (state == CoverGenerationState.WAITING && layout in listOf(0, 4)) {
                     SystemClock.sleep(250)
                     screenshot("spinner-$layout", holder.itemView, hardware = true)

@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "error": "java.lang.IllegalStateException: 布局0-转圈正在运行\n\tat com.ywwynm.everythingdone.covergeneration.CoverGenerationProbe.record(CoverGenerationProbe.kt:81)\n\tat com.ywwynm.everythingdone.covergeneration.CoverGenerationProbe.layoutAndInput$lambda$58(CoverGenerationProbe.kt:337)\n\tat com.ywwynm.everythingdone.covergeneration.CoverGenerationProbe$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)\n\tat com.ywwynm.everythingdone.covergeneration.CoverGenerationProbe.main$lambda$0(CoverGenerationProbe.kt:65)\n\tat com.ywwynm.everythingdone.covergeneration.CoverGenerationProbe$$ExternalSyntheticLambda71.run(D8$$SyntheticClass:0)\n\tat android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2703)\n\tat android.os.Handler.handleCallback(Handler.java:1070)\n\tat android.os.Handler.dispatchMessage(Handler.java:125)\n\tat android.os.Looper.dispatchMessage(Looper.java:358)\n\tat android.os.Looper.loopOnce(Looper.java:288)\n\tat android.os.Looper.loop(Looper.java:392)\n\tat android.app.ActivityThread.main(ActivityThread.java:10346)\n\tat java.lang.reflect.Method.invoke(Native Method)\n\tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:638)\n\tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:972)\n",
+  "checks": [
+    {
+      "name": "布局0-转圈正在运行",
+      "ok": false
+    }
+  ]
+}

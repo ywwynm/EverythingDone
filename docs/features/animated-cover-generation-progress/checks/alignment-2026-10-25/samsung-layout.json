@@ -1,0 +1,201 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "name": "布局0-转圈正在运行",
+      "ok": true
+    },
+    {
+      "name": "布局0-WAITING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局0-PREPARING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局0-GENERATING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局0-FINALIZING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局0-FAILED不增高",
+      "ok": true
+    },
+    {
+      "name": "布局0-READY不增高",
+      "ok": true
+    },
+    {
+      "name": "布局0-失败行点击重试",
+      "ok": true
+    },
+    {
+      "name": "布局0-非普通模式保留卡片点击",
+      "ok": true
+    },
+    {
+      "name": "布局0-长按不重试",
+      "ok": true
+    },
+    {
+      "name": "布局1-WAITING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局1-PREPARING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局1-GENERATING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局1-FINALIZING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局1-FAILED不增高",
+      "ok": true
+    },
+    {
+      "name": "布局1-READY不增高",
+      "ok": true
+    },
+    {
+      "name": "布局1-失败行点击重试",
+      "ok": true
+    },
+    {
+      "name": "布局1-非普通模式保留卡片点击",
+      "ok": true
+    },
+    {
+      "name": "布局1-长按不重试",
+      "ok": true
+    },
+    {
+      "name": "布局2-确为左右侧图",
+      "ok": true
+    },
+    {
+      "name": "布局2-WAITING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局2-PREPARING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局2-GENERATING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局2-FINALIZING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局2-FAILED不增高",
+      "ok": true
+    },
+    {
+      "name": "布局2-READY不增高",
+      "ok": true
+    },
+    {
+      "name": "布局2-失败行点击重试",
+      "ok": true
+    },
+    {
+      "name": "布局2-非普通模式保留卡片点击",
+      "ok": true
+    },
+    {
+      "name": "布局2-长按不重试",
+      "ok": true
+    },
+    {
+      "name": "布局3-确为左右侧图",
+      "ok": true
+    },
+    {
+      "name": "布局3-WAITING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局3-PREPARING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局3-GENERATING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局3-FINALIZING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局3-FAILED不增高",
+      "ok": true
+    },
+    {
+      "name": "布局3-READY不增高",
+      "ok": true
+    },
+    {
+      "name": "布局3-失败行点击重试",
+      "ok": true
+    },
+    {
+      "name": "布局3-非普通模式保留卡片点击",
+      "ok": true
+    },
+    {
+      "name": "布局3-长按不重试",
+      "ok": true
+    },
+    {
+      "name": "布局4-转圈正在运行",
+      "ok": true
+    },
+    {
+      "name": "布局4-WAITING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局4-PREPARING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局4-GENERATING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局4-FINALIZING不增高",
+      "ok": true
+    },
+    {
+      "name": "布局4-FAILED不增高",
+      "ok": true
+    },
+    {
+      "name": "布局4-READY不增高",
+      "ok": true
+    },
+    {
+      "name": "布局4-失败行点击重试",
+      "ok": true
+    },
+    {
+      "name": "布局4-非普通模式保留卡片点击",
+      "ok": true
+    },
+    {
+      "name": "布局4-长按不重试",
+      "ok": true
+    }
+  ]
+}
