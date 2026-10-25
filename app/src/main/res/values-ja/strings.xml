@@ -512,6 +512,7 @@
     <string name="detail_autoplay_all_once">同時に1回再生</string>
     <string name="detail_autoplay_all_loop">同時にループ再生</string>
     <string name="settings_twice_back">「戻る」を 2 回押して終了します</string>
+    <string name="settings_reselect_random_color_after_cancel">メモの新規作成をキャンセルしたらランダムな色を選び直す</string>
     <string name="settings_create_animation_style">新規作成時のアニメーションスタイル</string>
     <string name="settings_doing_digit_style">タイマーの数字スタイル</string>
     <string name="settings_dialog_particle_animation">ダイアログのパーティクルアニメーション</string>

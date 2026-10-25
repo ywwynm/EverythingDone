@@ -470,6 +470,40 @@
                     </RelativeLayout>
 
                     <RelativeLayout
+                        android:id="@+id/rl_reselect_random_color_after_cancel_as_bt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp"
+                        android:background="@drawable/selectable_item_background">
+
+                        <CheckBox
+                            android:id="@+id/cb_reselect_random_color_after_cancel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentStart="true"
+                            android:layout_toStartOf="@id/cb_reselect_random_color_after_cancel"
+                            android:layout_marginEnd="16dp"
+                            android:layout_centerVertical="true"
+                            android:labelFor="@id/cb_reselect_random_color_after_cancel"
+                            android:text="@string/settings_reselect_random_color_after_cancel"
+                            android:textSize="16sp"/>
+
+                    </RelativeLayout>
+
+                    <RelativeLayout
                         android:id="@+id/rl_create_animation_style_as_bt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

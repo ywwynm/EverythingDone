@@ -157,6 +157,7 @@ class SettingsActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialog
     private var mCbAutoplayCoverDynamic: CheckBox? = null
     private var mAutoplayCoverDynamic: Boolean = false
     private var mCbTwiceBack: CheckBox? = null
+    private var mCbReselectRandomColorAfterCancel: CheckBox? = null
 
     private var mRingtoneManager: RingtoneManager? = null
     private var mChosenRingtoneUris: Array<Uri?>? = null
@@ -514,6 +515,7 @@ class SettingsActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialog
         mCbAutoLink   = f(R.id.cb_auto_link)
         mCbAutoplayCoverDynamic = f(R.id.cb_autoplay_cover_dynamic)
         mCbTwiceBack  = f(R.id.cb_twice_back)
+        mCbReselectRandomColorAfterCancel = f(R.id.cb_reselect_random_color_after_cancel)
 
         mLlsRingtone    = arrayOfNulls(4)
         mLlsRingtone!![0] = f(R.id.ll_ringtone_reminder_as_bt)
@@ -722,6 +724,7 @@ class SettingsActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialog
         listOf(
             mCbFollowSystemDarkMode, mCbForceDarkMode, mCbNn,
             mCbToggleCli, mCbSimpleFCli, mCbAutoLink, mCbAutoplayCoverDynamic, mCbTwiceBack,
+            mCbReselectRandomColorAfterCancel,
             mCbFgprt, mCbQuickCreate,
             mCbCloseNotificationLater, mCbOngoingLockscreen
         ).forEach {
@@ -785,6 +788,10 @@ class SettingsActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialog
 
         val twiceBack: Boolean = mPreferences!!.getBoolean(Def.Meta.KEY_TWICE_BACK, false)
         mCbTwiceBack!!.isChecked = twiceBack
+
+        mCbReselectRandomColorAfterCancel!!.isChecked = mPreferences!!.getBoolean(
+            Def.Meta.KEY_RESELECT_RANDOM_COLOR_AFTER_CANCEL, true
+        )
 
         updateThingAnimationValues()
     }
@@ -1082,6 +1089,9 @@ class SettingsActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialog
         }
         f<View>(R.id.rl_create_animation_style_as_bt).setOnClickListener {
             showThingAnimationChooser(true)
+        }
+        f<View>(R.id.rl_reselect_random_color_after_cancel_as_bt).setOnClickListener {
+            mCbReselectRandomColorAfterCancel!!.isChecked = !mCbReselectRandomColorAfterCancel!!.isChecked
         }
         f<View>(R.id.rl_swipe_complete_animation_as_bt).setOnClickListener {
             showThingAnimationChooser(false)
@@ -2132,6 +2142,10 @@ class SettingsActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialog
         val twiceBack: Boolean = mCbTwiceBack!!.isChecked
         FrequentSettings.put(Def.Meta.KEY_TWICE_BACK, twiceBack)
         editor.putBoolean(Def.Meta.KEY_TWICE_BACK, twiceBack)
+
+        val reselectRandomColor = mCbReselectRandomColorAfterCancel!!.isChecked
+        FrequentSettings.put(Def.Meta.KEY_RESELECT_RANDOM_COLOR_AFTER_CANCEL, reselectRandomColor)
+        editor.putBoolean(Def.Meta.KEY_RESELECT_RANDOM_COLOR_AFTER_CANCEL, reselectRandomColor)
 
         val followSystemDarkMode: Boolean = mCbFollowSystemDarkMode!!.isChecked
         FrequentSettings.put(Def.Meta.KEY_FOLLOW_SYSTEM_DARK_MODE, followSystemDarkMode)

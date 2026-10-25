@@ -443,9 +443,6 @@ class DetailActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialogFr
         }
     }
 
-    /** 新建时可以等入场动画结束再做、与首帧无关的那点工作。 */
-    private var deferredAfterEnter: Runnable? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         ThingDetailTransition.mark("create")
         val key = ThingCreationTransition.EXTRA_TOKEN
@@ -509,14 +506,6 @@ class DetailActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialogFr
                 mAttachmentPlaybackController?.setTransitionPaused(false)
                 finishDeferredTapUpdateSetup()
             }
-            // 入场动画期间主线程要留给首帧与粒子交接；没有入场动画时立即执行。
-            deferredAfterEnter?.let { pending ->
-                deferredAfterEnter = null
-                val run = Runnable { if (!isFinishing && !isDestroyed) pending.run() }
-                val transition = creationTransition
-                if (transition == null) mFlRoot!!.post(run) else transition.afterFinish(run)
-            }
-
             var intentFilter = IntentFilter(Def.Communication.BROADCAST_ACTION_UPDATE_MAIN_UI)
             ContextCompat.registerReceiver(this, mReceiver, intentFilter,
                 ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -578,14 +567,7 @@ class DetailActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialogFr
                 if (bg != null) mThing!!.setBackground(bg)
             }
 
-            // 粒子第四批 ②：随机掷点提前到首页（可见时 / 创建页关闭后）做，这里只标记「用掉了」。
-            // 首页据此在空闲时预先建材并预算出现轨迹；任何读预掷值的地方都先 ensure 一次，
-            // 已消费而还没重掷时立刻补掷，两条记事绝不会同色。
-            App.consumeNewThingBackground()
-            // 常驻「快速新建」通知与创建页的首帧没有关系（读偏好 + 建 PendingIntent + 两次
-            // NotificationManager binder），却整块压在 onCreate 的主线程上。挪到首帧之后，
-            // 行为不变——它依赖的 App.newThingColor 上一行已经定好了。
-            deferredAfterEnter = Runnable { SystemNotificationUtil.tryToCreateQuickCreateNotification(this) }
+            // 创建结果确定后再消费背景；空白退出／舍弃是否换色由设置决定。
 
             if ("intent" == mSenderName) {
                 setupThingFromIntent()
@@ -3793,6 +3775,9 @@ class DetailActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialogFr
     }
 
     private fun afterCreateOrUpdateThing(intent: Intent, resultCode: Int, refreshWidgets: Boolean = true) {
+        if (resultCode == Def.Communication.RESULT_CREATE_THING_DONE) {
+            App.onNewThingCreationFinished(created = true)
+        }
         if (App.isSomethingUpdatedSpecially()
             && resultCode != Def.Communication.RESULT_NO_UPDATE
         ) {
@@ -3981,6 +3966,9 @@ class DetailActivity : EverythingDoneBaseActivity(), MediaCropAppearanceDialogFr
     }
 
     private fun createFailed(resultCode: Int) {
+        if (!savedAfterOnPause) {
+            App.onNewThingCreationFinished(created = false)
+        }
         if (savedAfterOnPause) {
             mThingIndex = App.getThingAndPosition(mApp, mThing!!.id, -1).second ?: -1
             ThingManager.getInstance(mApp)!!.updateState(

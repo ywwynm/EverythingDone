@@ -512,6 +512,7 @@
     <string name="detail_autoplay_all_once">Все сразу, один раз</string>
     <string name="detail_autoplay_all_loop">Все сразу, по кругу</string>
     <string name="settings_twice_back">Нажмите «Назад» дважды, чтобы выйти.</string>
+    <string name="settings_reselect_random_color_after_cancel">Заново выбирать случайный цвет после отмены создания записи</string>
     <string name="settings_create_animation_style">Стиль анимации создания</string>
     <string name="settings_doing_digit_style">Стиль цифр таймера</string>
     <string name="settings_dialog_particle_animation">Анимация частиц диалогов</string>

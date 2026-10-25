@@ -816,6 +816,7 @@
     <string name="detail_autoplay_all_once">同時播放一次</string>
     <string name="detail_autoplay_all_loop">同時循環播放</string>
     <string name="settings_twice_back">按兩次返回鍵退出程式</string>
+    <string name="settings_reselect_random_color_after_cancel">取消新增記事後重新選取隨機顏色</string>
     <string name="settings_create_animation_style">新增記事動畫風格</string>
     <string name="settings_doing_digit_style">計時數字風格</string>
     <string name="settings_dialog_particle_animation">對話框粒子動畫效果</string>

@@ -23,7 +23,6 @@ internal object SpeechNotes {
         }
         manager.create(thing, true, false, inheritCurrentFolder = false)
         // 首页发布完成结果时再重载投影，保留插入前展示，供列表计算旧卡片的移动。
-        App.consumeNewThingBackground()
         App.setJustNotifyAll(true)
         AppWidgetHelper.updateThingsListAppWidgetsForType(app, Thing.NOTE)
         return thing

@@ -512,6 +512,7 @@
     <string name="detail_autoplay_all_once">Tous en même temps, une fois</string>
     <string name="detail_autoplay_all_loop">Tous en même temps, en boucle</string>
     <string name="settings_twice_back">Appuyez deux fois sur Retour pour quitter</string>
+    <string name="settings_reselect_random_color_after_cancel">Choisir une nouvelle couleur aléatoire après l’annulation de la création d’un élément</string>
     <string name="settings_create_animation_style">Style d’animation de création</string>
     <string name="settings_doing_digit_style">Style des chiffres du minuteur</string>
     <string name="settings_dialog_particle_animation">Animation de particules des boîtes de dialogue</string>

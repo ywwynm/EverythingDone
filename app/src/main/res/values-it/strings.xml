@@ -512,6 +512,7 @@
     <string name="detail_autoplay_all_once">Tutti insieme, una volta</string>
     <string name="detail_autoplay_all_loop">Tutti insieme, in loop</string>
     <string name="settings_twice_back">Premere Indietro due volte per uscire</string>
+    <string name="settings_reselect_random_color_after_cancel">Scegli un nuovo colore casuale dopo aver annullato la creazione di un elemento</string>
     <string name="settings_create_animation_style">Stile di animazione alla creazione</string>
     <string name="settings_doing_digit_style">Stile delle cifre del timer</string>
     <string name="settings_dialog_particle_animation">Animazione particellare dei dialoghi</string>

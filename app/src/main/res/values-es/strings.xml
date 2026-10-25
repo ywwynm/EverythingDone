@@ -512,6 +512,7 @@
     <string name="detail_autoplay_all_once">Todos a la vez, una vez</string>
     <string name="detail_autoplay_all_loop">Todos a la vez, en bucle</string>
     <string name="settings_twice_back">Presione Atrás dos veces para salir</string>
+    <string name="settings_reselect_random_color_after_cancel">Volver a elegir un color aleatorio al cancelar la creación de una cosa</string>
     <string name="settings_create_animation_style">Estilo de animación al crear</string>
     <string name="settings_doing_digit_style">Estilo de dígitos del temporizador</string>
     <string name="settings_dialog_particle_animation">Animación de partículas del diálogo</string>

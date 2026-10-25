@@ -512,6 +512,7 @@
     <string name="detail_autoplay_all_once">सभी एक साथ, एक बार</string>
     <string name="detail_autoplay_all_loop">सभी एक साथ, लूप में</string>
     <string name="settings_twice_back">बाहर निकलने के लिए वापस दो बार दबाएँ</string>
+    <string name="settings_reselect_random_color_after_cancel">नई चीज़ बनाना रद्द करने के बाद फिर से कोई यादृच्छिक रंग चुनें</string>
     <string name="settings_create_animation_style">नई चीज़ बनाने के एनीमेशन की शैली</string>
     <string name="settings_doing_digit_style">टाइमर अंक शैली</string>
     <string name="settings_dialog_particle_animation">डायलॉग कण एनिमेशन</string>

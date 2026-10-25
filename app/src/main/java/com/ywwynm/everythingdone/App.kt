@@ -476,22 +476,31 @@ open class App : Application() {
         var newThingColor: Int = 0
 
         /**
-         * 预掷值是否已经被某一次创建消费掉。
-         *
-         * 粒子动画专项第四批 ②：随机掷点从「创建页 `initMembers` 里」提前到「首页可见 /
-         * 创建页关闭之后」，好让首页在空闲时就知道下一条记事长什么样、据此提前预算出现轨迹。
-         * 创建页只标记消费，不当场重掷；重掷由 [ensureNewThingBackground] 负责——任何要读
-         * 预掷值的地方先调它，已消费而还没重掷时立刻补一次，**两条记事绝不会同色**。
+         * 预先选取的背景是否已经由一次创建结果消费。
+         * 成功创建始终消费；取消时按设置决定。打开编辑页不提前消费，避免快速新建通知等
+         * 读取入口在结果确定前换色。下一次读取仍通过 [ensureNewThingBackground] 按需生成，
+         * 保留首页空闲时准备粒子动画的机制。
          */
         @Volatile
         @JvmStatic
         var newThingBackgroundConsumed = false
             private set
 
-        /** 创建页消费预掷值：只标记，不重掷。 */
+        /** 消费当前随机背景：只标记，不立即重新生成。 */
         @JvmStatic
         fun consumeNewThingBackground() {
             newThingBackgroundConsumed = true
+        }
+
+        /** 普通编辑与语音输入共用的创建结果处理；已保存后撤销不再次消费颜色。 */
+        @JvmStatic
+        fun onNewThingCreationFinished(created: Boolean) {
+            if (created || FrequentSettings.getBoolean(
+                    Def.Meta.KEY_RESELECT_RANDOM_COLOR_AFTER_CANCEL, true)) {
+                consumeNewThingBackground()
+                // 常驻通知持有创建 Intent 的背景，也要跟随下一次新建的颜色。
+                SystemNotificationUtil.tryToCreateQuickCreateNotification(getApp())
+            }
         }
 
         /** 读预掷值之前调一次：已被消费而尚未重掷时立刻补掷。 */

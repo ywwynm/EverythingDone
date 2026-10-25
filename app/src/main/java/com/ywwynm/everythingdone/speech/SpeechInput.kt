@@ -249,6 +249,7 @@ object SpeechInput {
                 } catch (storageError: Exception) { saved = null; failure = "记事保存失败：${storageError.message}" }
             }
             if (saved == null) audioFile?.delete()
+            App.onNewThingCreationFinished(created = saved != null)
             update { it.copy(phase = Phase.IDLE, preparing = false, error = failure) }
             if (!discarded) mutableCompletion.value = Completion(saved, interrupted, failure ?: if (result.isBlank()) "没有识别到文字" else null)
             if (!foreground || !SpeechPreferences.enabled(app)) evict()

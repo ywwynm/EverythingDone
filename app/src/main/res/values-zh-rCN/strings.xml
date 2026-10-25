@@ -1038,6 +1038,7 @@
     <string name="detail_autoplay_all_once">同时播放一次</string>
     <string name="detail_autoplay_all_loop">同时循环播放</string>
     <string name="settings_twice_back">按两次返回键退出应用</string>
+    <string name="settings_reselect_random_color_after_cancel">取消新建记事后重新选取随机颜色</string>
     <string name="settings_create_animation_style">新建记事动画风格</string>
     <string name="settings_doing_digit_style">计时数字风格</string>
     <string name="settings_dialog_particle_animation">对话框粒子动画效果</string>

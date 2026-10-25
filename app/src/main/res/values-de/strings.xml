@@ -512,6 +512,7 @@
     <string name="detail_autoplay_all_once">Alle gleichzeitig, einmal</string>
     <string name="detail_autoplay_all_loop">Alle gleichzeitig, in Schleife</string>
     <string name="settings_twice_back">Drücken Sie zweimal Zurück, um den Vorgang zu beenden</string>
+    <string name="settings_reselect_random_color_after_cancel">Nach dem Abbrechen der Erstellung eines Dings eine neue zufällige Farbe wählen</string>
     <string name="settings_create_animation_style">Animationsstil beim Erstellen</string>
     <string name="settings_doing_digit_style">Timer-Ziffernstil</string>
     <string name="settings_dialog_particle_animation">Dialog-Partikelanimation</string>

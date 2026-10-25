@@ -121,6 +121,7 @@ object Def {
 
         const val KEY_NOTIFY_KEEP_ALARMS: String       = "notify_keep_alarms"
 
+        const val KEY_RESELECT_RANDOM_COLOR_AFTER_CANCEL: String = "reselect_random_color_after_cancel"
         const val KEY_CREATE_ANIMATION_STYLE: String   = "create_animation_style"
 
     }

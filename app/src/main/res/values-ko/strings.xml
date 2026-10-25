@@ -512,6 +512,7 @@
     <string name="detail_autoplay_all_once">동시에 한 번 재생</string>
     <string name="detail_autoplay_all_loop">동시에 반복 재생</string>
     <string name="settings_twice_back">종료하려면 뒤로를 두 번 누르세요.</string>
+    <string name="settings_reselect_random_color_after_cancel">새 항목 생성을 취소한 후 무작위 색상 다시 선택</string>
     <string name="settings_create_animation_style">새 항목 생성 애니메이션 스타일</string>
     <string name="settings_doing_digit_style">타이머 숫자 스타일</string>
     <string name="settings_dialog_particle_animation">대화상자 파티클 애니메이션</string>

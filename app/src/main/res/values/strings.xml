@@ -1053,6 +1053,7 @@
     <string name="detail_autoplay_all_once">All at once, play once</string>
     <string name="detail_autoplay_all_loop">All at once, loop</string>
     <string name="settings_twice_back">Press Back twice to exit</string>
+    <string name="settings_reselect_random_color_after_cancel">Choose a new random color after canceling thing creation</string>
     <string name="settings_create_animation_style">New thing animation style</string>
     <string name="settings_doing_digit_style">Timer digit style</string>
     <string name="settings_dialog_particle_animation">Dialog particle animation</string>
