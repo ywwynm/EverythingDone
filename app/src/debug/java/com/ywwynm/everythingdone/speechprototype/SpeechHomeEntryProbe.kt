@@ -16,6 +16,10 @@ import com.ywwynm.everythingdone.speech.SpeechInput
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolGlRenderer
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolTuning
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolHdrPolicy
+import com.ywwynm.everythingdone.views.recording.fablesol.FableSolRealtimeAnalyzer
+import com.ywwynm.everythingdone.views.recording.fablesol.FableSolCaptureProfile
+import com.ywwynm.everythingdone.views.recording.fablesol.FableSolSimulation
+import com.ywwynm.everythingdone.views.recording.fablesol.FableSolHomeTiltSession
 import com.ywwynm.everythingdone.views.recording.fablesol.WaveVisualizerFableSolHost
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +32,9 @@ class SpeechHomeEntryProbe : Instrumentation() {
     private var compatibility = false
     private var geometryOnly = false
     private var microphone = false
+    private var sessionReset = false
+    private var startupTilt = false
+    private var resetDelayMs = 600L
     private lateinit var ui: HomeSpeechInput
     private val report = JSONObject()
     private val cases = JSONArray()
@@ -35,6 +42,9 @@ class SpeechHomeEntryProbe : Instrumentation() {
         compatibility = arguments?.getString("compatibility") == "true"
         geometryOnly = arguments?.getString("geometryOnly") == "true"
         microphone = arguments?.getString("microphone") == "true"
+        sessionReset = arguments?.getString("sessionReset") == "true"
+        startupTilt = arguments?.getString("startupTilt") == "true"
+        resetDelayMs = arguments?.getString("resetDelayMs")?.toLongOrNull()?.coerceAtLeast(0L) ?: 600L
         super.onCreate(arguments); start()
     }
     override fun callActivityOnResume(activity: android.app.Activity) {
@@ -60,7 +70,7 @@ class SpeechHomeEntryProbe : Instrumentation() {
         FableSolTuning.setHdrStrength(targetContext, FableSolHdrPolicy.DEFAULT_STRENGTH)
         // 首音频层高回归固定姿态。实时重力／俯仰会改变取景峰值，不能把它算成音频初始化跳变；
         // 真实传感器由 SpeechHomeCancellationProbe 独立覆盖并恢复用户选择。
-        FableSolTuning.setLiveTiltEnabled(targetContext, false)
+        FableSolTuning.setLiveTiltEnabled(targetContext, startupTilt)
         val output = File(targetContext.getExternalFilesDir(null), "speech-home-entry-probe").apply { mkdirs() }
         try {
             main { WaveVisualizerFableSolHost.homeCompatibilityForDiagnostics = compatibility }
@@ -77,7 +87,8 @@ class SpeechHomeEntryProbe : Instrumentation() {
                 ui = field(activity, "homeSpeech"); call("releaseVisuals")
             }
             waitForIdleSync()
-            for (name in listOf("cold", "repeat")) {
+            for (name in if (startupTilt) listOf("actual-sensor", "early-pose", "late-pose", "early-repeat")
+                else if (sessionReset) listOf("cold", "repeat", "repeat-again") else listOf("cold", "repeat")) {
                 val sample = record(name)
                 cases.put(sample)
                 main {
@@ -90,7 +101,25 @@ class SpeechHomeEntryProbe : Instrumentation() {
                     while (SystemClock.uptimeMillis() < stopBy && main { SpeechInput.state.value?.phase != SpeechInput.Phase.IDLE }) SystemClock.sleep(25)
                     check(main { SpeechInput.state.value?.phase == SpeechInput.Phase.IDLE }) { "麦克风取消未完成" }
                 }
-                SystemClock.sleep(160)
+                if (sessionReset || startupTilt) {
+                    val hiddenBy = SystemClock.uptimeMillis() + 5000
+                    while (SystemClock.uptimeMillis() < hiddenBy && main { field<Boolean>(ui, "exiting") }) SystemClock.sleep(1)
+                    check(main { !field<Boolean>(ui, "exiting") }) { "退场没有完成" }
+                }
+                SystemClock.sleep(if (sessionReset || startupTilt) resetDelayMs else 160)
+            }
+            if (sessionReset) check((0 until cases.length()).all {
+                cases.getJSONObject(it).getBoolean("startsSilent")
+            }) { "新一轮首页语音仍携带上一轮声音／物理状态" }
+            if (sessionReset) {
+                val first = cases.getJSONObject(0).getJSONObject("firstSilentFrame")
+                for (i in 1 until cases.length()) {
+                    val next = cases.getJSONObject(i).getJSONObject("firstSilentFrame")
+                    check(next.getInt("positionHash") == first.getInt("positionHash")) { "新会话首帧浪形不等于初始静音浪形" }
+                    if (!compatibility) for (key in listOf("rendererId", "programId", "sceneTexture")) {
+                        check(first.getInt(key) == next.getInt(key)) { "重置声音不应重建 $key" }
+                    }
+                }
             }
             check((0 until cases.length()).all { cases.getJSONObject(it).getBoolean("firstBufferBeforeRise") }) {
                 "水体首个有效缓冲出现前入场位移已推进"
@@ -128,7 +157,8 @@ class SpeechHomeEntryProbe : Instrumentation() {
                 (SpeechInput.state as MutableLiveData).value = SpeechInput.Snapshot(ready = true)
                 WaveVisualizerFableSolHost.homeCompatibilityForDiagnostics = false
             } }.exceptionOrNull()?.let { report.put("cleanupError", it.stackTraceToString()) }
-            report.put("compatibility", compatibility).put("microphone", microphone).put("cases", cases)
+            report.put("compatibility", compatibility).put("microphone", microphone)
+                .put("sessionReset", sessionReset).put("startupTilt", startupTilt).put("resetDelayMs", resetDelayMs).put("cases", cases)
             File(output, "report.json").writeText(report.toString(2))
             finish(0, Bundle().apply { putString("report", File(output, "report.json").absolutePath) })
         }
@@ -145,6 +175,9 @@ class SpeechHomeEntryProbe : Instrumentation() {
         lateinit var water: WaveVisualizerFableSolHost
         lateinit var renderer: FableSolGlRenderer
         lateinit var callback: Choreographer.FrameCallback
+        var syntheticPose: FableSolHomeTiltSession? = null
+        var injected = false
+        var riseAt = 0L
         main {
             val background = ThingBackground.pure(Color.rgb(47, 107, 102))
             if (microphone) check(SpeechInput.start(background, null)) { "无法开启真实麦克风会话" }
@@ -156,6 +189,30 @@ class SpeechHomeEntryProbe : Instrumentation() {
             val backend: Any = field(water, "glView")
             val render: Any = field(backend, if (compatibility) "render" else "renderThread")
             renderer = field(render, "renderer")
+            if (startupTilt && name != "actual-sensor") {
+                // 保留实际首页的入场/退场调用，只把传感器生产端换为确定性样本。
+                // 替换 Registration 身份后旧回调会被生产 listener 拒绝，避免与真实传感器竞争。
+                val tilt: Any = field(ui, "tilt")
+                synchronized(field<Any>(tilt, "lock")) {
+                    val old: Any = field(tilt, "registration")
+                    val manager = field<android.hardware.SensorManager>(old, "manager")
+                    val thread = field<android.os.HandlerThread>(old, "thread")
+                    manager.unregisterListener(old as android.hardware.SensorEventListener)
+                    thread.quitSafely()
+                    field<FableSolHomeTiltSession>(old, "pose").close()
+                    val pose = water.beginHomeTilt()
+                    syntheticPose = pose
+                    val replacement = old.javaClass.declaredConstructors.single().apply { isAccessible = true }
+                        .newInstance(tilt, manager, thread, pose, field<Int>(old, "rotation"))
+                    tilt.javaClass.getDeclaredField("registration").apply { isAccessible = true }.set(tilt, replacement)
+                    // 固定迟到用例的起点，排除 show() 返回前真实传感器抢先到达的设备差异。
+                    if (name == "late-pose") { water.setContainerGravity(0f, 1f, 0f); water.resetHomeSession() }
+                    if (name != "late-pose") {
+                        pose.offer(0f, .8660254f, .5f)
+                        injected = true
+                    }
+                }
+            }
             fun pose() {
                 val host = (water.parent as? View)?.takeIf {
                     it.javaClass.simpleName == "FableSolForegroundLayout"
@@ -167,6 +224,13 @@ class SpeechHomeEntryProbe : Instrumentation() {
                     .put("screenX", location[0]).put("screenY", location[1])
                     .put("hiddenFraction", host.translationY / height.coerceAtLeast(1)))
                 uiFrames.add(uiPose.get())
+                if (startupTilt && host.translationY < height * .98f && riseAt == 0L)
+                    riseAt = SystemClock.uptimeMillis()
+                if (startupTilt && name == "late-pose" && !injected && riseAt != 0L &&
+                    SystemClock.uptimeMillis() - riseAt >= 300) {
+                    syntheticPose!!.offer(0f, .8660254f, .5f)
+                    injected = true
+                }
             }
             pose()
             callback = Choreographer.FrameCallback {
@@ -181,15 +245,46 @@ class SpeechHomeEntryProbe : Instrumentation() {
                 var top = Float.POSITIVE_INFINITY
                 var i = 1
                 while (i < count) { top = minOf(top, vertices[i] + height / 2f); i += 9 }
+                var positionHash = 1
+                if (sessionReset) for (vertex in 0 until count step 9) {
+                    positionHash = 31 * positionHash + vertices[vertex].toRawBits()
+                    positionHash = 31 * positionHash + vertices[vertex + 1].toRawBits()
+                }
                 frames.add(JSONObject().put("elapsedMs", SystemClock.uptimeMillis() - began)
                     .put("ui", uiPose.get()).put("width", field<Int>(source, "width"))
                     .put("height", height).put("peakY", if (top.isFinite()) top else -1f)
                     .put("alpha", field<Float>(source, "presentationAlpha"))
                     .put("foregroundTexture", field<Int>(source, "foregroundTexture"))
                     .put("audioFrames", field<Int>(source, "perfAudioFrames"))
+                    .put("simulationTime", field<FableSolSimulation>(source, "sim").t)
+                    .put("soundEnergy", field<Double>(field<Any>(source, "mapper"), "levelEnergy"))
+                    .put("soundWaterDrive", field<FableSolSimulation>(source, "sim").visualWaterDrive01)
+                    .put("rendererId", System.identityHashCode(source))
+                    .put("programId", System.identityHashCode(field<Any>(source, "waterProgram")))
+                    .put("sceneTexture", field<Int>(source, "sceneTextureId"))
+                    .put("positionHash", positionHash)
                     .put("tiltDeg", field<Double>(field<Any>(source, "sim"), "thetaDeg"))
                     .put("pitchDeg", field<Double>(field<Any>(source, "sim"), "pitchDeg"))
-                    .put("layerSpread", field<Double>(field<Any>(source, "sim"), "layerSpread")))
+                    .put("layerSpread", field<Double>(field<Any>(source, "sim"), "layerSpread"))
+                    .apply {
+                        if (startupTilt) {
+                            val sim = field<FableSolSimulation>(source, "sim")
+                            put("pitchLag", Math.toDegrees(sim.surface2d.pitchEffRad) - sim.motionPitchDeg)
+                            put("rollLag", Math.toDegrees(sim.layers[0].thetaEff) - sim.thetaDeg)
+                            val session: FableSolHomeTiltSession? = field(source, "homeTiltSession")
+                            val state: Any = field(source, "homeTiltState")
+                            put("poseVisible", session?.visible == true)
+                            put("poseInitialized", session?.initialized == true)
+                            put("poseClosed", session?.closed == true)
+                            put("poseHasInput", session?.inbox?.hasUpdateAfter(0) == true)
+                            put("poseConsumed", field<Any?>(state, "session") === session && field<Int>(state, "consumed") != 0)
+                            put("poseNeedsFrame", source.homeTiltNeedsFrame())
+                            val columns: Int = field(source, "columns")
+                            val front = vertices[(columns / 2) * 9 + 1]
+                            val back = vertices[(96 * columns + columns / 2) * 9 + 1]
+                            put("layerSpanDp", (front - back) / targetContext.resources.displayMetrics.density)
+                        }
+                    })
                 val texture = field<Int>(source, "foregroundTexture")
                 if (!geometryOnly && texture != 0 && foregroundPixels.get() == null) {
                     val previous = IntArray(1)
@@ -223,7 +318,27 @@ class SpeechHomeEntryProbe : Instrumentation() {
                 }) break
                 SystemClock.sleep(25)
             }
-            SystemClock.sleep(if (microphone) 1800 else if (geometryOnly) 800 else 100)
+            SystemClock.sleep(if (microphone || startupTilt) 1800 else if (geometryOnly) 800 else 100)
+            if (startupTilt && name == "actual-sensor") {
+                // 真机 HAL 首样本可能晚于入场；只延长探针观测，应用本身不等待。
+                val sensorBy = began + 10000
+                while (SystemClock.uptimeMillis() < sensorBy && synchronized(frames) {
+                    frames.lastOrNull()?.optBoolean("poseInitialized") != true
+                }) SystemClock.sleep(25)
+            }
+            if (sessionReset) {
+                // 经过真实特征分析和生产接收队列激起水体，避免仅测一个从未收到声音的空会话。
+                val analyzer = FableSolRealtimeAnalyzer(16000, FableSolCaptureProfile.PHONE_CAPTURE_V1)
+                repeat(48) { batch ->
+                    val pcm = DoubleArray(800) { n ->
+                        val t = (batch * 800 + n) / 16000.0
+                        (.4 + .3 * kotlin.math.sin(2 * Math.PI * 3 * t)) * kotlin.math.sin(2 * Math.PI * 220 * t)
+                    }
+                    val (features, events) = analyzer.feed(pcm)
+                    water.onAudioFrames(features, events)
+                    SystemClock.sleep(50)
+                }
+            }
             if (microphone) {
                 val audioBy = SystemClock.uptimeMillis() + 6000
                 while (SystemClock.uptimeMillis() < audioBy && synchronized(frames) { frames.none { it.getInt("audioFrames") > 0 } }) SystemClock.sleep(25)
@@ -236,12 +351,33 @@ class SpeechHomeEntryProbe : Instrumentation() {
             } }
             val first = rows.first { it.getDouble("alpha") > .99 }
             val last = rows.last()
+            if (startupTilt) {
+                report.put("lastStartupCase", JSONObject().put("name", name).put("frames", JSONArray(rows))
+                    .put("uiFrames", JSONArray(synchronized(uiFrames) { uiFrames.toList() })))
+                check(last.getBoolean("poseVisible") && last.getBoolean("poseInitialized")) { "实际首页没有完成本轮初始姿态交接：$last" }
+                if (name != "actual-sensor") {
+                    check(injected && kotlin.math.abs(last.getDouble("pitchDeg") - 30) < .01) { "确定性首姿态未生效" }
+                    val aligned = rows.filter { it.getBoolean("poseConsumed") }
+                    check(aligned.isNotEmpty()) { "新通道的真实姿态没有被消费" }
+                    check(aligned.all { kotlin.math.abs(it.getDouble("pitchLag")) < .01 }) { "首姿态仍注入俯仰回弹" }
+                    check(aligned.all { kotlin.math.abs(it.getDouble("rollLag")) < .01 }) { "首姿态仍注入滚转回弹" }
+                    if (name == "late-pose") {
+                        val changes = rows.zipWithNext().map { (a, b) -> b.getDouble("pitchDeg") - a.getDouble("pitchDeg") }
+                        check(changes.all { it > -.01 } && changes.maxOrNull()!! < 12) { "迟到首姿态不是平滑单调对齐" }
+                    }
+                }
+                report.remove("lastStartupCase")
+            }
+            if (sessionReset) check(last.getDouble("soundEnergy") > .001) { "测试声音没有驱动实际水体" }
             val firstAudioIndex = rows.indexOfFirst { it.getInt("audioFrames") > 0 }
             val audioJumpDp = if (firstAudioIndex > 0) kotlin.math.abs(rows[firstAudioIndex].getDouble("peakY") -
                 rows[firstAudioIndex - 1].getDouble("peakY")) / targetContext.resources.displayMetrics.density else null
             return JSONObject().put("name", name).put("frames", JSONArray(rows))
                 .put("uiFrames", JSONArray(synchronized(uiFrames) { uiFrames.toList() }))
                 .put("firstBufferMs", first.getLong("elapsedMs"))
+                .put("firstSilentFrame", JSONObject(first.toString()).apply { remove("ui") })
+                .put("startsSilent", first.getDouble("soundEnergy") == 0.0 &&
+                    first.getDouble("soundWaterDrive") == 0.0 && first.getDouble("simulationTime") == 0.0)
                 .put("firstBufferHiddenFraction", first.getJSONObject("ui").getDouble("hiddenFraction"))
                 .put("firstBufferBeforeRise", first.getJSONObject("ui").getDouble("hiddenFraction") >= .98)
                 .put("foregroundInWaterBuffer", last.getInt("foregroundTexture") != 0 && (foregroundPixels.get() ?: 0) > 64)

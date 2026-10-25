@@ -23,6 +23,7 @@ import com.ywwynm.everythingdone.views.recording.fablesol.FableSolTuning
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolHdrPolicy
 import com.ywwynm.everythingdone.views.recording.fablesol.WaveVisualizerFableSolHost
 import com.ywwynm.everythingdone.views.recording.fablesol.FableSolGlRenderer
+import com.ywwynm.everythingdone.views.recording.fablesol.FableSolHomeTiltSession
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -250,6 +251,11 @@ class SpeechHomeCancellationProbe : Instrumentation() {
                 val expected = if (enabled) floatArrayOf(-x, y, input[2]) else floatArrayOf(0f, 1f, 0f)
                 val water: WaveVisualizerFableSolHost = field(ui, "wave")
                 val actual = floatArrayOf(field(water, "gravityX"), field(water, "gravityY"), field(water, "gravityZ"))
+                if (enabled) {
+                    val registration: Any = field(field<Any>(ui, "tilt"), "registration")
+                    val pose: FableSolHomeTiltSession = field(registration, "pose")
+                    check(pose.inbox.drainLatest(0, actual) != 0) { "本轮真实重力通道没有样本" }
+                }
                 row.put("sensor", sensor.name).put("expected", JSONArray(expected.toList())).put("actual", JSONArray(actual.toList()))
                 check(expected.indices.all { abs(expected[it] - actual[it]) < .8f }) { "首页重力未遵循实际传感器和实时倾斜设置" }
                 val tilt: Any = field(ui, "tilt")
@@ -258,10 +264,11 @@ class SpeechHomeCancellationProbe : Instrumentation() {
             val rendered = CountDownLatch(1)
             main {
                 val water: WaveVisualizerFableSolHost = field(ui, "wave")
+                check(water.isGlActive()) { "首页已回退至 Canvas，不能计为 GL／HDR 姿态验证通过" }
                 val backend: Any = field(water, "glView")
                 val render: Any = field(backend, if (compatibility) "render" else "renderThread")
                 val renderer: FableSolGlRenderer = field(render, "renderer")
-                field<Handler?>(render, "handler")!!.post {
+                checkNotNull(field<Handler?>(render, "handler")) { "首页 GL 渲染线程已释放" }.post {
                     val sim: Any = field(renderer, "sim")
                     row.put("renderedTilt", field<Double>(sim, "thetaDeg"))
                     row.put("renderedPitch", field<Double>(sim, "pitchDeg"))

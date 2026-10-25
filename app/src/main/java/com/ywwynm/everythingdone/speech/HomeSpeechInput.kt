@@ -357,6 +357,7 @@ class HomeSpeechInput(
             water.onNextBufferReady {
                 if (generation == presentationGeneration && stage === waterStage && resumed && !disposed) {
                     val height = stage.height.toFloat()
+                    tilt.onEntranceStarted()
                     entrance = SpeechWaterEntrance(stage, { progress ->
                         stage.translationY = height * (1f - progress)
                     }, {
@@ -424,6 +425,12 @@ class HomeSpeechInput(
         activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // 清空像素／dim 并不会移除系统窗口。结束后真正关闭宿主及媒体子窗口，恢复首页触摸。
         if (compatibilityWindow != null) releaseVisuals()
+        // 普通设备保留预热资源，但独立会话不能继承上一轮声音、事件浪及光效历史。
+        // 退场完成、完全移出屏幕后再准备静音画面，避免破坏逆动画或增加下次长按等待。
+        else if (resumed && !disposed) wave?.apply {
+            setContainerGravity(0f, 1f, 0f)
+            resetHomeSession()
+        }
     }
     private fun releaseVisuals() {
         presentationGeneration++

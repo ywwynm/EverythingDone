@@ -1,0 +1,524 @@
+{
+  "date": "2026-10-25",
+  "scope": "三星、魅族、一加及魅族强制兼容路径；不是卓易通目标实测",
+  "unavailable": "OPPO 平板 192.168.100.162:39565 超时，未计入通过",
+  "timing": "Instrumentation 场景开始到有效缓冲／姿态；不是长按手势识别时间或性能对照",
+  "reports": [
+    {
+      "device": "samsung",
+      "report": "build/offline-speech-home/startup-pose-20261025/samsung/normal-cancel.json",
+      "sha256": "184c6037e4c01c6c83c389e8af88ade851660a265b22a5c00fdb34c608331e6f",
+      "passed": true,
+      "cases": [
+        {
+          "name": "swipe-cancel-1",
+          "passed": true
+        },
+        {
+          "name": "swipe-cancel-2",
+          "passed": true
+        },
+        {
+          "name": "cancel-during-entry",
+          "passed": true
+        },
+        {
+          "name": "cancel-before-first-frame",
+          "passed": true
+        },
+        {
+          "name": "back-cancel-and-rapid-reentry",
+          "passed": true
+        },
+        {
+          "name": "pause-during-exit",
+          "passed": true
+        },
+        {
+          "name": "tilt-true",
+          "passed": true,
+          "renderedTilt": 21.59218771396638,
+          "renderedPitch": 89.07817143783313,
+          "sensorReleased": true,
+          "orientationRestored": true
+        },
+        {
+          "name": "tilt-false",
+          "passed": true,
+          "renderedTilt": 0,
+          "renderedPitch": 0,
+          "sensorReleased": true,
+          "orientationRestored": true
+        }
+      ]
+    },
+    {
+      "device": "samsung",
+      "report": "build/offline-speech-home/startup-pose-20261025/samsung/normal-silent.json",
+      "sha256": "63d406e9b12cf27ce284fb891482d85cb4c77c23cbbd307305ff81086b4447b1",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 165,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 20,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 35,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        }
+      ]
+    },
+    {
+      "device": "samsung",
+      "report": "build/offline-speech-home/startup-pose-20261025/samsung/normal-startup.json",
+      "sha256": "361994fce76d23119d06e7d92c7791d111a5d7d5b616ee262e3906559a9a820b",
+      "passed": true,
+      "cases": [
+        {
+          "name": "actual-sensor",
+          "firstBufferMs": 179,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": null,
+          "poseInitializedMs": 179,
+          "maxAbsolutePitchLagDegrees": null,
+          "maxAbsoluteRollLagDegrees": null
+        },
+        {
+          "name": "early-pose",
+          "firstBufferMs": 44,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": null,
+          "poseInitializedMs": 44,
+          "maxAbsolutePitchLagDegrees": null,
+          "maxAbsoluteRollLagDegrees": null
+        },
+        {
+          "name": "late-pose",
+          "firstBufferMs": 43,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": null,
+          "poseInitializedMs": 624,
+          "maxAbsolutePitchLagDegrees": null,
+          "maxAbsoluteRollLagDegrees": null
+        },
+        {
+          "name": "early-repeat",
+          "firstBufferMs": 35,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": null,
+          "poseInitializedMs": 35,
+          "maxAbsolutePitchLagDegrees": null,
+          "maxAbsoluteRollLagDegrees": null
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "report": "build/offline-speech-home/startup-pose-20261025/meizu/compatibility-cancel.json",
+      "sha256": "b93eb2aca2accc643a7256fd64f855f7e8a9598719f14a1a824c124d5ca97da8",
+      "passed": true,
+      "cases": [
+        {
+          "name": "swipe-cancel-1",
+          "passed": true
+        },
+        {
+          "name": "swipe-cancel-2",
+          "passed": true
+        },
+        {
+          "name": "cancel-during-entry",
+          "passed": true
+        },
+        {
+          "name": "cancel-before-first-frame",
+          "passed": true
+        },
+        {
+          "name": "back-cancel-and-rapid-reentry",
+          "passed": true
+        },
+        {
+          "name": "pause-during-exit",
+          "passed": true
+        },
+        {
+          "name": "tilt-true",
+          "passed": true,
+          "renderedTilt": 12.726438869063545,
+          "renderedPitch": 89.4617625129021,
+          "sensorReleased": true,
+          "orientationRestored": true
+        },
+        {
+          "name": "tilt-false",
+          "passed": true,
+          "renderedTilt": 0,
+          "renderedPitch": 0,
+          "sensorReleased": true,
+          "orientationRestored": true
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "report": "build/offline-speech-home/startup-pose-20261025/meizu/compatibility-silent.json",
+      "sha256": "34a93138562241cd1f744179ca428c1196e0a8b6b272b9e9c02078ecc5879227",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 791,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": true
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 98,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": true
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 108,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": true
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "report": "build/offline-speech-home/startup-pose-20261025/meizu/compatibility-startup.json",
+      "sha256": "521b0599cc2b3b8e1c7f5e733d322ac9820c2f741674442a4db3076b2d5bd2cf",
+      "passed": true,
+      "cases": [
+        {
+          "name": "actual-sensor",
+          "firstBufferMs": 703,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": true,
+          "poseHasInputMs": 703,
+          "poseInitializedMs": 703,
+          "maxAbsolutePitchLagDegrees": 0.0009549063177658468,
+          "maxAbsoluteRollLagDegrees": 0.23793827449640403
+        },
+        {
+          "name": "early-pose",
+          "firstBufferMs": 89,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": true,
+          "poseHasInputMs": 89,
+          "poseInitializedMs": 89,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        },
+        {
+          "name": "late-pose",
+          "firstBufferMs": 76,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": true,
+          "poseHasInputMs": 511,
+          "poseInitializedMs": 755,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        },
+        {
+          "name": "early-repeat",
+          "firstBufferMs": 55,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": true,
+          "poseHasInputMs": 55,
+          "poseInitializedMs": 55,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "report": "build/offline-speech-home/startup-pose-20261025/meizu/normal-cancel.json",
+      "sha256": "fe7993572658a0ad940d44bd6ee596a664cdf70cf45852a45355beb5dd7869ff",
+      "passed": true,
+      "cases": [
+        {
+          "name": "swipe-cancel-1",
+          "passed": true
+        },
+        {
+          "name": "swipe-cancel-2",
+          "passed": true
+        },
+        {
+          "name": "cancel-during-entry",
+          "passed": true
+        },
+        {
+          "name": "cancel-before-first-frame",
+          "passed": true
+        },
+        {
+          "name": "back-cancel-and-rapid-reentry",
+          "passed": true
+        },
+        {
+          "name": "pause-during-exit",
+          "passed": true
+        },
+        {
+          "name": "tilt-true",
+          "passed": true,
+          "renderedTilt": 3.530511824561924,
+          "renderedPitch": 89.26257007952414,
+          "sensorReleased": true,
+          "orientationRestored": true
+        },
+        {
+          "name": "tilt-false",
+          "passed": true,
+          "renderedTilt": 0,
+          "renderedPitch": 0,
+          "sensorReleased": true,
+          "orientationRestored": true
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "report": "build/offline-speech-home/startup-pose-20261025/meizu/normal-silent.json",
+      "sha256": "1c9db8ec3bfbf09e9b4eca4d7d1f0c3a2c657cb2071e5fcaaed4f23c815abb8e",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 1327,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 29,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 21,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "report": "build/offline-speech-home/startup-pose-20261025/meizu/normal-startup.json",
+      "sha256": "d8db3bd6d32bf4954c2c52b5793b6db6bcc10a70082f30308e706db2bd8a8645",
+      "passed": true,
+      "cases": [
+        {
+          "name": "actual-sensor",
+          "firstBufferMs": 1126,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": 1126,
+          "poseInitializedMs": 1126,
+          "maxAbsolutePitchLagDegrees": 0.0016487080192177928,
+          "maxAbsoluteRollLagDegrees": 0.1884308129267307
+        },
+        {
+          "name": "early-pose",
+          "firstBufferMs": 573,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": 573,
+          "poseInitializedMs": 573,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        },
+        {
+          "name": "late-pose",
+          "firstBufferMs": 59,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": 470,
+          "poseInitializedMs": 722,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        },
+        {
+          "name": "early-repeat",
+          "firstBufferMs": 36,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": 36,
+          "poseInitializedMs": 36,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        }
+      ]
+    },
+    {
+      "device": "oneplus",
+      "report": "build/offline-speech-home/startup-pose-20261025/oneplus/normal-cancel.json",
+      "sha256": "7bd910d490a5f4d508235dd46c888cc6d7df3a371836c59e3db1d3d8c161c7c1",
+      "passed": true,
+      "cases": [
+        {
+          "name": "swipe-cancel-1",
+          "passed": true
+        },
+        {
+          "name": "swipe-cancel-2",
+          "passed": true
+        },
+        {
+          "name": "cancel-during-entry",
+          "passed": true
+        },
+        {
+          "name": "cancel-before-first-frame",
+          "passed": true
+        },
+        {
+          "name": "back-cancel-and-rapid-reentry",
+          "passed": true
+        },
+        {
+          "name": "pause-during-exit",
+          "passed": true
+        },
+        {
+          "name": "tilt-true",
+          "passed": true,
+          "renderedTilt": 10.126055707446238,
+          "renderedPitch": 88.34148756361792,
+          "sensorReleased": true,
+          "orientationRestored": true
+        },
+        {
+          "name": "tilt-false",
+          "passed": true,
+          "renderedTilt": 0,
+          "renderedPitch": 0,
+          "sensorReleased": true,
+          "orientationRestored": true
+        }
+      ]
+    },
+    {
+      "device": "oneplus",
+      "report": "build/offline-speech-home/startup-pose-20261025/oneplus/normal-silent.json",
+      "sha256": "deb2008ce6356a702a51ef80f11091c62b949d6711a7f8a4db78b2e3e4a7851b",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 134,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 19,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 19,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false
+        }
+      ]
+    },
+    {
+      "device": "oneplus",
+      "report": "build/offline-speech-home/startup-pose-20261025/oneplus/normal-startup.json",
+      "sha256": "311fd7dc9dedc86980ccda8d44123ea8b888a2f262ec4446866e0fea65026bca",
+      "passed": true,
+      "cases": [
+        {
+          "name": "actual-sensor",
+          "firstBufferMs": 160,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": 3813,
+          "poseInitializedMs": 4075,
+          "maxAbsolutePitchLagDegrees": 7.105427357601002e-15,
+          "maxAbsoluteRollLagDegrees": 2.7755575615628914e-17
+        },
+        {
+          "name": "early-pose",
+          "firstBufferMs": 23,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": 23,
+          "poseInitializedMs": 23,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        },
+        {
+          "name": "late-pose",
+          "firstBufferMs": 30,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": 417,
+          "poseInitializedMs": 667,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        },
+        {
+          "name": "early-repeat",
+          "firstBufferMs": 24,
+          "startsSilent": true,
+          "firstBufferBeforeRise": true,
+          "foregroundInWaterBuffer": false,
+          "poseHasInputMs": 24,
+          "poseInitializedMs": 24,
+          "maxAbsolutePitchLagDegrees": 3.552713678800501e-15,
+          "maxAbsoluteRollLagDegrees": 0
+        }
+      ]
+    }
+  ]
+}

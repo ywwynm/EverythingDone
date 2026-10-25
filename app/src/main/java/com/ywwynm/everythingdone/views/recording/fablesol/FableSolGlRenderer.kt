@@ -92,8 +92,9 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     private val assets = context.assets
     // 持久化调参覆盖必须在 sim/mapper 构造前套用，二者与渲染共享同一 params 实例。
     private val params = FableSolParams().also { FableSolTuning.applyStored(context, it) }
-    private val mapper by lazy(LazyThreadSafetyMode.NONE) { FableSolFeatureMapper(params) }
-    private val sim by lazy(LazyThreadSafetyMode.NONE) { mapper.createSimulation() }
+    private var mapper by FableSolMutableLazy { FableSolFeatureMapper(params) }
+    private var sim by FableSolMutableLazy { mapper.createSimulation() }
+    private val homeSessionResetPending = java.util.concurrent.atomic.AtomicBoolean()
     private val inputLock = Any()
     private val audioInbox = FableSolAnalysisBatchInbox()
     private val pendingTuning = HashMap<String, Double>()
@@ -134,6 +135,8 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
     private val gravityScratch = FloatArray(3)
     private var consumedGravitySequence = 0
     private var gravitySeeded = false
+    @Volatile private var homeTiltSession: FableSolHomeTiltSession? = null
+    private val homeTiltState = FableSolHomeTiltState()
     private var lastAudioElapsed = 0L
     private var lastFrameTimeNanos = 0L
     @Volatile private var background = BackgroundSnapshot(
@@ -252,7 +255,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
             .order(ByteOrder.nativeOrder()).asFloatBuffer()
     }
     // 人眼眩光（D206~D209）：CPU 星光轨迹 + present 前 PSF pass。
-    private val starField by lazy(LazyThreadSafetyMode.NONE) { FableSolStarField(density) }
+    private var starField by FableSolMutableLazy { FableSolStarField(density) }
     private val glarePass by lazy(LazyThreadSafetyMode.NONE) { FableSolGlarePass(context.assets) }
     private val layerStart = FloatArray(FableSolSpec.N_LAYERS * 3)
     private val layerStop1 = FloatArray(FableSolSpec.N_LAYERS * 3)
@@ -527,6 +530,17 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
         gravityInbox.offer(x, y, z)
     }
 
+    fun setHomeTiltSession(session: FableSolHomeTiltSession) { homeTiltSession = session }
+
+    fun homeTiltNeedsFrame(): Boolean = homeTiltState.needsFrame(homeTiltSession)
+
+    private fun applyGravity(frameTimeNanos: Long) {
+        val home = homeTiltSession?.takeUnless { it.closed }
+        if (home != null) {
+            if (homeTiltState.apply(sim, home, frameTimeNanos, motionPaused)) surfaceComposed = false
+        } else if (!motionPaused || !surfaceComposed) applyLatestGravity()
+    }
+
     fun onAudioFrames(frames: List<FableSolFeatureFrame>, events: List<FableSolEvent>) {
         audioInbox.offer(frames, events)
     }
@@ -535,12 +549,39 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
         audioInbox.clear()
     }
 
+    /** 首页退出后在屏幕外准备下一轮；不改变普通冻结／恢复的连续播放语义。 */
+    fun resetHomeSession() {
+        clearPendingAudio()
+        homeSessionResetPending.set(true)
+    }
+
+    /** 只在 GL 线程替换声音、浪形、倾斜回弹和星光历史，保留 EGL、程序及全部 GPU 缓冲。 */
+    private fun applyHomeSessionReset() {
+        if (!homeSessionResetPending.getAndSet(false)) return
+        clearPendingAudio()
+        mapper = FableSolFeatureMapper(params)
+        sim = mapper.createSimulation().also {
+            it.setRenderViewportDp(width / density, height / density, overlayMode, contentOffsetYPx / density)
+        }
+        starField = FableSolStarField(density)
+        lastAudioElapsed = 0L
+        lastFrameTimeNanos = 0L
+        consumedGravitySequence = 0
+        gravitySeeded = false
+        homeTiltState.reset()
+        appliedContentOffsetYPx = contentOffsetYPx
+        surfaceComposed = false
+        preparedSceneBackground = null
+        lastPresentedTextureId = 0
+    }
+
     /** 运行时调参（UI 线程调用）：入待应用表，渲染帧起始在 GL 线程统一写入 params。 */
     fun setTuningValue(key: String, value: Double) {
         synchronized(inputLock) { pendingTuning[key] = value }
     }
 
     fun render(frameTimeNanos: Long, beforePresentation: (() -> Unit)? = null): Timing {
+        applyHomeSessionReset()
         val renderingBackground = background
         if (overlayMode && appliedContentOffsetYPx != contentOffsetYPx) {
             appliedContentOffsetYPx = contentOffsetYPx
@@ -554,7 +595,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
             SystemClock.elapsedRealtime()
         }
         drainAndApply(now)
-        if (!motionPaused || !surfaceComposed) applyLatestGravity()
+        applyGravity(frameTimeNanos)
         advanceColorTransition(now)
         val physicsStart = SystemClock.elapsedRealtimeNanos()
         var dt = when {
@@ -1672,7 +1713,7 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
 
     /** 只重做最终合成，不推进水体、音频、颜色或 HDR 过渡；普通设备不调用。 */
     internal fun presentCachedScene(): Boolean {
-        if (scenePresenter != null || lastPresentedTextureId == 0 ||
+        if (homeSessionResetPending.get() || homeTiltNeedsFrame() || scenePresenter != null || lastPresentedTextureId == 0 ||
             sceneTargetWidth != width || sceneTargetHeight != height) return false
         GLES30.glBindVertexArray(vertexArrayId)
         presentScene(lastPresentedTextureId)
@@ -1683,7 +1724,8 @@ internal class FableSolGlRenderer(context: Context, private val density: Double)
         return true
     }
 
-    internal fun preparedSceneMatchesBackground() = preparedSceneBackground == background && transitionTo == null
+    internal fun preparedSceneMatchesBackground() = !homeSessionResetPending.get() && !homeTiltNeedsFrame() &&
+        preparedSceneBackground == background && transitionTo == null
 
     private fun presentScene(sourceTextureId: Int, framebuffer: Int = 0, sdrSnapshot: Boolean = false) {
         if (!sdrSnapshot) lastPresentedTextureId = sourceTextureId

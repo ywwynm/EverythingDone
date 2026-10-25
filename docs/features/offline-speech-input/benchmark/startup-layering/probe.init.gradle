@@ -1,0 +1,11 @@
+// 仅显式运行时加入诊断源；不进入 APK 或日常测试。
+gradle.beforeProject { target ->
+    if (target.path == ':app') {
+        target.afterEvaluate {
+            def probe = target.rootProject.file('docs/features/offline-speech-input/benchmark/startup-layering')
+            def tests = target.android.sourceSets.getByName('test')
+            tests.java.srcDir(probe)
+            tests.kotlin.srcDir(probe)
+        }
+    }
+}

@@ -352,6 +352,10 @@ internal class WaveVisualizerFableSolGl @JvmOverloads constructor(
         renderThread.clearPendingAudio()
     }
 
+    override fun resetHomeSession() = renderThread.resetHomeSession()
+    override fun setHomeTiltSession(session: FableSolHomeTiltSession) = renderThread.setHomeTiltSession(session)
+    override fun requestHomeTiltFrame() = renderThread.renderSingleFrame()
+
     override fun surfaceCreated(holder: SurfaceHolder) {
         if (BuildConfig.DEBUG) {
             Log.i(SURF_PROBE, "surfaceCreated valid=${holder.surface.isValid}")

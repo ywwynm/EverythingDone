@@ -75,6 +75,11 @@ internal class FableSolGlRenderThread(
     private var needsForeground = false
     private var directBufferReady: ((FableSolScreenOutput) -> Unit)? = null
     private var reusePreparedScene = false
+    private var homeTiltFramePosted = false
+    private val homeTiltFrame = Runnable {
+        homeTiltFramePosted = false
+        if (!animating && acceptingFrames && renderer.homeTiltNeedsFrame()) renderSingleFrame()
+    }
     private data class PendingForeground(val frame: FableSolForegroundFrame, val done: () -> Unit,
                                          val perf: FableSolCompositionPerformance?, val queuedAt: Long)
     private val foregroundMailbox = FableSolForegroundMailbox<PendingForeground> {
@@ -89,11 +94,12 @@ internal class FableSolGlRenderThread(
         foregroundDrainPosted.set(false)
         if (acceptingFrames && rendererInitialized) {
             try {
-                if (consumeForeground()) {
-                    if (directBufferReady != null) finishDirectBuffers()
-                    else if ((!animating && !overlayMode) || !renderer.preparedSceneMatchesBackground() ||
-                        !presentCachedOutput()) renderFrame(System.nanoTime())
-                }
+                val imported = consumeForeground()
+                // 首姿态等冻结补帧可能已在 beforePresentation 取走这一份前景。
+                // 候选首帧交接仍须完成，不能以本回调是否再次取到缓冲作为就绪条件。
+                if (directBufferReady != null) finishDirectBuffers()
+                else if (imported && ((!animating && !overlayMode) || !renderer.preparedSceneMatchesBackground() ||
+                    !presentCachedOutput())) renderFrame(System.nanoTime())
             } catch (error: Throwable) { fail(error) }
         }
     }
@@ -294,6 +300,9 @@ internal class FableSolGlRenderThread(
                 transientSwapFailures = 0
                 submittedFrames++
                 presentedOnce()
+                if (!animating && renderer.homeTiltNeedsFrame() && !homeTiltFramePosted) {
+                    homeTiltFramePosted = handler?.postDelayed(homeTiltFrame, (1000 / targetFps).toLong().coerceAtLeast(1)) == true
+                }
                 val swapNs = System.nanoTime() - swapStart
                 perf?.swapped(timing, frameStart, swapNs, foreground.frame)
                 if (needsForeground) foreground.pollRetiredBuffers()
@@ -713,6 +722,14 @@ internal class FableSolGlRenderThread(
         renderer.clearPendingAudio()
     }
 
+    fun resetHomeSession() {
+        renderer.resetHomeSession()
+        // 冻结态只补一张静音场景，下一次长按仍能直接复用已经准备好的缓冲。
+        renderSingleFrame()
+    }
+
+    fun setHomeTiltSession(session: FableSolHomeTiltSession) { renderer.setHomeTiltSession(session) }
+
     fun setTuningValue(key: String, value: Double) {
         renderer.setTuningValue(key, value)
     }
@@ -846,6 +863,8 @@ internal class FableSolGlRenderThread(
 
     private fun releaseOnGlThread(retainForeground: Boolean = false) {
         reusePreparedScene = false
+        handler?.removeCallbacks(homeTiltFrame)
+        homeTiltFramePosted = false
         if (!retainForeground) foregroundMailbox.close()
         handler?.removeCallbacks(foregroundDrain)
         foregroundDrainPosted.set(false)

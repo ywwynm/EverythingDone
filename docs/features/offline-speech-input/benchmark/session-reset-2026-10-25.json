@@ -1,0 +1,1850 @@
+{
+  "说明": "首页独立语音会话静音重置。入场诊断使用真实首页生命周期及生产音频分析队列；性能为普通应用进程、真实持续按住与麦克风输入的 SurfaceFlinger 实际呈现。",
+  "单元测试": {
+    "tests": 1847,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "修复前": {
+    "设备": "samsung",
+    "error": "java.lang.IllegalStateException: 新一轮首页语音仍携带上一轮声音／物理状态\n\tat com.ywwynm.everythingdone.speechprototype.SpeechHomeEntryProbe.onStart(SpeechHomeEntryProbe.kt:100)\n\tat android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2683)\n",
+    "cases": [
+      {
+        "name": "cold",
+        "firstBufferMs": 152,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 152,
+          "ui": {
+            "elapsedMs": 145,
+            "translation": 3088,
+            "height": 3088,
+            "screenX": 0,
+            "screenY": 3088,
+            "hiddenFraction": 1
+          },
+          "width": 1440,
+          "height": 3088,
+          "peakY": 2223.5532,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 53608999,
+          "programId": 169671892,
+          "sceneTexture": 1,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      },
+      {
+        "name": "repeat",
+        "firstBufferMs": 18,
+        "startsSilent": false,
+        "首帧": {
+          "elapsedMs": 18,
+          "ui": {
+            "elapsedMs": 16,
+            "translation": 3088,
+            "height": 3088,
+            "screenX": 0,
+            "screenY": 3088,
+            "hiddenFraction": 1
+          },
+          "width": 1440,
+          "height": 3088,
+          "peakY": 2207.2798,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 3.4249999999999905,
+          "soundEnergy": 0.31750139284433093,
+          "soundWaterDrive": 0.3541448512687868,
+          "rendererId": 53608999,
+          "programId": 169671892,
+          "sceneTexture": 1,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7510789865545945
+        },
+        "末帧声音能量": 0.31790731593109156
+      },
+      {
+        "name": "repeat-again",
+        "firstBufferMs": 26,
+        "startsSilent": false,
+        "首帧": {
+          "elapsedMs": 26,
+          "ui": {
+            "elapsedMs": 24,
+            "translation": 3088,
+            "height": 3088,
+            "screenX": 0,
+            "screenY": 3088,
+            "hiddenFraction": 1
+          },
+          "width": 1440,
+          "height": 3088,
+          "peakY": 2149.078,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 6.7416666666667915,
+          "soundEnergy": 0.31790731593109156,
+          "soundWaterDrive": 0.3541448512687868,
+          "rendererId": 53608999,
+          "programId": 169671892,
+          "sceneTexture": 1,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7801665223983264
+        },
+        "末帧声音能量": 0.31789157721838124
+      }
+    ]
+  },
+  "入场": [
+    {
+      "device": "samsung",
+      "mode": "normal",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 157,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 157,
+            "width": 1440,
+            "height": 3088,
+            "peakY": 2223.5532,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 88098064,
+            "programId": 197687305,
+            "sceneTexture": 1,
+            "positionHash": 1481854575,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 22,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 22,
+            "width": 1440,
+            "height": 3088,
+            "peakY": 2223.5532,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 88098064,
+            "programId": 197687305,
+            "sceneTexture": 1,
+            "positionHash": 1481854575,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 27,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 27,
+            "width": 1440,
+            "height": 3088,
+            "peakY": 2223.5532,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 88098064,
+            "programId": 197687305,
+            "sceneTexture": 1,
+            "positionHash": 1481854575,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        }
+      ]
+    },
+    {
+      "device": "samsung",
+      "mode": "rapid",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 164,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 164,
+            "width": 1440,
+            "height": 3088,
+            "peakY": 2223.5532,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 140617582,
+            "programId": 262929935,
+            "sceneTexture": 1,
+            "positionHash": 1481854575,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 15,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 15,
+            "width": 1440,
+            "height": 3088,
+            "peakY": 2223.5532,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 140617582,
+            "programId": 262929935,
+            "sceneTexture": 1,
+            "positionHash": 1481854575,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 20,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 20,
+            "width": 1440,
+            "height": 3088,
+            "peakY": 2223.5532,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 140617582,
+            "programId": 262929935,
+            "sceneTexture": 1,
+            "positionHash": 1481854575,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "mode": "normal",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 996,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 996,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 155802306,
+            "programId": 32436435,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 38,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 38,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 155802306,
+            "programId": 32436435,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 30,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 30,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 155802306,
+            "programId": 32436435,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "mode": "rapid",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 1024,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 1024,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 252342692,
+            "programId": 250252045,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 36,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 36,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 252342692,
+            "programId": 250252045,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 28,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 28,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 252342692,
+            "programId": 250252045,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "mode": "compatibility",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 1227,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 1227,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 239828590,
+            "programId": 230590735,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 112,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 112,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 6287913,
+            "programId": 156813742,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 82,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 82,
+            "width": 1368,
+            "height": 3192,
+            "peakY": 2385.2507,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 59587923,
+            "programId": 218404496,
+            "sceneTexture": 1,
+            "positionHash": -1025726505,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        }
+      ]
+    },
+    {
+      "device": "oneplus",
+      "mode": "normal",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 121,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 121,
+            "width": 1216,
+            "height": 2640,
+            "peakY": 1833.1377,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 8000533,
+            "programId": 56042282,
+            "sceneTexture": 1,
+            "positionHash": -1074185692,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 26,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 26,
+            "width": 1216,
+            "height": 2640,
+            "peakY": 1833.1377,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 8000533,
+            "programId": 56042282,
+            "sceneTexture": 1,
+            "positionHash": -1074185692,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 35,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 35,
+            "width": 1216,
+            "height": 2640,
+            "peakY": 1833.1377,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 8000533,
+            "programId": 56042282,
+            "sceneTexture": 1,
+            "positionHash": -1074185692,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        }
+      ]
+    },
+    {
+      "device": "oneplus",
+      "mode": "rapid",
+      "passed": true,
+      "cases": [
+        {
+          "name": "cold",
+          "firstBufferMs": 137,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 137,
+            "width": 1216,
+            "height": 2640,
+            "peakY": 1833.1377,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 2309534,
+            "programId": 33263743,
+            "sceneTexture": 1,
+            "positionHash": -1074185692,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat",
+          "firstBufferMs": 16,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 16,
+            "width": 1216,
+            "height": 2640,
+            "peakY": 1833.1377,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 2309534,
+            "programId": 33263743,
+            "sceneTexture": 1,
+            "positionHash": -1074185692,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        },
+        {
+          "name": "repeat-again",
+          "firstBufferMs": 25,
+          "startsSilent": true,
+          "首帧": {
+            "elapsedMs": 25,
+            "width": 1216,
+            "height": 2640,
+            "peakY": 1833.1377,
+            "alpha": 1,
+            "foregroundTexture": 0,
+            "audioFrames": 0,
+            "simulationTime": 0,
+            "soundEnergy": 0,
+            "soundWaterDrive": 0,
+            "rendererId": 2309534,
+            "programId": 33263743,
+            "sceneTexture": 1,
+            "positionHash": -1074185692,
+            "tiltDeg": 0,
+            "pitchDeg": 0,
+            "layerSpread": 0.7
+          },
+          "末帧声音能量": 0.31750139284433093
+        }
+      ]
+    }
+  ],
+  "取消和姿态": [
+    {
+      "device": "samsung",
+      "mode": "normal",
+      "passed": true,
+      "cases": [
+        {
+          "name": "swipe-cancel-1",
+          "passed": true
+        },
+        {
+          "name": "swipe-cancel-2",
+          "passed": true
+        },
+        {
+          "name": "cancel-during-entry",
+          "passed": true
+        },
+        {
+          "name": "cancel-before-first-frame",
+          "lateEntrySuppressed": true,
+          "passed": true
+        },
+        {
+          "name": "back-cancel-and-rapid-reentry",
+          "passed": true
+        },
+        {
+          "name": "pause-during-exit",
+          "released": true,
+          "passed": true
+        },
+        {
+          "name": "tilt-true",
+          "sensor": "gravity  Non-wakeup",
+          "expected": [
+            0.053082824,
+            0.14135554,
+            9.805488
+          ],
+          "actual": [
+            0.053082824,
+            0.14135554,
+            9.805488
+          ],
+          "renderedTilt": 20.582512943528656,
+          "renderedPitch": 89.11777636495816,
+          "sensorReleased": true,
+          "orientationRestored": true,
+          "passed": true
+        },
+        {
+          "name": "tilt-false",
+          "sensor": "gravity  Non-wakeup",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "actual": [
+            0,
+            1,
+            0
+          ],
+          "renderedTilt": 0,
+          "renderedPitch": 0,
+          "sensorReleased": true,
+          "orientationRestored": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "mode": "normal",
+      "passed": true,
+      "cases": [
+        {
+          "name": "swipe-cancel-1",
+          "passed": true
+        },
+        {
+          "name": "swipe-cancel-2",
+          "passed": true
+        },
+        {
+          "name": "cancel-during-entry",
+          "passed": true
+        },
+        {
+          "name": "cancel-before-first-frame",
+          "lateEntrySuppressed": true,
+          "passed": true
+        },
+        {
+          "name": "back-cancel-and-rapid-reentry",
+          "passed": true
+        },
+        {
+          "name": "pause-during-exit",
+          "released": true,
+          "passed": true
+        },
+        {
+          "name": "tilt-true",
+          "sensor": "gravity  Non-wakeup",
+          "expected": [
+            0.024497295,
+            0.09966117,
+            9.806113
+          ],
+          "actual": [
+            0.024497295,
+            0.09966117,
+            9.806113
+          ],
+          "renderedTilt": 13.809847589716949,
+          "renderedPitch": 89.40038164746984,
+          "sensorReleased": true,
+          "orientationRestored": true,
+          "passed": true
+        },
+        {
+          "name": "tilt-false",
+          "sensor": "gravity  Non-wakeup",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "actual": [
+            0,
+            1,
+            0
+          ],
+          "renderedTilt": 0,
+          "renderedPitch": 0,
+          "sensorReleased": true,
+          "orientationRestored": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "device": "meizu",
+      "mode": "compatibility",
+      "passed": true,
+      "cases": [
+        {
+          "name": "swipe-cancel-1",
+          "passed": true
+        },
+        {
+          "name": "swipe-cancel-2",
+          "passed": true
+        },
+        {
+          "name": "cancel-during-entry",
+          "passed": true
+        },
+        {
+          "name": "cancel-before-first-frame",
+          "lateEntrySuppressed": true,
+          "passed": true
+        },
+        {
+          "name": "back-cancel-and-rapid-reentry",
+          "passed": true
+        },
+        {
+          "name": "pause-during-exit",
+          "released": true,
+          "passed": true
+        },
+        {
+          "name": "tilt-true",
+          "sensor": "gravity  Non-wakeup",
+          "expected": [
+            0.024539966,
+            0.111504465,
+            9.805985
+          ],
+          "actual": [
+            0.024539966,
+            0.111504465,
+            9.805985
+          ],
+          "renderedTilt": 12.411821583413547,
+          "renderedPitch": 89.3329246793191,
+          "sensorReleased": true,
+          "orientationRestored": true,
+          "passed": true
+        },
+        {
+          "name": "tilt-false",
+          "sensor": "gravity  Non-wakeup",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "actual": [
+            0,
+            1,
+            0
+          ],
+          "renderedTilt": 0,
+          "renderedPitch": 0,
+          "sensorReleased": true,
+          "orientationRestored": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "device": "oneplus",
+      "mode": "normal",
+      "passed": true,
+      "cases": [
+        {
+          "name": "swipe-cancel-1",
+          "passed": true
+        },
+        {
+          "name": "swipe-cancel-2",
+          "passed": true
+        },
+        {
+          "name": "cancel-during-entry",
+          "passed": true
+        },
+        {
+          "name": "cancel-before-first-frame",
+          "lateEntrySuppressed": true,
+          "passed": true
+        },
+        {
+          "name": "back-cancel-and-rapid-reentry",
+          "passed": true
+        },
+        {
+          "name": "pause-during-exit",
+          "released": true,
+          "passed": true
+        },
+        {
+          "name": "tilt-true",
+          "sensor": "gravity  Non-wakeup",
+          "expected": [
+            0.046403076,
+            0.2717412,
+            9.802774
+          ],
+          "actual": [
+            0.046403076,
+            0.2717412,
+            9.802774
+          ],
+          "renderedTilt": 9.690473804481858,
+          "renderedPitch": 88.38914644318758,
+          "sensorReleased": true,
+          "orientationRestored": true,
+          "passed": true
+        },
+        {
+          "name": "tilt-false",
+          "sensor": "gravity  Non-wakeup",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "actual": [
+            0,
+            1,
+            0
+          ],
+          "renderedTilt": 0,
+          "renderedPitch": 0,
+          "sensorReleased": true,
+          "orientationRestored": true,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "实际帧率": [
+    {
+      "build": "sessionbase-normal",
+      "device": "samsung",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 117.7862625361623,
+          "presentedFps": 112.46478673448105,
+          "presentedFrames": 1124,
+          "presentP95Ms": 16.667761,
+          "longIntervalsPct": 5.8771148708815675,
+          "meanIntervalMs": 8.891672042742654,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 112.46478673448105,
+          "submittedFrames": 1178,
+          "sfRequestedFrames": 1178,
+          "maximumPollGapSeconds": 0.5
+        }
+      ],
+      "cpuP50Ms": [
+        5.917135999999999
+      ],
+      "cpuP95Ms": [
+        9.256458
+      ],
+      "temperature-before": {
+        "AP": 37.8,
+        "SKIN": 35.2
+      },
+      "thermal-status-before": {
+        "AP": 0,
+        "SKIN": 0
+      },
+      "temperature-after": {
+        "AP": 56.7,
+        "SKIN": 37.0
+      },
+      "thermal-status-after": {
+        "AP": 0,
+        "SKIN": 0
+      }
+    },
+    {
+      "build": "sessionbase-normal",
+      "device": "meizu",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 60.38976059845842,
+          "presentedFps": 55.37965913479097,
+          "presentedFrames": 553,
+          "presentP95Ms": 33.106094,
+          "longIntervalsPct": 9.057971014492754,
+          "meanIntervalMs": 18.05717145289855,
+          "displayHz": 60.000004,
+          "eglPresentedFps": 55.471765152815244,
+          "submittedFrames": 604,
+          "sfRequestedFrames": 554,
+          "maximumPollGapSeconds": 0.5629999999655411
+        }
+      ],
+      "cpuP50Ms": [
+        7.0838540000000005
+      ],
+      "cpuP95Ms": [
+        9.705729
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessionbase-normal",
+      "device": "oneplus",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 120.18216896956208,
+          "presentedFps": 115.12703192686652,
+          "presentedFrames": 1151,
+          "presentP95Ms": 8.298282,
+          "longIntervalsPct": 4.521739130434782,
+          "meanIntervalMs": 8.686057333913043,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 115.12703192686652,
+          "submittedFrames": 1202,
+          "sfRequestedFrames": 1202,
+          "maximumPollGapSeconds": 0.5
+        }
+      ],
+      "cpuP50Ms": [
+        5.828959
+      ],
+      "cpuP95Ms": [
+        7.836667
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessionfix-normal",
+      "device": "samsung",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 111.27008339526445,
+          "presentedFps": 102.14842063369656,
+          "presentedFrames": 1021,
+          "presentP95Ms": 16.672084,
+          "longIntervalsPct": 14.411764705882353,
+          "meanIntervalMs": 9.789676568627451,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 102.14842063369656,
+          "submittedFrames": 1113,
+          "sfRequestedFrames": 1111,
+          "maximumPollGapSeconds": 0.48499999998603016
+        }
+      ],
+      "cpuP50Ms": [
+        6.166771000000001
+      ],
+      "cpuP95Ms": [
+        10.230573
+      ],
+      "temperature-before": {
+        "AP": 41.7,
+        "SKIN": 37.0
+      },
+      "thermal-status-before": {
+        "AP": 0,
+        "SKIN": 0
+      },
+      "temperature-after": {
+        "AP": 57.8,
+        "SKIN": 38.7
+      },
+      "thermal-status-after": {
+        "AP": 0,
+        "SKIN": 0
+      }
+    },
+    {
+      "build": "sessionfix-normal",
+      "device": "oneplus",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 120.28388865424981,
+          "presentedFps": 114.31017599988162,
+          "presentedFrames": 1143,
+          "presentP95Ms": 16.592188,
+          "longIntervalsPct": 5.253940455341506,
+          "meanIntervalMs": 8.748127550788091,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 114.31017599988162,
+          "submittedFrames": 1203,
+          "sfRequestedFrames": 1203,
+          "maximumPollGapSeconds": 0.5
+        }
+      ],
+      "cpuP50Ms": [
+        6.282760000000001
+      ],
+      "cpuP95Ms": [
+        7.867604
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessionfinal-recheck",
+      "device": "samsung",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 114.04794235633793,
+          "presentedFps": 107.56957627085593,
+          "presentedFrames": 1076,
+          "presentP95Ms": 16.670053,
+          "longIntervalsPct": 9.674418604651162,
+          "meanIntervalMs": 9.296308813953488,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 107.56957627085593,
+          "submittedFrames": 1141,
+          "sfRequestedFrames": 1141,
+          "maximumPollGapSeconds": 0.4690000000409782
+        }
+      ],
+      "cpuP50Ms": [
+        6.297292
+      ],
+      "cpuP95Ms": [
+        9.891302000000001
+      ],
+      "temperature-before": {
+        "AP": 38.6,
+        "SKIN": 36.9
+      },
+      "thermal-status-before": {
+        "AP": 0,
+        "SKIN": 0
+      },
+      "temperature-after": {
+        "AP": 58.3,
+        "SKIN": 38.7
+      },
+      "thermal-status-after": {
+        "AP": 0,
+        "SKIN": 0
+      }
+    },
+    {
+      "build": "sessionfinal-recheck",
+      "device": "meizu",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 60.390780260319154,
+          "presentedFps": 56.67970923589651,
+          "presentedFrames": 566,
+          "presentP95Ms": 33.111979,
+          "longIntervalsPct": 6.548672566371682,
+          "meanIntervalMs": 17.64299805840708,
+          "displayHz": 60.000004,
+          "eglPresentedFps": 56.6735333579095,
+          "submittedFrames": 604,
+          "sfRequestedFrames": 567,
+          "maximumPollGapSeconds": 0.5779999999795109
+        }
+      ],
+      "cpuP50Ms": [
+        7.413437999999999
+      ],
+      "cpuP95Ms": [
+        10.202552
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessionbase-warm",
+      "device": "samsung",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 116.2723178004845,
+          "presentedFps": 110.66040864744005,
+          "presentedFrames": 1106,
+          "presentP95Ms": 16.669375,
+          "longIntervalsPct": 7.51131221719457,
+          "meanIntervalMs": 9.03665558642534,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 110.66040864744005,
+          "submittedFrames": 1163,
+          "sfRequestedFrames": 1163,
+          "maximumPollGapSeconds": 0.5
+        }
+      ],
+      "cpuP50Ms": [
+        6.1969270000000005
+      ],
+      "cpuP95Ms": [
+        10.181301999999999
+      ],
+      "temperature-before": {
+        "AP": 43.0,
+        "SKIN": 38.3
+      },
+      "thermal-status-before": {
+        "AP": 0,
+        "SKIN": 0
+      },
+      "temperature-after": {
+        "AP": 56.9,
+        "SKIN": 39.9
+      },
+      "thermal-status-after": {
+        "AP": 0,
+        "SKIN": 0
+      }
+    },
+    {
+      "build": "sessioninline-final",
+      "device": "samsung",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 108.74207836526095,
+          "presentedFps": 100.96272997155674,
+          "presentedFrames": 1010,
+          "presentP95Ms": 16.673072,
+          "longIntervalsPct": 14.66798810703667,
+          "meanIntervalMs": 9.904645013875125,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 100.94684615564577,
+          "submittedFrames": 1087,
+          "sfRequestedFrames": 1088,
+          "maximumPollGapSeconds": 0.48499999998603016
+        }
+      ],
+      "cpuP50Ms": [
+        6.530208
+      ],
+      "cpuP95Ms": [
+        11.204219
+      ],
+      "temperature-before": {
+        "AP": 43.5,
+        "SKIN": 38.7
+      },
+      "thermal-status-before": {
+        "AP": 0,
+        "SKIN": 0
+      },
+      "temperature-after": {
+        "AP": 58.1,
+        "SKIN": 40.0
+      },
+      "thermal-status-after": {
+        "AP": 0,
+        "SKIN": 0
+      }
+    },
+    {
+      "build": "sessioninline-final",
+      "device": "meizu",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 60.36652582507811,
+          "presentedFps": 56.661468680252895,
+          "presentedFrames": 566,
+          "presentP95Ms": 33.124271,
+          "longIntervalsPct": 6.548672566371682,
+          "meanIntervalMs": 17.648677722123896,
+          "displayHz": 60.000004,
+          "eglPresentedFps": 56.661468680252895,
+          "submittedFrames": 604,
+          "sfRequestedFrames": 567,
+          "maximumPollGapSeconds": 0.5459999999729916
+        }
+      ],
+      "cpuP50Ms": [
+        7.1325
+      ],
+      "cpuP95Ms": [
+        10.337396000000002
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessioninline-final",
+      "device": "oneplus",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 120.0043394409873,
+          "presentedFps": 113.34859824550234,
+          "presentedFrames": 1134,
+          "presentP95Ms": 16.587916,
+          "longIntervalsPct": 6.001765225066196,
+          "meanIntervalMs": 8.822341127096205,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 113.34859824550234,
+          "submittedFrames": 1200,
+          "sfRequestedFrames": 1200,
+          "maximumPollGapSeconds": 0.5160000000614673
+        }
+      ],
+      "cpuP50Ms": [
+        6.146355
+      ],
+      "cpuP95Ms": [
+        7.753386
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessioncontrolled-new",
+      "device": "samsung",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 108.79553862475905,
+          "presentedFps": 100.61008547994258,
+          "presentedFrames": 2012,
+          "presentP95Ms": 16.673802,
+          "longIntervalsPct": 15.017404276479363,
+          "meanIntervalMs": 9.939361399303829,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 100.61008547994258,
+          "submittedFrames": 2176,
+          "sfRequestedFrames": 2176,
+          "maximumPollGapSeconds": 0.48499999998603016
+        }
+      ],
+      "cpuP50Ms": [
+        6.575885
+      ],
+      "cpuP95Ms": [
+        11.012708
+      ],
+      "temperature-before": {
+        "AP": 43.6,
+        "SKIN": 38.8
+      },
+      "thermal-status-before": {
+        "AP": 0,
+        "SKIN": 1
+      },
+      "temperature-after": {
+        "AP": 60.5,
+        "SKIN": 40.8
+      },
+      "thermal-status-after": {
+        "AP": 0,
+        "SKIN": 1
+      }
+    },
+    {
+      "build": "sessioncontrolled-new",
+      "device": "meizu",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 60.359624800692416,
+          "presentedFps": 56.9585715300545,
+          "presentedFrames": 1139,
+          "presentP95Ms": 33.130728,
+          "longIntervalsPct": 5.975395430579965,
+          "meanIntervalMs": 17.5566200685413,
+          "displayHz": 60.000004,
+          "eglPresentedFps": 57.00862299888583,
+          "submittedFrames": 1207,
+          "sfRequestedFrames": 1139,
+          "maximumPollGapSeconds": 0.5630000000819564
+        }
+      ],
+      "cpuP50Ms": [
+        7.476458
+      ],
+      "cpuP95Ms": [
+        10.945
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessioncontrolled-new",
+      "device": "oneplus",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 120.55647918545893,
+          "presentedFps": 114.63053247123555,
+          "presentedFrames": 2292,
+          "presentP95Ms": 16.589531,
+          "longIntervalsPct": 5.15058926233086,
+          "meanIntervalMs": 8.723679271497163,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 114.63053247123555,
+          "submittedFrames": 2411,
+          "sfRequestedFrames": 2411,
+          "maximumPollGapSeconds": 0.5630000000819564
+        }
+      ],
+      "cpuP50Ms": [
+        5.702604
+      ],
+      "cpuP95Ms": [
+        7.631354
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessionbase-controlled",
+      "device": "samsung",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 96.91238359643096,
+          "presentedFps": 86.67507487631264,
+          "presentedFrames": 1732,
+          "presentP95Ms": 25.00625,
+          "longIntervalsPct": 29.116117850953206,
+          "meanIntervalMs": 11.537342210860775,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 86.67507487631264,
+          "submittedFrames": 1938,
+          "sfRequestedFrames": 1938,
+          "maximumPollGapSeconds": 0.5
+        }
+      ],
+      "cpuP50Ms": [
+        7.341771
+      ],
+      "cpuP95Ms": [
+        12.045937
+      ],
+      "temperature-before": {
+        "AP": 46.1,
+        "SKIN": 40.5
+      },
+      "thermal-status-before": {
+        "AP": 0,
+        "SKIN": 1
+      },
+      "temperature-after": {
+        "AP": 57.0,
+        "SKIN": 41.5
+      },
+      "thermal-status-after": {
+        "AP": 0,
+        "SKIN": 1
+      }
+    },
+    {
+      "build": "sessionbase-controlled",
+      "device": "meizu",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 60.303255964198556,
+          "presentedFps": 58.40516780273153,
+          "presentedFrames": 1167,
+          "presentP95Ms": 16.574323,
+          "longIntervalsPct": 3.3447684391080617,
+          "meanIntervalMs": 17.121772569468266,
+          "displayHz": 60.000004,
+          "eglPresentedFps": 58.40516780273153,
+          "submittedFrames": 1206,
+          "sfRequestedFrames": 1168,
+          "maximumPollGapSeconds": 8.359000000054948
+        }
+      ],
+      "cpuP50Ms": [
+        7.813802000000001
+      ],
+      "cpuP95Ms": [
+        14.598594
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    },
+    {
+      "build": "sessionbase-controlled",
+      "device": "oneplus",
+      "frames": [
+        {
+          "angle": "sweep",
+          "submittedFps": 120.56668629073094,
+          "presentedFps": 114.15470126047765,
+          "presentedFrames": 2283,
+          "presentP95Ms": 16.586979,
+          "longIntervalsPct": 5.6091148115688,
+          "meanIntervalMs": 8.76004219675723,
+          "displayHz": 120.00001,
+          "eglPresentedFps": 114.15204662732226,
+          "submittedFrames": 2412,
+          "sfRequestedFrames": 2412,
+          "maximumPollGapSeconds": 0.5470000000204891
+        }
+      ],
+      "cpuP50Ms": [
+        6.05625
+      ],
+      "cpuP95Ms": [
+        7.616562999999999
+      ],
+      "temperature-before": {},
+      "thermal-status-before": {},
+      "temperature-after": {},
+      "thermal-status-after": {}
+    }
+  ],
+  "边界": [
+    "平板 192.168.100.162:39565 连接超时，本轮未测。",
+    "魅族兼容 HDR 强制路径不代替实际卓易通目标复验。",
+    "温度和调度影响短窗口帧率，保留所有有效轮次，不以提交 fps 替代显示 fps。"
+  ],
+  "发布": {
+    "debugUpdateCode": 202610251231,
+    "apkUrl": "http://120.25.194.207/everythingdone-updates/debug/apk/app-debug-202610251231.apk",
+    "sha256": "6177bf736c53566d806243d175c7c8235c92432c3412eb3e475463650cfd4fe3",
+    "sizeBytes": 36959062,
+    "publishedAt": "2026-10-25T12:31:21.131677600Z",
+    "signerSha256": "06b552f17449b489e168f368716adbc3c8bbc371b1355a1413f53afeeda836ed"
+  },
+  "发布包安装与再次验证": [
+    {
+      "device": "samsung",
+      "serial": "R5CW20BLNKL",
+      "sha256": "6177bf736c53566d806243d175c7c8235c92432c3412eb3e475463650cfd4fe3",
+      "passed": true,
+      "firstBufferMs": [
+        141,
+        30,
+        20
+      ]
+    },
+    {
+      "device": "meizu",
+      "serial": "192.168.100.67:40807",
+      "sha256": "6177bf736c53566d806243d175c7c8235c92432c3412eb3e475463650cfd4fe3",
+      "passed": true,
+      "firstBufferMs": [
+        1189,
+        29,
+        42
+      ]
+    },
+    {
+      "device": "oneplus",
+      "serial": "3B1629006YC00000",
+      "sha256": "6177bf736c53566d806243d175c7c8235c92432c3412eb3e475463650cfd4fe3",
+      "passed": true,
+      "firstBufferMs": [
+        124,
+        17,
+        17
+      ]
+    }
+  ],
+  "发布包首帧": {
+    "samsung": [
+      {
+        "name": "cold",
+        "firstBufferMs": 141,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 141,
+          "width": 1440,
+          "height": 3088,
+          "peakY": 2223.5532,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 167612787,
+          "programId": 87697456,
+          "sceneTexture": 1,
+          "positionHash": 1481854575,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      },
+      {
+        "name": "repeat",
+        "firstBufferMs": 30,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 30,
+          "width": 1440,
+          "height": 3088,
+          "peakY": 2223.5532,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 167612787,
+          "programId": 87697456,
+          "sceneTexture": 1,
+          "positionHash": 1481854575,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      },
+      {
+        "name": "repeat-again",
+        "firstBufferMs": 20,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 20,
+          "width": 1440,
+          "height": 3088,
+          "peakY": 2223.5532,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 167612787,
+          "programId": 87697456,
+          "sceneTexture": 1,
+          "positionHash": 1481854575,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      }
+    ],
+    "meizu": [
+      {
+        "name": "cold",
+        "firstBufferMs": 1189,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 1189,
+          "width": 1368,
+          "height": 3192,
+          "peakY": 2385.2507,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 61293864,
+          "programId": 171627073,
+          "sceneTexture": 1,
+          "positionHash": -1025726505,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      },
+      {
+        "name": "repeat",
+        "firstBufferMs": 29,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 29,
+          "width": 1368,
+          "height": 3192,
+          "peakY": 2385.2507,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 61293864,
+          "programId": 171627073,
+          "sceneTexture": 1,
+          "positionHash": -1025726505,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      },
+      {
+        "name": "repeat-again",
+        "firstBufferMs": 42,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 42,
+          "width": 1368,
+          "height": 3192,
+          "peakY": 2385.2507,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 61293864,
+          "programId": 171627073,
+          "sceneTexture": 1,
+          "positionHash": -1025726505,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      }
+    ],
+    "oneplus": [
+      {
+        "name": "cold",
+        "firstBufferMs": 124,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 124,
+          "width": 1216,
+          "height": 2640,
+          "peakY": 1833.1377,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 88079184,
+          "programId": 179343689,
+          "sceneTexture": 1,
+          "positionHash": -1074185692,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      },
+      {
+        "name": "repeat",
+        "firstBufferMs": 17,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 17,
+          "width": 1216,
+          "height": 2640,
+          "peakY": 1833.1377,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 88079184,
+          "programId": 179343689,
+          "sceneTexture": 1,
+          "positionHash": -1074185692,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      },
+      {
+        "name": "repeat-again",
+        "firstBufferMs": 17,
+        "startsSilent": true,
+        "首帧": {
+          "elapsedMs": 17,
+          "width": 1216,
+          "height": 2640,
+          "peakY": 1833.1377,
+          "alpha": 1,
+          "foregroundTexture": 0,
+          "audioFrames": 0,
+          "simulationTime": 0,
+          "soundEnergy": 0,
+          "soundWaterDrive": 0,
+          "rendererId": 88079184,
+          "programId": 179343689,
+          "sceneTexture": 1,
+          "positionHash": -1074185692,
+          "tiltDeg": 0,
+          "pitchDeg": 0,
+          "layerSpread": 0.7
+        },
+        "末帧声音能量": 0.31750139284433093
+      }
+    ]
+  }
+}

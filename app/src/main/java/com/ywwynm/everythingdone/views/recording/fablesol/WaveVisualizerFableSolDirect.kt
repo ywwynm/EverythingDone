@@ -591,6 +591,9 @@ internal class WaveVisualizerFableSolDirect(context: Context,
     override fun setBottomCornerRadiusPx(radiusPx: Float) = render.setBottomCornerRadiusPx(radiusPx)
     override fun onAudioFrames(frames: List<FableSolFeatureFrame>, events: List<FableSolEvent>) = render.onAudioFrames(frames, events)
     override fun clearPendingAudio() = render.clearPendingAudio()
+    override fun resetHomeSession() = render.resetHomeSession()
+    override fun setHomeTiltSession(session: FableSolHomeTiltSession) = render.setHomeTiltSession(session)
+    override fun requestHomeTiltFrame() = render.renderSingleFrame()
 
     private fun fail(message: String) {
         if (failed) return

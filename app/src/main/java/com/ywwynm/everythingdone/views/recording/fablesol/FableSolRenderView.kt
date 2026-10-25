@@ -30,4 +30,7 @@ internal interface FableSolRenderView : FableSolFrameReceiver {
     fun setContentVerticalOffsetDp(offsetDp: Float)
     fun setBottomCornerRadiusPx(radiusPx: Float)
     fun clearPendingAudio()
+    fun resetHomeSession()
+    fun setHomeTiltSession(session: FableSolHomeTiltSession)
+    fun requestHomeTiltFrame()
 }

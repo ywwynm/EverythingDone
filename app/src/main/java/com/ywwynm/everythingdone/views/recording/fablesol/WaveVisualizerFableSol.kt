@@ -54,8 +54,8 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
     private val density = resources.displayMetrics.density.toDouble()
 
     private val params = FableSolParams().also { FableSolTuning.applyStored(context, it) }
-    private val mapper = FableSolFeatureMapper(params)
-    private val sim = mapper.createSimulation()
+    private var mapper = FableSolFeatureMapper(params)
+    private var sim = mapper.createSimulation()
 
     private var c1Base = FableSolColor.fromColor(Color.parseColor("#F02A4B"))
     private var c2Base = FableSolLayerColorPolicy.baseColors(c1Base, null).end
@@ -79,6 +79,8 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
     private var mPendingFrameTimeNanos = 0L
     private var mLastAudioElapsed = 0L
     private var mGravitySeeded = false
+    private var homeTiltSession: FableSolHomeTiltSession? = null
+    private val homeTiltState = FableSolHomeTiltState()
     private val framePacer = FableSolFramePacer(TARGET_FPS)
     private val gravityInbox = FableSolGravityInbox()
     private val gravityScratch = FloatArray(3)
@@ -342,6 +344,27 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
     internal fun clearPendingAudio() {
         audioInbox.clear()
     }
+
+    internal fun resetHomeSession() {
+        clearPendingAudio()
+        mapper = FableSolFeatureMapper(params)
+        sim = mapper.createSimulation()
+        sim.setRenderViewportDp(width / density, height / density, transparentEnvironment, contentOffsetDp.toDouble())
+        consumedGravitySequence = 0
+        mGravitySeeded = false
+        homeTiltState.reset()
+        applyLatestGravity()
+        sim.update(0.0)
+        mLastAudioElapsed = 0L
+        mLastFrameTimeNanos = 0L
+        mPendingFrameTimeNanos = 0L
+        framePacer.reset()
+        invalidate()
+    }
+    internal fun setHomeTiltSession(session: FableSolHomeTiltSession) {
+        homeTiltSession = session
+        invalidate()
+    }
     private var transparentEnvironment = false
     internal fun setOverlayMode(enabled: Boolean) { transparentEnvironment = enabled; invalidate() }
     private var contentOffsetDp = 0f
@@ -374,10 +397,13 @@ class WaveVisualizerFableSol @JvmOverloads constructor(
         val drainStart = SystemClock.elapsedRealtimeNanos()
         drainAndApply(now)
         val physicsStart = SystemClock.elapsedRealtimeNanos()
+        val home = homeTiltSession?.takeUnless { it.closed }
+        val poseChanged = if (home != null) homeTiltState.apply(sim, home, frameTimeNanos, motionPaused) else false
         if (!motionPaused) {
-            applyLatestGravity()
+            if (home == null) applyLatestGravity()
             sim.update(dt.toDouble())
-        }
+        } else if (poseChanged) sim.update(0.0)
+        if (homeTiltState.needsFrame(home)) postInvalidateOnAnimation()
         val drawStart = SystemClock.elapsedRealtimeNanos()
         renderSamplingNs = 0L
         renderColorNs = 0L

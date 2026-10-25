@@ -45,7 +45,7 @@ class WaveVisualizerFableSolHost private constructor(
         onGlFailure = { activateCanvasFallback() }
         onHdrAvailabilityChanged = { this@WaveVisualizerFableSolHost.onHdrAvailabilityChanged?.invoke() }
     }
-    private var fallbackActive = false
+    @Volatile private var fallbackActive = false
     private var currentBackground: ThingBackground? = null
     private var gravityX = 0f
     private var gravityY = 1f
@@ -64,6 +64,7 @@ class WaveVisualizerFableSolHost private constructor(
     private var particleHolds = 0
     private var simulationPaused = false
     private var hostFrozen = false
+    private var homeTiltSession: FableSolHomeTiltSession? = null
     private var contentOffsetDp = 0f
     private var pendingBufferReady: (() -> Unit)? = null
     private val tuningOverrides = mutableMapOf<String, Double>()
@@ -401,6 +402,23 @@ class WaveVisualizerFableSolHost private constructor(
         canvasFallback?.clearPendingAudio()
     }
 
+    /** 只供首页两次独立语音会话之间使用；资源复用与声音状态延续分开处理。 */
+    internal fun resetHomeSession() {
+        if (fallbackActive) canvasFallback?.resetHomeSession() else glView.resetHomeSession()
+    }
+
+    internal fun beginHomeTilt(): FableSolHomeTiltSession {
+        check(overlayMode)
+        homeTiltSession?.close()
+        return FableSolHomeTiltSession {
+            if (fallbackActive) canvasFallback?.postInvalidateOnAnimation() else glView.requestHomeTiltFrame()
+        }.also {
+            homeTiltSession = it
+            glView.setHomeTiltSession(it)
+            canvasFallback?.setHomeTiltSession(it)
+        }
+    }
+
     internal fun prepareHomeBuffers(width: Int, height: Int) {
         if (overlayMode && !fallbackActive) (glView as? WaveVisualizerFableSolDirect)?.prepareHomeBuffers(width, height)
     }
@@ -440,6 +458,7 @@ class WaveVisualizerFableSolHost private constructor(
         fallback.setContentVerticalOffsetDp(contentOffsetDp)
         currentBackground?.let(fallback::setThingBackground)
         fallback.setContainerGravity(gravityX, gravityY, gravityZ)
+        homeTiltSession?.let(fallback::setHomeTiltSession)
         fallback.setPerformanceMonitor(performanceMonitor)
         fallback.setSimulationPaused(simulationPaused)
         fallback.setFrozen(hostFrozen || particleHolds > 0)
