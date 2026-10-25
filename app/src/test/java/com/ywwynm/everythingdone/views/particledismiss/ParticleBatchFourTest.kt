@@ -134,16 +134,9 @@ class ParticleBatchFourTest {
             "hashSeed = prepared?.seed ?:" in controller)
     }
 
-    @Test fun `预掷的背景消费后必然重掷，两条记事绝不会同色`() {
-        val app = source("app/src/main/java/com/ywwynm/everythingdone/App.kt")
-        assertTrue("创建页只标记消费", "fun consumeNewThingBackground()" in app)
-        assertTrue("重掷之后要清掉消费标记",
-            app.substringAfter("newThingColor      = representative").substringBefore("}")
-                .contains("newThingBackgroundConsumed = false"))
-        val ensure = app.substringAfter("fun ensureNewThingBackground()").substringBefore("}")
-        assertTrue("已消费或从未掷过都要补掷",
-            "newThingBackgroundConsumed" in ensure && "newThingBackground == null" in ensure)
-        // 每一个读预掷值的地方都必须先 ensure 一次。
+    @Test fun `各入口读取预选背景前均确保缓存有效`() {
+        // 消费与重新生成的行为由 RandomBackgroundIntegrationTest 执行实际 App 入口验证。
+        // 此处只保留各读取入口的接线检查，不依赖赋值语句的变量名与空格。
         for (reader in listOf(
             "app/src/main/java/com/ywwynm/everythingdone/activities/ShortcutActivity.kt",
             "app/src/main/java/com/ywwynm/everythingdone/receivers/DailyCreateTodoReceiver.kt",

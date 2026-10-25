@@ -1,12 +1,8 @@
 package com.ywwynm.everythingdone.views.recording.fablesol
 
 import android.graphics.Color
-import kotlin.math.cbrt
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.pow
+import com.ywwynm.everythingdone.utils.OklabColor
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /**
  * 颜色工具（对应 canvas.py 的颜色函数）：sRGB↔线性、OKLab 感知混色、HLS 偏色。
@@ -28,110 +24,19 @@ object FableSolColor {
         (c[2] + (other[2] - c[2]) * f).roundToInt()
     )
 
-    private fun linearChannel(v: Double): Double {
-        val x = v / 255.0
-        return if (x <= 0.04045) x / 12.92 else ((x + 0.055) / 1.055).pow(2.4)
-    }
+    fun rgbToOklab(c: IntArray): DoubleArray = OklabColor.rgbToOklab(c)
 
-    private fun srgbChannel(v: Double): Int {
-        val x = v.coerceIn(0.0, 1.0)
-        val y = if (x <= 0.0031308) 12.92 * x else 1.055 * x.pow(1.0 / 2.4) - 0.055
-        return (y.coerceIn(0.0, 1.0) * 255.0).roundToInt()
-    }
+    fun oklabToRgb(lab: DoubleArray): IntArray = OklabColor.oklabToRgb(lab)
 
-    fun rgbToOklab(c: IntArray): DoubleArray {
-        val r = linearChannel(c[0].toDouble())
-        val g = linearChannel(c[1].toDouble())
-        val b = linearChannel(c[2].toDouble())
-        val l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
-        val m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
-        val s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
-        val l_ = cbrt(l); val m_ = cbrt(m); val s_ = cbrt(s)
-        return doubleArrayOf(
-            0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
-            1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
-            0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
-        )
-    }
+    /** 保持原有色域映射接口，数学实现与新建记事取色共用。 */
+    fun gamutMappedOklab(lab: DoubleArray): DoubleArray = OklabColor.gamutMappedOklab(lab)
 
-    fun oklabToRgb(lab: DoubleArray): IntArray {
-        val linear = oklabToLinearRgb(lab)
-        return intArrayOf(srgbChannel(linear[0]), srgbChannel(linear[1]), srgbChannel(linear[2]))
-    }
+    fun oklabToRgbGamutMapped(lab: DoubleArray): IntArray = OklabColor.oklabToRgbGamutMapped(lab)
 
-    /** 保持 OKLab 明度与色相，把超出 sRGB 的彩度沿同一色相压回色域。 */
-    fun gamutMappedOklab(lab: DoubleArray): DoubleArray {
-        val source = lab.copyOf()
-        source[0] = source[0].coerceIn(0.0, 1.0)
-        if (isOklabInSrgbGamut(source[0], source[1], source[2])) return source
-        val chroma = hypot(source[1], source[2])
-        if (chroma <= ACHROMATIC_EPSILON) {
-            return doubleArrayOf(source[0], 0.0, 0.0)
-        }
-        var low = 0.0
-        var high = 1.0
-        repeat(GAMUT_SEARCH_ITERATIONS) {
-            val scale = (low + high) * 0.5
-            if (isOklabInSrgbGamut(
-                    source[0],
-                    source[1] * scale,
-                    source[2] * scale
-                )
-            ) low = scale else high = scale
-        }
-        return doubleArrayOf(source[0], source[1] * low, source[2] * low)
-    }
+    fun isOklabInSrgbGamut(lab: DoubleArray): Boolean = OklabColor.isOklabInSrgbGamut(lab)
 
-    fun oklabToRgbGamutMapped(lab: DoubleArray): IntArray =
-        oklabToRgb(gamutMappedOklab(lab))
-
-    /** 判断给定 OKLab 坐标是否无需裁切即可落在 sRGB 色域内。 */
-    fun isOklabInSrgbGamut(lab: DoubleArray): Boolean =
-        isOklabInSrgbGamut(lab[0], lab[1], lab[2])
-
-    /** 固定 L/h 时，从中性色轴向外二分求 sRGB 可容纳的最大 OKLCH 彩度。 */
-    fun maximumSrgbChroma(lightness: Double, hueRadians: Double, maximum: Double): Double {
-        var low = 0.0
-        var high = maximum.coerceAtLeast(0.0)
-        if (high <= ACHROMATIC_EPSILON) return 0.0
-        val hueCos = cos(hueRadians)
-        val hueSin = sin(hueRadians)
-        repeat(GAMUT_SEARCH_ITERATIONS) {
-            val chroma = (low + high) * 0.5
-            if (isOklabInSrgbGamut(
-                    lightness,
-                    chroma * hueCos,
-                    chroma * hueSin
-                )
-            ) low = chroma else high = chroma
-        }
-        return low
-    }
-
-    private fun isOklabInSrgbGamut(lightness: Double, a: Double, b: Double): Boolean {
-        val l_ = lightness + 0.3963377774 * a + 0.2158037573 * b
-        val m_ = lightness - 0.1055613458 * a - 0.0638541728 * b
-        val s_ = lightness - 0.0894841775 * a - 1.2914855480 * b
-        val l = l_ * l_ * l_; val m = m_ * m_ * m_; val s = s_ * s_ * s_
-        val red = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
-        val green = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
-        val blue = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
-        return red >= -GAMUT_EPSILON && red <= 1.0 + GAMUT_EPSILON &&
-            green >= -GAMUT_EPSILON && green <= 1.0 + GAMUT_EPSILON &&
-            blue >= -GAMUT_EPSILON && blue <= 1.0 + GAMUT_EPSILON
-    }
-
-    private fun oklabToLinearRgb(lab: DoubleArray): DoubleArray {
-        val bigL = lab[0]; val a = lab[1]; val b = lab[2]
-        val l_ = bigL + 0.3963377774 * a + 0.2158037573 * b
-        val m_ = bigL - 0.1055613458 * a - 0.0638541728 * b
-        val s_ = bigL - 0.0894841775 * a - 1.2914855480 * b
-        val l = l_ * l_ * l_; val m = m_ * m_ * m_; val s = s_ * s_ * s_
-        val r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
-        val g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
-        val bb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
-        return doubleArrayOf(r, g, bb)
-    }
+    fun maximumSrgbChroma(lightness: Double, hueRadians: Double, maximum: Double): Double =
+        OklabColor.maximumSrgbChroma(lightness, hueRadians, maximum)
 
     /** OKLab 空间线性插值（_mix_oklab），避免透明叠层发灰。 */
     fun mixOklab(c1: IntArray, c2: IntArray, f: Double): IntArray {
@@ -188,9 +93,6 @@ object FableSolColor {
         return oklabToRgbGamutMapped(lab)
     }
 
-    private const val GAMUT_SEARCH_ITERATIONS = 22
-    private const val GAMUT_EPSILON = 1e-9
-    private const val ACHROMATIC_EPSILON = 1e-9
 
     // ---- colorsys 端口（0..1） ----
     private fun rgbToHls(r: Double, g: Double, b: Double): DoubleArray {

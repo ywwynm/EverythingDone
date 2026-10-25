@@ -18,6 +18,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
+import java.util.Random
 
 /** 执行实际会话收尾，不加载识别模型或启动麦克风。 */
 @RunWith(RobolectricTestRunner::class)
@@ -54,6 +55,36 @@ class NewThingColorCompletionTest {
     private fun complete(input: Any, discarded: Boolean) {
         inputClass.getDeclaredMethod("complete", String::class.java, String::class.java, Boolean::class.javaPrimitiveType)
             .apply { isAccessible = true }.invoke(input, "", null, discarded)
+    }
+
+    @Test fun `反复读缓存及关闭设置后语音取消都不消耗取色随机序列`() {
+        FrequentSettings.put(preferenceKey, false)
+        val previous = App.newThingBackground
+        val random = ReflectionHelpers.getStaticField<Random>(App::class.java, "sRandom")
+        random.setSeed(129)
+        repeat(12) {
+            App.ensureNewThingBackground()
+            complete(input(), discarded = it % 2 == 0)
+            App.ensureNewThingBackground()
+            assertSame(previous, App.newThingBackground)
+        }
+        assertEquals(Random(129).nextLong(), random.nextLong())
+    }
+
+    @Test fun `关闭设置后普通取消及舍弃不推进取色序列`() {
+        FrequentSettings.put(preferenceKey, false)
+        val previous = App.newThingBackground
+        val random = ReflectionHelpers.getStaticField<Random>(App::class.java, "sRandom")
+        random.setSeed(42)
+        for (result in listOf(Def.Communication.RESULT_CREATE_BLANK_THING,
+                Def.Communication.RESULT_ABANDON_NEW_THING)) {
+            val activity = Robolectric.buildActivity(DetailActivity::class.java).get()
+            ReflectionHelpers.callInstanceMethod<Void>(activity, "createFailed",
+                ReflectionHelpers.ClassParameter.from(Int::class.javaPrimitiveType, result))
+            App.ensureNewThingBackground()
+            assertSame(previous, App.newThingBackground)
+        }
+        assertEquals(Random(42).nextLong(), random.nextLong())
     }
 
     @Test fun `默认设置下上滑取消应使下次新建重新取色`() {

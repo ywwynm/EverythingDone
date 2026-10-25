@@ -120,10 +120,8 @@ class ThingBackground private constructor(
         }
 
         /**
-         * A random [ThingBackground] matching the production new-thing
-         * distribution: 50/50 PURE vs GRADIENT, fully random RGB (per the
-         * color migration plan's "no HSL clamp" rule). Convenience for callers
-         * that need a one-shot random bg without going through App.rollBackground.
+         * 导入／文件夹缺失外观等场景的一次性随机后备，不推进首页新建取色历史。
+         * 首页预选背景统一由 App 持有的 RandomThingBackgroundGenerator 生成。
          */
         @JvmStatic
         fun fromRandom(): ThingBackground {

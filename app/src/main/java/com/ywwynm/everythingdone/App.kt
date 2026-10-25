@@ -17,7 +17,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.database.Cursor
-import android.graphics.Color
 import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
@@ -38,6 +37,7 @@ import com.ywwynm.everythingdone.helpers.FingerprintHelper
 import com.ywwynm.everythingdone.managers.ThingManager
 import com.ywwynm.everythingdone.model.Thing
 import com.ywwynm.everythingdone.model.ThingBackground
+import com.ywwynm.everythingdone.model.RandomThingBackgroundGenerator
 import com.ywwynm.everythingdone.model.ThingListProjection
 import com.ywwynm.everythingdone.speech.SpeechInput
 import com.ywwynm.everythingdone.services.AlarmHealthWorker
@@ -59,7 +59,6 @@ import java.util.ArrayList
 import java.util.Random
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import kotlin.math.abs
 import kotlin.system.exitProcess
 
 /**
@@ -488,6 +487,7 @@ open class App : Application() {
 
         /** 消费当前随机背景：只标记，不立即重新生成。 */
         @JvmStatic
+        @Synchronized
         fun consumeNewThingBackground() {
             newThingBackgroundConsumed = true
         }
@@ -505,6 +505,7 @@ open class App : Application() {
 
         /** 读预掷值之前调一次：已被消费而尚未重掷时立刻补掷。 */
         @JvmStatic
+        @Synchronized
         fun ensureNewThingBackground() {
             if (newThingBackgroundConsumed || newThingBackground == null) updateNewThingColor()
         }
@@ -686,136 +687,34 @@ open class App : Application() {
         }
 
         /**
-         * Roll a random background for the next new-thing creation.
-         *
-         * Phase 3 of color migration:
-         * - Generates a PURE-mode [ThingBackground] with completely random RGB
-         *   (per Q5 of docs/features/color-system-migration/plan.md: full
-         *   spectrum, no HSL clamp).
-         * - Avoids landing on the same color as the previous [newThingColor],
-         *   or any of the colors in the up-to-4 neighbouring rows around the
-         *   prospective insertion point (so a new card doesn't sit next to a
-         *   perceptually-identical sibling).
-         *
-         * Phase 4 will extend this to a 50/50 PURE-vs-GRADIENT roll.
-         *
-         * Method name kept as-is for source compat — the field it ultimately writes
-         * is now [newThingBackground] (with [newThingColor] kept as the
-         * representative-int companion).
+         * 生成下一次新建的完整背景。只有此入口推进色系历史；缓存读取与取消保色均不推进。
+         * 纯色和渐变端点统一分层抽样，邻近记事的两端参与 OKLab 色差判断。
          */
         @JvmStatic
+        @Synchronized
         fun updateNewThingColor() {
-            var bg: ThingBackground = rollBackground()
-
-            // Phase 3 logic preserved: try not to repeat the previous new-thing colour
-            // and any of the up-to-4 neighbouring cards by RGB-distance on the
-            // representative.
-            var representative: Int = bg.representativeColor()
-            while (ThingManager.isTotallyInitialized() && app!!.mThingManager != null
-                    && app!!.mStatus == Def.ThingStatus.UNDERWAY) {
-                val things: MutableList<Thing?> = app!!.mThingManager!!.getThings() ?: break
-
-                val size: Int = things.size
-                if (size <= 1) {
-                    break
+            val neighbors = ArrayList<ThingBackground>(5)
+            newThingBackground?.let(neighbors::add)
+            val application = app
+            if (ThingManager.isTotallyInitialized() && application?.mThingManager != null
+                    && application.mStatus == Def.ThingStatus.UNDERWAY) {
+                val things = application.mThingManager!!.getThings()
+                if (things != null && things.size > 1) {
+                    val index = application.mThingManager!!.getPositionToInsertNewThing()
+                    val start = (index - 2).coerceAtLeast(1)
+                    val end = minOf(start + 3, things.lastIndex)
+                    for (i in start..end) things[i]?.getBackground()?.let(neighbors::add)
                 }
-
-                val index: Int = app!!.mThingManager!!.getPositionToInsertNewThing()
-                val existedColors = IntArray(4)
-                var start: Int = index - 2
-                var end: Int = index + 1
-                while (start < 1) {
-                    start++
-                    end++
-                }
-                if (start in 1..<size) {
-                    var i: Int = start
-                    var j = 0
-                    while (i <= end) {
-                        if (i < size) {
-                            val temp: Thing? = things[i]
-                            if (temp != null) {
-                                existedColors[j++] = temp.getBackground()!!.representativeColor()
-                            }
-                        }
-                        i++
-                    }
-                }
-
-                var spins = 0
-                while ((isInsideNear(existedColors, representative) || tooClose(representative, newThingColor))
-                        && spins++ < 32) {
-                    bg             = rollBackground()
-                    representative = bg.representativeColor()
-                }
-
-                break
             }
-
-            newThingBackground = bg
-            newThingColor      = representative
+            val background = newThingBackgroundGenerator.next(neighbors)
+            newThingBackground = background
+            newThingColor = background.representativeColor()
             newThingBackgroundConsumed = false
         }
 
-        /**
-         * Phase 4.e: 50/50 PURE vs two-colour linear-gradient background, matching
-         * Everything-Android's reference. Random RGB throughout (per Q5 of the plan —
-         * no HSL clamp).
-         */
-        private fun rollBackground(): ThingBackground {
-            if (sRandom.nextBoolean()) {
-                return ThingBackground.pure(randomColor())
-            }
-            val s: Int = randomColor()
-            var e: Int = randomColor()
-            // Avoid degenerate gradient stops feeling identical — re-roll the end colour
-            // a few times if it's too close to the start.
-            var i = 0
-            while (i < 4 && tooClose(s, e)) {
-                e = randomColor()
-                i++
-            }
-            val orientations: Array<ThingBackground.Orientation> =
-                ThingBackground.Orientation.entries.toTypedArray()
-            val o: ThingBackground.Orientation = orientations[sRandom.nextInt(orientations.size)]
-            return ThingBackground.gradient(s, e, o)
-        }
+        private val sRandom = Random()
+        private val newThingBackgroundGenerator = RandomThingBackgroundGenerator(sRandom)
 
-        /** Full-spectrum random RGB — matches Everything-Android's `newRandomColor()`. */
-        private fun randomColor(): Int {
-            return Color.rgb(
-                    sRandom.nextInt(256), sRandom.nextInt(256), sRandom.nextInt(256))
-        }
-
-        /** Perceptual-ish RGB distance threshold for "feels like the same color". */
-        private const val NEAR_THRESHOLD: Int = 60
-
-        private fun tooClose(a: Int, b: Int): Boolean {
-            if (a == 0 || b == 0) return false // 0 used as "unset" sentinel
-            val dr: Int = Color.red(a)   - Color.red(b)
-            val dg: Int = Color.green(a) - Color.green(b)
-            val db: Int = Color.blue(a)  - Color.blue(b)
-            // Cheap approximation: sum of |Δ| rather than Euclidean — fine for "avoid duplicates".
-            return abs(dr) + abs(dg) + abs(db) < NEAR_THRESHOLD
-        }
-
-        private fun isInsideNear(arr: IntArray, color: Int): Boolean {
-            for (c in arr) {
-                if (tooClose(color, c)) return true
-            }
-            return false
-        }
-
-        private val sRandom: Random = Random()
-
-        private fun isInside(arr: IntArray, value: Int): Boolean {
-            for (elem in arr) {
-                if (elem == value) {
-                    return true
-                }
-            }
-            return false
-        }
     }
 
 }
