@@ -228,7 +228,7 @@
             android:theme="@style/EverythingDoneTheme.Settings"/>
 
         <activity android:name=".activities.SpeechSettingsActivity"
-            android:exported="false" android:label="@string/speech_settings_title"
+            android:exported="false" android:label="@string/speech_page_title"
             android:theme="@style/EverythingDoneTheme.Settings" />
 
         <!--

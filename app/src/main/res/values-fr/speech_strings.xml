@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">Saisie vocale</string>
+    <string name="speech_behavior">Comportement</string>
+    <string name="speech_runtime_name">Environnement de reconnaissance vocale hors ligne</string>
+    <string name="speech_runtime_info">Reconnaître la voix hors ligne sur cet appareil</string>
+    <string name="speech_description_download_size">%1$s · environ %2$s</string>
+    <string name="speech_enable">Maintenir le bouton de création enfoncé pour créer un élément à la voix</string>
+    <string name="speech_save_audio">Enregistrer aussi l’audio en pièce jointe de l’élément</string>
+    <string name="speech_models">Modèles de reconnaissance</string>
+    <string name="speech_model_480">Équilibré</string>
+    <string name="speech_model_160">Faible latence</string>
+    <string name="speech_model_480_download_name">Modèle équilibré</string>
+    <string name="speech_model_160_download_name">Modèle à faible latence</string>
+    <string name="speech_metered_message">@string/spatial_metered_message</string>
+    <string name="speech_model_info">Prend en charge le chinois, l’anglais ; texte actualisé environ toutes les %1$d ms</string>
+    <string name="speech_delete_confirm">Supprimer ce composant vocal de l’appareil ? Il faudra le télécharger à nouveau pour l’utiliser. Supprimer l’environnement ou le modèle sélectionné désactive aussi la saisie vocale.</string>
+    <string name="speech_listening">À l’écoute · relâchez pour enregistrer, glissez vers le haut pour annuler</string>
+    <string name="speech_cancel_hint">Relâchez pour annuler · glissez vers le bas pour continuer</string>
+    <string name="speech_finalizing">Finalisation de la reconnaissance…</string>
+    <string name="speech_say_now">Commencez à parler</string>
+    <string name="speech_saved">Élément créé à la voix</string>
+    <string name="speech_interrupted_saved">Saisie vocale interrompue ; contenu enregistré</string>
+    <string name="speech_permission_ready">Accès au microphone autorisé. Maintenez à nouveau le bouton enfoncé pour parler.</string>
+    <string name="speech_microphone_permission">Autorisation du microphone</string>
+    <string name="speech_permission_denied">L’autorisation du microphone est nécessaire pour la saisie vocale</string>
+    <string name="speech_permission_settings">Ouvrir les paramètres</string>
+    <string name="speech_permission_settings_message">L’accès au microphone est désactivé. Autorisez-le dans les paramètres système de l’application. Revenez et maintenez le bouton de création enfoncé pour parler.</string>
+    <string name="speech_undo_changed">L’élément a été modifié ; sa création n’a pas été annulée</string>
+    <string name="speech_download_waiting">En attente d’un réseau · %1$s</string>
+    <string name="speech_download_preparing">Préparation du téléchargement…</string>
+    <string name="speech_runtime_installing">Vérification et installation de l’environnement…</string>
+    <string name="speech_model_installing">Vérification et installation du modèle…</string>
+    <string name="speech_download_channel">Téléchargements de composants vocaux</string>
+    <string name="speech_error_unsupported">L’architecture de cet appareil ne prend pas en charge la reconnaissance vocale hors ligne</string>
+    <string name="speech_error_space">Conservez au moins %1$s d’espace libre</string>
+    <string name="speech_download_retry">Appuyez pour réessayer</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

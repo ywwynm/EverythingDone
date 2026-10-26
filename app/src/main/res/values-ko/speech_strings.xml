@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">음성 입력</string>
+    <string name="speech_behavior">동작</string>
+    <string name="speech_runtime_name">오프라인 음성 인식 실행 환경</string>
+    <string name="speech_runtime_info">이 기기에서 오프라인 음성 인식 실행</string>
+    <string name="speech_description_download_size">%1$s · 약 %2$s</string>
+    <string name="speech_enable">새 항목 버튼을 길게 눌러 음성으로 항목 만들기</string>
+    <string name="speech_save_audio">음성도 항목의 첨부 파일로 저장</string>
+    <string name="speech_models">인식 모델</string>
+    <string name="speech_model_480">균형</string>
+    <string name="speech_model_160">저지연</string>
+    <string name="speech_model_480_download_name">균형 모델</string>
+    <string name="speech_model_160_download_name">저지연 모델</string>
+    <string name="speech_metered_message">@string/spatial_metered_message</string>
+    <string name="speech_model_info">중국어, 영어 지원, 약 %1$d ms마다 텍스트 갱신</string>
+    <string name="speech_delete_confirm">기기에서 이 음성 구성 요소를 삭제할까요? 다시 사용하려면 다운로드해야 합니다. 실행 환경이나 선택한 모델을 삭제하면 음성 입력도 꺼집니다.</string>
+    <string name="speech_listening">듣는 중 · 놓으면 저장, 위로 밀면 취소</string>
+    <string name="speech_cancel_hint">놓으면 취소 · 아래로 밀면 계속</string>
+    <string name="speech_finalizing">인식 결과 확정 중…</string>
+    <string name="speech_say_now">말씀하세요</string>
+    <string name="speech_saved">음성으로 항목을 만들었습니다</string>
+    <string name="speech_interrupted_saved">음성 입력이 중단되어 내용을 저장했습니다</string>
+    <string name="speech_permission_ready">마이크 권한이 허용되었습니다. 버튼을 다시 길게 누르고 말씀하세요.</string>
+    <string name="speech_microphone_permission">마이크 권한</string>
+    <string name="speech_permission_denied">음성 입력을 사용하려면 마이크 권한이 필요합니다</string>
+    <string name="speech_permission_settings">설정 열기</string>
+    <string name="speech_permission_settings_message">마이크 접근이 꺼져 있습니다. 앱의 시스템 설정에서 마이크 권한을 허용하세요. 돌아온 후 새 항목 버튼을 길게 누르고 말씀하세요.</string>
+    <string name="speech_undo_changed">항목이 수정되어 만들기를 실행 취소하지 않았습니다</string>
+    <string name="speech_download_waiting">네트워크 대기 중 · %1$s</string>
+    <string name="speech_download_preparing">다운로드 준비 중…</string>
+    <string name="speech_runtime_installing">실행 환경 확인 및 설치 중…</string>
+    <string name="speech_model_installing">모델 확인 및 설치 중…</string>
+    <string name="speech_download_channel">음성 구성 요소 다운로드</string>
+    <string name="speech_error_unsupported">이 기기의 아키텍처는 오프라인 음성 인식을 지원하지 않습니다</string>
+    <string name="speech_error_space">최소 %1$s의 여유 공간을 확보하세요</string>
+    <string name="speech_download_retry">탭하여 다시 시도</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

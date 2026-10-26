@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">Голосовой ввод</string>
+    <string name="speech_behavior">Поведение</string>
+    <string name="speech_runtime_name">Среда офлайн-распознавания речи</string>
+    <string name="speech_runtime_info">Распознавание речи на этом устройстве без интернета</string>
+    <string name="speech_description_download_size">%1$s · около %2$s</string>
+    <string name="speech_enable">Удерживать кнопку новой записи для создания записи голосом</string>
+    <string name="speech_save_audio">Также сохранять аудио как вложение записи</string>
+    <string name="speech_models">Модели распознавания</string>
+    <string name="speech_model_480">Сбалансированная</string>
+    <string name="speech_model_160">Низкая задержка</string>
+    <string name="speech_model_480_download_name">Сбалансированная модель</string>
+    <string name="speech_model_160_download_name">Модель с низкой задержкой</string>
+    <string name="speech_metered_message">@string/spatial_metered_message</string>
+    <string name="speech_model_info">Поддерживает китайский, английский; текст обновляется примерно каждые %1$d мс</string>
+    <string name="speech_delete_confirm">Удалить этот компонент распознавания речи с устройства? Для повторного использования его потребуется скачать снова. Удаление среды или выбранной модели также отключает голосовой ввод.</string>
+    <string name="speech_listening">Слушаю · отпустите для сохранения, сдвиньте вверх для отмены</string>
+    <string name="speech_cancel_hint">Отпустите для отмены · сдвиньте вниз для продолжения</string>
+    <string name="speech_finalizing">Завершение распознавания…</string>
+    <string name="speech_say_now">Начните говорить</string>
+    <string name="speech_saved">Запись создана голосом</string>
+    <string name="speech_interrupted_saved">Голосовой ввод прерван; содержимое сохранено</string>
+    <string name="speech_permission_ready">Доступ к микрофону разрешён. Снова удерживайте кнопку, чтобы говорить.</string>
+    <string name="speech_microphone_permission">Разрешение на микрофон</string>
+    <string name="speech_permission_denied">Для голосового ввода требуется разрешение на микрофон</string>
+    <string name="speech_permission_settings">Открыть настройки</string>
+    <string name="speech_permission_settings_message">Доступ к микрофону отключён. Разрешите его в системных настройках приложения. Вернитесь и удерживайте кнопку новой записи, чтобы говорить.</string>
+    <string name="speech_undo_changed">Запись была изменена; создание не отменено</string>
+    <string name="speech_download_waiting">Ожидание сети · %1$s</string>
+    <string name="speech_download_preparing">Подготовка к скачиванию…</string>
+    <string name="speech_runtime_installing">Проверка и установка среды…</string>
+    <string name="speech_model_installing">Проверка и установка модели…</string>
+    <string name="speech_download_channel">Скачивание компонентов распознавания речи</string>
+    <string name="speech_error_unsupported">Архитектура этого устройства не поддерживает офлайн-распознавание речи</string>
+    <string name="speech_error_space">Освободите не менее %1$s</string>
+    <string name="speech_download_retry">Нажмите, чтобы повторить</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

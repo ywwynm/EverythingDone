@@ -16,7 +16,7 @@
             android:accessibilityLiveRegion="polite" />
     </LinearLayout>
     <ImageView android:id="@+id/btn_speech_component" style="@style/SpeechSettingsAction"
-        android:contentDescription="@string/speech_download" />
+        android:contentDescription="@string/spatial_download" />
     <ImageView android:id="@+id/iv_speech_component_delete" style="@style/SpeechSettingsAction"
         android:contentDescription="@string/speech_delete" android:visibility="gone" />
 </LinearLayout>

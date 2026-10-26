@@ -1,6 +1,11 @@
-# Localization Followups
+# 本地化后续事项
 
-Migrated from global `memory/followups.md` on 2026-06-06. This file keeps feature-scoped history out of startup memory while preserving the original notes.
+2026-06-06 从全局 `memory/followups.md` 迁入，保留本功能的历史记录。
+
+## 2026-10-25：高级设置其它项目的长译文与大字体排版（待处理）
+
+- 语音设置复核时观察到：三星 1.3 倍字体的法文高级设置中，锁屏显示与延迟关闭通知等既有固定高度行出现文字裁切；一加德文相邻行也较拥挤。日文和德文「不允许在显示后的 2 秒内关闭常驻通知」还含既有 `Don'` 残留。
+- 这些项目不属于本轮语音入口颜色与行为行高修正，后续需单独校正文案并让长文字设置行按内容增高。证据：`build/speech-settings/samsung-layout-fix/advanced-entry.png`、`oneplus-layout-fix/advanced-entry.png`、`meizu-layout-fix/advanced-entry.png`。本轮没有修改这些项目。
 
 ## 2026-10-11 — 术语、错义及表达审查后的修订（已完成）
 

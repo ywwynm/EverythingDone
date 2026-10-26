@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">Entrada de voz</string>
+    <string name="speech_behavior">Comportamiento</string>
+    <string name="speech_runtime_name">Entorno de reconocimiento de voz sin conexión</string>
+    <string name="speech_runtime_info">Reconocer la voz sin conexión en este dispositivo</string>
+    <string name="speech_description_download_size">%1$s · aprox. %2$s</string>
+    <string name="speech_enable">Mantener pulsado el botón de nueva cosa para crear una cosa por voz</string>
+    <string name="speech_save_audio">Guardar también el audio como adjunto de la cosa</string>
+    <string name="speech_models">Modelos de reconocimiento</string>
+    <string name="speech_model_480">Equilibrado</string>
+    <string name="speech_model_160">Baja latencia</string>
+    <string name="speech_model_480_download_name">Modelo equilibrado</string>
+    <string name="speech_model_160_download_name">Modelo de baja latencia</string>
+    <string name="speech_metered_message">@string/spatial_metered_message</string>
+    <string name="speech_model_info">Admite chino, inglés; el texto se actualiza aprox. cada %1$d ms</string>
+    <string name="speech_delete_confirm">¿Eliminar este componente de voz del dispositivo? Tendrás que descargarlo de nuevo para usarlo. Eliminar el entorno o el modelo seleccionado también desactiva la entrada de voz.</string>
+    <string name="speech_listening">Escuchando · suelta para guardar, desliza hacia arriba para cancelar</string>
+    <string name="speech_cancel_hint">Suelta para cancelar · desliza hacia abajo para continuar</string>
+    <string name="speech_finalizing">Finalizando reconocimiento…</string>
+    <string name="speech_say_now">Empieza a hablar</string>
+    <string name="speech_saved">Cosa creada por voz</string>
+    <string name="speech_interrupted_saved">Entrada de voz interrumpida; contenido guardado</string>
+    <string name="speech_permission_ready">Permiso de micrófono concedido. Mantén pulsado el botón de nuevo para hablar.</string>
+    <string name="speech_microphone_permission">Permiso de micrófono</string>
+    <string name="speech_permission_denied">Se necesita permiso de micrófono para la entrada de voz</string>
+    <string name="speech_permission_settings">Abrir ajustes</string>
+    <string name="speech_permission_settings_message">El acceso al micrófono está desactivado. Permítelo en los ajustes del sistema de la aplicación. Vuelve y mantén pulsado el botón de nueva cosa para hablar.</string>
+    <string name="speech_undo_changed">La cosa se ha editado; no se ha deshecho su creación</string>
+    <string name="speech_download_waiting">Esperando una red · %1$s</string>
+    <string name="speech_download_preparing">Preparando descarga…</string>
+    <string name="speech_runtime_installing">Verificando e instalando el entorno…</string>
+    <string name="speech_model_installing">Verificando e instalando el modelo…</string>
+    <string name="speech_download_channel">Descargas de componentes de voz</string>
+    <string name="speech_error_unsupported">La arquitectura de este dispositivo no admite reconocimiento de voz sin conexión</string>
+    <string name="speech_error_space">Deja al menos %1$s de espacio libre</string>
+    <string name="speech_download_retry">Toca para reintentar</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

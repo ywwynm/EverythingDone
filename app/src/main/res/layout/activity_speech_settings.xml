@@ -19,37 +19,23 @@
             <androidx.cardview.widget.CardView style="@style/SpeechSettingsCard">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                     <TextView android:id="@+id/tv_title_group_speech_input" style="@style/SpeechSettingsGroupTitle"
-                        android:text="@string/speech_page_title" android:drawableStart="@drawable/ic_user_interface_settings" />
-                    <LinearLayout android:id="@+id/row_speech_enable" style="@style/SpeechSettingsRow">
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                            android:layout_weight="1" android:layout_marginEnd="12dp" android:orientation="vertical">
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                                android:text="@string/speech_enable" android:textSize="16sp" />
-                            <TextView android:id="@+id/tv_speech_readiness" style="@style/SpeechSettingsDescription" />
-                        </LinearLayout>
+                        android:text="@string/speech_behavior" android:drawableStart="@drawable/ic_user_interface_settings" />
+                    <LinearLayout android:id="@+id/row_speech_enable" style="@style/SpeechSettingsBehaviorRow">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:layout_marginEnd="12dp"
+                            android:text="@string/speech_enable" android:textSize="16sp" />
                         <androidx.appcompat.widget.AppCompatCheckBox android:id="@+id/cb_speech_enable"
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:contentDescription="@string/speech_enable" />
                     </LinearLayout>
-                    <LinearLayout android:id="@+id/row_speech_permission" style="@style/SpeechSettingsRow"
-                        android:orientation="vertical" android:visibility="gone">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:text="@string/speech_microphone_permission" android:textSize="16sp" />
-                        <TextView style="@style/SpeechSettingsDescription" android:text="@string/speech_permission_request" />
-                    </LinearLayout>
-                    <LinearLayout android:id="@+id/row_speech_save_audio" style="@style/SpeechSettingsRow">
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                            android:layout_weight="1" android:layout_marginEnd="12dp" android:orientation="vertical">
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                                android:text="@string/speech_save_audio" android:textSize="16sp" />
-                            <TextView style="@style/SpeechSettingsDescription" android:text="@string/speech_save_audio_summary" />
-                        </LinearLayout>
+                    <LinearLayout android:id="@+id/row_speech_save_audio" style="@style/SpeechSettingsBehaviorRow">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:layout_marginEnd="12dp"
+                            android:text="@string/speech_save_audio" android:textSize="16sp" />
                         <androidx.appcompat.widget.AppCompatCheckBox android:id="@+id/cb_speech_save_audio"
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:contentDescription="@string/speech_save_audio" />
                     </LinearLayout>
-                    <TextView style="@style/SpeechSettingsDescription" android:text="@string/speech_privacy"
-                        android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingBottom="10dp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
             <androidx.cardview.widget.CardView style="@style/SpeechSettingsCard">
@@ -65,8 +51,6 @@
                         android:text="@string/speech_models" android:drawableStart="@drawable/ic_data_settings" />
                     <include android:id="@+id/row_speech_model_480" layout="@layout/item_speech_component" />
                     <include android:id="@+id/row_speech_model_160" layout="@layout/item_speech_component" />
-                    <TextView style="@style/SpeechSettingsDescription" android:text="@string/speech_model_download_info"
-                        android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingBottom="10dp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
         </LinearLayout>

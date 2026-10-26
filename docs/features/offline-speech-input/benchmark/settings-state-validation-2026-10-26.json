@@ -1,0 +1,414 @@
+{
+  "date": "2026-10-26",
+  "description": "语音设置有效选择、整行禁用、同页安装布局及真实下载验证",
+  "reports": [
+    {
+      "scene": "oneplus-transitions-stale-red",
+      "model": "PLZ110",
+      "checks": 272,
+      "failures": [
+        "unavailable preference falls back to installed balanced",
+        "blocked row disabled 2131297176",
+        "blocked text faded 2131297176/2131297626",
+        "blocked text faded 2131297176/2131297624",
+        "blocked text faded 2131297176/2131297625",
+        "blocked row disabled 2131297175",
+        "blocked text faded 2131297175/2131297626",
+        "blocked text faded 2131297175/2131297624",
+        "blocked text faded 2131297175/2131297625",
+        "completed radio has 12dp gap",
+        "completed gap matches reopened"
+      ],
+      "samples": [
+        {
+          "scene": "default-no-preference",
+          "chunk": 480,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "stored-selection-unavailable",
+          "chunk": 480,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "completed-without-reopening",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 168,
+          "gapDp": 0,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "reopened",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "selected-low-latency",
+          "chunk": 160,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        }
+      ],
+      "rawReportSha256": "2b31fad6db7f7f9bb35946ba6f67843a8bdcd56588ae6e572161fcbe41aaec4f"
+    },
+    {
+      "scene": "samsung-transitions-red",
+      "model": "SM-S9180",
+      "checks": 272,
+      "failures": [
+        "unavailable preference falls back to installed balanced",
+        "blocked row disabled 2131297176",
+        "blocked text faded 2131297176/2131297626",
+        "blocked text faded 2131297176/2131297624",
+        "blocked text faded 2131297176/2131297625",
+        "blocked row disabled 2131297175",
+        "blocked text faded 2131297175/2131297626",
+        "blocked text faded 2131297175/2131297624",
+        "blocked text faded 2131297175/2131297625",
+        "completed radio has 12dp gap",
+        "completed gap matches reopened"
+      ],
+      "samples": [
+        {
+          "scene": "default-no-preference",
+          "chunk": 480,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "stored-selection-unavailable",
+          "chunk": 480,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "completed-without-reopening",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 180,
+          "gapDp": 0,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "reopened",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "selected-low-latency",
+          "chunk": 160,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        }
+      ],
+      "rawReportSha256": "68ae16424711c3f23a6a3d848a356db1937f9de3eccd863a9e607eed90acb713"
+    },
+    {
+      "scene": "oneplus-transitions-green",
+      "model": "PLZ110",
+      "checks": 272,
+      "failures": [],
+      "samples": [
+        {
+          "scene": "default-no-preference",
+          "chunk": 480,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "stored-selection-unavailable",
+          "chunk": 480,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "completed-without-reopening",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "reopened",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "selected-low-latency",
+          "chunk": 160,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        }
+      ],
+      "rawReportSha256": "d1f96267c974f6f0e99e23a473d0851b9c391131acd1b3bb46dbaf2488db8e06"
+    },
+    {
+      "scene": "samsung-transitions-green",
+      "model": "SM-S9180",
+      "checks": 272,
+      "failures": [],
+      "samples": [
+        {
+          "scene": "default-no-preference",
+          "chunk": 480,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "stored-selection-unavailable",
+          "chunk": 480,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "completed-without-reopening",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "reopened",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "selected-low-latency",
+          "chunk": 160,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 225,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        }
+      ],
+      "rawReportSha256": "544c88a403207b143b9737811991c8b3a6fd9f08e76a981697b7313d01f0d160"
+    },
+    {
+      "scene": "meizu-transitions-green",
+      "model": "MEIZU 20 Inf",
+      "checks": 272,
+      "failures": [],
+      "samples": [
+        {
+          "scene": "default-no-preference",
+          "chunk": 480,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "stored-selection-unavailable",
+          "chunk": 480,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "completed-without-reopening",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "reopened",
+          "chunk": 160,
+          "checked": false,
+          "drawableChecked": false,
+          "centerAlpha": 0,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已下载安装 · 169 MB"
+        },
+        {
+          "scene": "selected-low-latency",
+          "chunk": 160,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        }
+      ],
+      "rawReportSha256": "c36a4b35013536bdcf49af0a0078656b8129f56b3e1143bdaef044ada22757b8"
+    },
+    {
+      "scene": "oneplus-real-download",
+      "model": "PLZ110",
+      "checks": 179,
+      "failures": [],
+      "samples": [
+        {
+          "scene": "real-completed",
+          "chunk": 160,
+          "checked": true,
+          "drawableChecked": true,
+          "centerAlpha": 255,
+          "textLeft": 210,
+          "gapDp": 12,
+          "status": "已启用 · 169 MB"
+        },
+        {
+          "scene": "native-after-real-download",
+          "variant": "MS160"
+        }
+      ],
+      "rawReportSha256": "ee7ca802cdbe86b1d74266677b089045b1777f372bc363e4e1c5ea9fad836684"
+    }
+  ],
+  "unitTests": [
+    {
+      "name": "com.ywwynm.everythingdone.speech.NewThingColorCompletionTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "com.ywwynm.everythingdone.speech.SpeechDownloadPromptTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "com.ywwynm.everythingdone.speech.SpeechEntranceProgressTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "com.ywwynm.everythingdone.speech.SpeechLandingGeometryTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "com.ywwynm.everythingdone.speech.SpeechPreferencesTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "com.ywwynm.everythingdone.speech.SpeechSessionTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0"
+    }
+  ],
+  "sourceSha256": {
+    "app/src/main/java/com/ywwynm/everythingdone/activities/SpeechSettingsActivity.kt": "14354a5940a694dc30f0b652da1ea7481fe79d28b4cbfa211b0d102239883d22",
+    "app/src/main/java/com/ywwynm/everythingdone/speech/SpeechPreferences.kt": "f39db87653db0425bcb6f999ac86ebe75ab89a50f766efa919fec8fdb1fe098d",
+    "app/src/main/java/com/ywwynm/everythingdone/speech/SpeechInput.kt": "60420289ed93e8f7ed62c43bdadd3f063ad20a456a123b38e316ec63a3d2e996",
+    "app/src/main/java/com/ywwynm/everythingdone/speech/SpeechDownloadWorker.kt": "319dc60ec89a2fc513bffdc7a0baba2a086350a993a82d2f6b55fba9c6e1aa55",
+    "app/src/debug/java/com/ywwynm/everythingdone/speechprototype/SpeechSettingsProbe.kt": "883ac7c8f5f8c920cc2723bf941a7427fe1e907f164c036d65dfd0ea21c142ff",
+    "app/src/test/java/com/ywwynm/everythingdone/speech/SpeechPreferencesTest.kt": "f6a62a5f480a79ab8cbf65b8224d76d6a89e76385afa92f661d2185c84c5140e"
+  },
+  "boundaries": [
+    "默认无偏好对照正常；失效偏好重现无选中，无法追溯用户当时的具体操作。",
+    "连续布局检查暂存已有组件；只有 oneplus-real-download 使用真实下载。",
+    "测试不创建记事，偏好、语言、字体和原模型已恢复。"
+  ],
+  "publication": {
+    "debugUpdateCode": 202610260235,
+    "apkUrl": "http://120.25.194.207/everythingdone-updates/debug/apk/app-debug-202610260235.apk",
+    "sha256": "c5c5f50485fee39a84fbf373cb31389f92381ec02f3f9bc54a0c3d9d3907061f",
+    "sizeBytes": 34111882,
+    "publishedAt": "2026-10-26T02:35:24.309622900Z",
+    "signerSha256": "06b552f17449b489e168f368716adbc3c8bbc371b1355a1413f53afeeda836ed",
+    "alignment16KiB": true
+  },
+  "installedDevices": [
+    "OnePlus 15T",
+    "Samsung S23 Ultra",
+    "Meizu 20 Infinity"
+  ],
+  "installedApkHashesMatch": true
+}

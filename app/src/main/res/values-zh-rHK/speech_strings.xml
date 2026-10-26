@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">語音輸入</string>
+    <string name="speech_behavior">行為</string>
+    <string name="speech_runtime_name">離線語音識別運行環境</string>
+    <string name="speech_runtime_info">在本機執行離線語音識別</string>
+    <string name="speech_description_download_size">%1$s · 約%2$s</string>
+    <string name="speech_enable">長按新增記事按鈕以透過語音建立記事</string>
+    <string name="speech_save_audio">將語音同時儲存為記事附件</string>
+    <string name="speech_models">識別模型</string>
+    <string name="speech_model_480">均衡</string>
+    <string name="speech_model_160">低延遲</string>
+    <string name="speech_model_480_download_name">均衡模型</string>
+    <string name="speech_model_160_download_name">低延遲模型</string>
+    <string name="speech_metered_message">%1$s需要下載%2$s；中斷後可以續傳。</string>
+    <string name="speech_model_info">支援中文、英文，文字約每 %1$d ms更新</string>
+    <string name="speech_delete_confirm">刪除本機的此項語音元件？再次使用時需要重新下載。刪除運行環境或目前模型也會關閉語音輸入。</string>
+    <string name="speech_listening">正在聆聽 · 放開完成，上滑取消</string>
+    <string name="speech_cancel_hint">放開取消 · 下滑可繼續</string>
+    <string name="speech_finalizing">正在確認識別結果…</string>
+    <string name="speech_say_now">請開始說話</string>
+    <string name="speech_saved">已建立語音記事</string>
+    <string name="speech_interrupted_saved">語音輸入已中斷，內容已儲存</string>
+    <string name="speech_permission_ready">麥克風權限已開啟，請再次長按說話</string>
+    <string name="speech_microphone_permission">麥克風權限</string>
+    <string name="speech_permission_denied">尚未取得麥克風權限，無法使用語音輸入</string>
+    <string name="speech_permission_settings">前往設定</string>
+    <string name="speech_permission_settings_message">麥克風存取已關閉。請在應用程式的系統設定中允許麥克風權限，返回後再次長按新增記事按鈕說話。</string>
+    <string name="speech_undo_changed">記事已修改，未復原建立操作</string>
+    <string name="speech_download_waiting">正在等待網絡 · %1$s</string>
+    <string name="speech_download_preparing">正在準備下載…</string>
+    <string name="speech_runtime_installing">正在驗證並安裝運行環境…</string>
+    <string name="speech_model_installing">正在驗證並安裝模型…</string>
+    <string name="speech_download_channel">語音元件下載</string>
+    <string name="speech_error_unsupported">本機架構暫不支援離線語音識別</string>
+    <string name="speech_error_space">請至少保留%1$s可用空間</string>
+    <string name="speech_download_retry">請點擊重試</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

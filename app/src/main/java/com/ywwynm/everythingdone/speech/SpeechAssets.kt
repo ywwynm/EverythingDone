@@ -33,6 +33,7 @@ object SpeechAssets {
     fun root(context: Context) = File(context.noBackupFilesDir, "offline-speech/v1").apply { mkdirs() }
     private fun runtime(context: Context) = File(root(context), "runtime/${abi()}/libsherpa-onnx-jni.so")
     fun runtimeReady(context: Context) = abi()?.let { runtime(context).length() == libraries.getValue(it).size } == true
+    fun runtimeInstalledBytes(context: Context) = runtime(context).length()
     fun modelFiles(variant: SpeechVariant) = linkedMapOf(
         "encoder.int8.onnx" to Spec(155278641, variant.encoderSha),
         "decoder.onnx" to Spec(11309084, "a1cbc9eac2d5e3fb6617a218c67ad6daaa7f4e0fd225f08b2c22ab0413c8c257"),
@@ -47,6 +48,10 @@ object SpeechAssets {
         return if (!complete(directory, variant) && complete(legacy, variant)) legacy else directory
     }
     fun modelReady(context: Context, variant: SpeechVariant) = complete(modelDirectory(context, variant), variant)
+    fun modelInstalledBytes(context: Context, variant: SpeechVariant): Long {
+        val directory = modelDirectory(context, variant)
+        return modelFiles(variant).keys.sumOf { File(directory, it).length() }
+    }
     fun ready(context: Context) = runtimeReady(context) && modelReady(context, SpeechPreferences.variant(context))
     fun verifyModel(context: Context, variant: SpeechVariant): File = modelDirectory(context, variant).also { directory ->
         modelFiles(variant).forEach { (name, spec) -> verify(File(directory, name), spec) }

@@ -61,7 +61,7 @@ object SpeechInput {
         }
         androidx.core.content.ContextCompat.registerReceiver(app, off, IntentFilter(Intent.ACTION_SCREEN_OFF), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
     }
-    fun assetsChanged() { main.post { preload() } }
+    fun assetsChanged() { main.post { settingsChanged() } }
     fun settingsChanged() { evict(); preload() }
     fun refreshMicrophonePermission() {
         if (installed && SpeechMicrophonePermission.granted(app) &&

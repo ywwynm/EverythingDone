@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">Spracheingabe</string>
+    <string name="speech_behavior">Verhalten</string>
+    <string name="speech_runtime_name">Laufzeit für Offline-Spracherkennung</string>
+    <string name="speech_runtime_info">Spracherkennung offline auf diesem Gerät ausführen</string>
+    <string name="speech_description_download_size">%1$s · ca. %2$s</string>
+    <string name="speech_enable">Taste für neue Dinge gedrückt halten, um ein Ding per Sprache zu erstellen</string>
+    <string name="speech_save_audio">Sprachaufnahme auch als Anhang des Dings speichern</string>
+    <string name="speech_models">Erkennungsmodelle</string>
+    <string name="speech_model_480">Ausgewogen</string>
+    <string name="speech_model_160">Geringe Latenz</string>
+    <string name="speech_model_480_download_name">Ausgewogenes Modell</string>
+    <string name="speech_model_160_download_name">Modell mit geringer Latenz</string>
+    <string name="speech_metered_message">@string/spatial_metered_message</string>
+    <string name="speech_model_info">Unterstützt Chinesisch, Englisch; Textaktualisierung etwa alle %1$d ms</string>
+    <string name="speech_delete_confirm">Diese Sprachkomponente vom Gerät löschen? Sie muss bei erneuter Verwendung wieder heruntergeladen werden. Das Löschen der Laufzeit oder des ausgewählten Modells schaltet auch die Spracheingabe aus.</string>
+    <string name="speech_listening">Hört zu · zum Speichern loslassen, zum Abbrechen nach oben schieben</string>
+    <string name="speech_cancel_hint">Zum Abbrechen loslassen · zum Fortfahren nach unten schieben</string>
+    <string name="speech_finalizing">Erkennung wird abgeschlossen…</string>
+    <string name="speech_say_now">Jetzt sprechen</string>
+    <string name="speech_saved">Ding per Sprache erstellt</string>
+    <string name="speech_interrupted_saved">Spracheingabe unterbrochen; Inhalt gespeichert</string>
+    <string name="speech_permission_ready">Mikrofonzugriff erlaubt. Zum Sprechen die Taste erneut gedrückt halten.</string>
+    <string name="speech_microphone_permission">Mikrofonberechtigung</string>
+    <string name="speech_permission_denied">Für die Spracheingabe ist die Mikrofonberechtigung erforderlich</string>
+    <string name="speech_permission_settings">Einstellungen öffnen</string>
+    <string name="speech_permission_settings_message">Der Mikrofonzugriff ist deaktiviert. Erlaube den Zugriff in den Systemeinstellungen der App. Kehre zurück und halte die Taste für neue Dinge gedrückt, um zu sprechen.</string>
+    <string name="speech_undo_changed">Das Ding wurde bearbeitet; die Erstellung wurde nicht rückgängig gemacht</string>
+    <string name="speech_download_waiting">Warten auf Netzwerk · %1$s</string>
+    <string name="speech_download_preparing">Download wird vorbereitet…</string>
+    <string name="speech_runtime_installing">Laufzeit wird geprüft und installiert…</string>
+    <string name="speech_model_installing">Modell wird geprüft und installiert…</string>
+    <string name="speech_download_channel">Downloads von Sprachkomponenten</string>
+    <string name="speech_error_unsupported">Die Architektur dieses Geräts unterstützt keine Offline-Spracherkennung</string>
+    <string name="speech_error_space">Mindestens %1$s Speicherplatz freihalten</string>
+    <string name="speech_download_retry">Zum Wiederholen antippen</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

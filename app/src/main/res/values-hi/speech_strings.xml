@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">वॉइस इनपुट</string>
+    <string name="speech_behavior">व्यवहार</string>
+    <string name="speech_runtime_name">ऑफ़लाइन वॉइस पहचान का रनटाइम</string>
+    <string name="speech_runtime_info">इस डिवाइस पर ऑफ़लाइन वॉइस पहचान चलाएँ</string>
+    <string name="speech_description_download_size">%1$s · लगभग %2$s</string>
+    <string name="speech_enable">आवाज़ से चीज़ बनाने के लिए नई चीज़ का बटन दबाकर रखें</string>
+    <string name="speech_save_audio">आवाज़ को चीज़ के अटैचमेंट के रूप में भी सहेजें</string>
+    <string name="speech_models">पहचान मॉडल</string>
+    <string name="speech_model_480">संतुलित</string>
+    <string name="speech_model_160">कम विलंब</string>
+    <string name="speech_model_480_download_name">संतुलित मॉडल</string>
+    <string name="speech_model_160_download_name">कम विलंब वाला मॉडल</string>
+    <string name="speech_metered_message">@string/spatial_metered_message</string>
+    <string name="speech_model_info">चीनी, अंग्रेज़ी का समर्थन; टेक्स्ट लगभग हर %1$d ms में अपडेट होता है</string>
+    <string name="speech_delete_confirm">इस डिवाइस से यह वॉइस घटक हटाएँ? दोबारा इस्तेमाल करने के लिए इसे फिर डाउनलोड करना होगा। रनटाइम या चुना हुआ मॉडल हटाने से वॉइस इनपुट भी बंद हो जाएगा।</string>
+    <string name="speech_listening">सुन रहा है · सहेजने के लिए छोड़ें, रद्द करने के लिए ऊपर सरकाएँ</string>
+    <string name="speech_cancel_hint">रद्द करने के लिए छोड़ें · जारी रखने के लिए नीचे सरकाएँ</string>
+    <string name="speech_finalizing">पहचान पूरी हो रही है…</string>
+    <string name="speech_say_now">बोलना शुरू करें</string>
+    <string name="speech_saved">आवाज़ से चीज़ बनाई गई</string>
+    <string name="speech_interrupted_saved">वॉइस इनपुट रुक गया; सामग्री सहेजी गई</string>
+    <string name="speech_permission_ready">माइक्रोफ़ोन की अनुमति मिल गई। बोलने के लिए बटन फिर दबाकर रखें।</string>
+    <string name="speech_microphone_permission">माइक्रोफ़ोन की अनुमति</string>
+    <string name="speech_permission_denied">वॉइस इनपुट के लिए माइक्रोफ़ोन की अनुमति चाहिए</string>
+    <string name="speech_permission_settings">सेटिंग्स खोलें</string>
+    <string name="speech_permission_settings_message">माइक्रोफ़ोन का ऐक्सेस बंद है। ऐप की सिस्टम सेटिंग्स में माइक्रोफ़ोन की अनुमति दें। वापस आकर बोलने के लिए नई चीज़ का बटन दबाकर रखें।</string>
+    <string name="speech_undo_changed">चीज़ में बदलाव किए गए हैं; उसका बनाना पूर्ववत नहीं किया गया</string>
+    <string name="speech_download_waiting">नेटवर्क की प्रतीक्षा में · %1$s</string>
+    <string name="speech_download_preparing">डाउनलोड की तैयारी…</string>
+    <string name="speech_runtime_installing">रनटाइम की जाँच और इंस्टॉलेशन जारी…</string>
+    <string name="speech_model_installing">मॉडल की जाँच और इंस्टॉलेशन जारी…</string>
+    <string name="speech_download_channel">वॉइस घटकों के डाउनलोड</string>
+    <string name="speech_error_unsupported">इस डिवाइस का आर्किटेक्चर ऑफ़लाइन वॉइस पहचान का समर्थन नहीं करता</string>
+    <string name="speech_error_space">कम से कम %1$s जगह खाली रखें</string>
+    <string name="speech_download_retry">फिर कोशिश करने के लिए टैप करें</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

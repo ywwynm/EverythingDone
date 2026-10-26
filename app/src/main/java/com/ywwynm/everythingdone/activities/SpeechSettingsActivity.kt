@@ -1,5 +1,6 @@
 package com.ywwynm.everythingdone.activities
 
+import android.text.format.Formatter
 import android.view.View
 import android.widget.CheckBox
 import android.widget.ImageView
@@ -17,6 +18,7 @@ import com.ywwynm.everythingdone.fragments.AlertDialogFragment
 import com.ywwynm.everythingdone.speech.SpeechMicrophonePermission
 import com.ywwynm.everythingdone.speech.SpeechAssets
 import com.ywwynm.everythingdone.speech.SpeechDownloadWorker
+import com.ywwynm.everythingdone.speech.SpeechDownloadPrompt
 import com.ywwynm.everythingdone.speech.SpeechInput
 import com.ywwynm.everythingdone.speech.SpeechPreferences
 import com.ywwynm.everythingdone.speech.SpeechVariant
@@ -29,7 +31,6 @@ import com.ywwynm.everythingdone.views.GradientRippleDrawable
 class SpeechSettingsActivity : EverythingDoneBaseActivity() {
     private lateinit var enabled: CheckBox
     private lateinit var saveAudio: CheckBox
-    private lateinit var readiness: TextView
     private val components = mutableListOf<ComponentRow>()
     private var refreshing = false
     private var work: WorkInfo? = null
@@ -51,7 +52,6 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
     override fun findViews() {
         enabled = f(R.id.cb_speech_enable)
         saveAudio = f(R.id.cb_speech_save_audio)
-        readiness = f(R.id.tv_speech_readiness)
         components += ComponentRow(f(R.id.row_speech_runtime), null)
         components += ComponentRow(f(R.id.row_speech_model_480), SpeechVariant.MS480)
         components += ComponentRow(f(R.id.row_speech_model_160), SpeechVariant.MS160)
@@ -78,7 +78,7 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
             BackgroundUtil.applyCheckboxAccent(checkbox, accent, footprintDp = BackgroundUtil.CHECKBOX_LABEL_ROW_FOOTPRINT_DP, uncheckedGradient = true)
             GradientRippleDrawable.applyCheckboxRipple(checkbox, accent)
         }
-        listOf(R.id.row_speech_enable, R.id.row_speech_save_audio, R.id.row_speech_permission).forEach { id ->
+        listOf(R.id.row_speech_enable, R.id.row_speech_save_audio).forEach { id ->
             GradientRippleDrawable.applyAccentRowRipple(f(id), accent, accent.representativeColor())
         }
         components.forEach { row ->
@@ -88,17 +88,9 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
                 SpeechVariant.MS480 -> R.string.speech_model_480
                 SpeechVariant.MS160 -> R.string.speech_model_160
             })
-            row.description.setText(when (variant) {
-                null -> R.string.speech_runtime_info
-                SpeechVariant.MS480 -> R.string.speech_model_480_info
-                SpeechVariant.MS160 -> R.string.speech_model_160_info
-            })
             row.radio.visibility = if (variant == null) View.GONE else View.VISIBLE
             row.radio.contentDescription = row.title.text
             if (variant != null) {
-                row.root.findViewById<LinearLayout>(R.id.ll_speech_component_text).let { text ->
-                    (text.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12)
-                }
                 BackgroundUtil.applyRadioAccent(row.radio, accent, footprintDp = BackgroundUtil.CHECKBOX_LABEL_ROW_FOOTPRINT_DP, uncheckedGradient = true)
                 GradientRippleDrawable.applyCheckboxRipple(row.radio, accent)
             }
@@ -119,9 +111,6 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
         toolbar.setNavigationOnClickListener { finish() }
     }
     override fun setEvents() {
-        f<View>(R.id.row_speech_permission).setOnClickListener {
-            SpeechMicrophonePermission.request(this, changed = ::refresh)
-        }
         f<View>(R.id.row_speech_enable).setOnClickListener { enabled.toggle() }
         f<View>(R.id.row_speech_save_audio).setOnClickListener { saveAudio.toggle() }
         enabled.setOnCheckedChangeListener { _, checked ->
@@ -135,9 +124,11 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
         components.forEach { row ->
             val select = View.OnClickListener {
                 if (!downloading) {
-                    row.variant?.let { SpeechPreferences.setVariant(this, it); SpeechInput.settingsChanged() }
-                    refresh()
                     if (!installed(row)) download(row.variant?.chunkMs ?: 0)
+                    else {
+                        row.variant?.let { SpeechPreferences.setVariant(this, it); SpeechInput.settingsChanged() }
+                        refresh()
+                    }
                 }
             }
             row.root.setOnClickListener(select)
@@ -146,7 +137,8 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
                 if (downloading) WorkManager.getInstance(this).cancelUniqueWork(SpeechDownloadWorker.WORK)
                 else download(row.variant?.chunkMs ?: 0)
             }
-            row.delete.setOnClickListener { confirm(getString(R.string.speech_delete_confirm)) {
+            row.delete.setOnClickListener { if (!downloading) confirm(getString(R.string.speech_delete_confirm)) {
+                if (downloading) return@confirm
                 if (row.variant == null || SpeechPreferences.variant(this) == row.variant) SpeechPreferences.setEnabled(this, false)
                 SpeechInput.deleteAssets(row.variant) { refresh() }
             } }
@@ -173,40 +165,64 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
         val bytes = runtime + if (model != null && !SpeechAssets.modelReady(this, model)) model.archiveSize else 0
         if (bytes == 0L) { if (enableAfter) enable(); return }
         refresh()
-        confirm(getString(R.string.speech_download_confirm, (bytes + 1048575) / 1048576)) {
+        val name = SpeechDownloadPrompt.componentName(this, model)
+        SpeechDownloadPrompt.request(this, name, bytes) { allowMetered ->
             if (enableAfter) enable()
-            SpeechDownloadWorker.enqueue(this, chunk, true)
+            SpeechDownloadWorker.enqueue(this, chunk, allowMetered)
         }
     }
     private fun refresh() {
         refreshing = true
         enabled.isChecked = SpeechPreferences.enabled(this)
         saveAudio.isChecked = SpeechPreferences.saveAudio(this)
-        val microphoneGranted = SpeechMicrophonePermission.granted(this)
-        f<View>(R.id.row_speech_permission).visibility = if (enabled.isChecked && !microphoneGranted) View.VISIBLE else View.GONE
-        val snapshot = SpeechInput.state.value
-        readiness.text = if (!enabled.isChecked) getString(R.string.speech_disabled)
-            else if (!microphoneGranted) getString(R.string.speech_permission_denied)
-            else snapshot?.error ?: getString(if (snapshot?.preparing == true) R.string.speech_initializing else if (snapshot?.ready == true) R.string.speech_preloaded else R.string.speech_components_needed)
-        val component = work?.outputData?.getString("component") ?: work?.progress?.getString("component") ?: "runtime"
+        val component = work?.outputData?.getString("component") ?: work?.progress?.getString("component")
+            ?: if (SpeechAssets.runtimeReady(this)) {
+                components.firstOrNull { it.variant != null && it.key in work?.tags.orEmpty() }?.key ?: "runtime"
+            } else "runtime"
         components.forEach { row ->
             val ready = installed(row)
             val active = downloading && component == row.key
-            row.radio.isChecked = SpeechPreferences.variant(this) == row.variant
+            val selected = ready && SpeechPreferences.variant(this) == row.variant
+            val size = Formatter.formatFileSize(this, if (ready) {
+                row.variant?.let { SpeechAssets.modelInstalledBytes(this, it) } ?: SpeechAssets.runtimeInstalledBytes(this)
+            } else row.variant?.archiveSize ?: SpeechAssets.RUNTIME_SIZE)
+            val description = row.variant?.let { getString(R.string.speech_model_info, it.chunkMs) }
+                ?: getString(R.string.speech_runtime_info)
+            row.description.text = if (row.variant == null && !ready) {
+                getString(R.string.speech_description_download_size, description, size)
+            } else description
+            row.radio.visibility = if (row.variant != null && ready) View.VISIBLE else View.GONE
+            row.root.findViewById<LinearLayout>(R.id.ll_speech_component_text).let { text ->
+                val margin = if (row.radio.visibility == View.VISIBLE) dp(12) else 0
+                val params = text.layoutParams as LinearLayout.LayoutParams
+                if (params.marginStart != margin) {
+                    params.marginStart = margin
+                    text.layoutParams = params
+                }
+            }
+            row.root.isEnabled = !downloading
+            row.root.alpha = if (!downloading || active) 1f else .4f
+            row.radio.isChecked = selected
             row.radio.isEnabled = !downloading
             row.status.text = when {
-                active -> getString(R.string.speech_download_progress, work?.progress?.getString("message") ?: getString(R.string.speech_download_waiting), work?.progress?.getInt("percent", 0) ?: 0)
-                work?.state == WorkInfo.State.FAILED && component == row.key -> work?.outputData?.getString("error") ?: getString(R.string.speech_download_failed)
-                else -> getString(if (ready) R.string.speech_ready else R.string.speech_missing)
+                active && work?.state == WorkInfo.State.ENQUEUED -> getString(R.string.speech_download_waiting, size)
+                active -> SpeechDownloadWorker.progressText(this, work?.progress)
+                selected -> getString(R.string.spatial_model_enabled, size)
+                ready -> getString(if (row.variant == null) R.string.spatial_runtime_installed else R.string.spatial_model_installed, size)
+                work?.state == WorkInfo.State.FAILED && component == row.key -> getString(
+                    R.string.spatial_model_failed, SpeechDownloadWorker.failureText(this, work?.outputData)
+                )
+                row.variant == null -> getString(R.string.spatial_model_not_downloaded_short)
+                else -> getString(R.string.spatial_model_not_downloaded, size)
             }
             row.action.visibility = if (!ready || active) View.VISIBLE else View.GONE
             row.action.isEnabled = !downloading || active
-            row.action.alpha = if (row.action.isEnabled) 1f else .4f
-            row.action.contentDescription = getString(if (active) R.string.speech_cancel_download else R.string.speech_download)
+            row.action.alpha = 1f
+            row.action.contentDescription = getString(if (active) R.string.cancel else R.string.spatial_download)
             row.action.setImageDrawable(DisplayUtil.opaqueTintDrawable(this, ContextCompat.getDrawable(this, if (active) R.drawable.vec_ic_download_cancel else R.drawable.vec_ic_download), ContextCompat.getColor(this, R.color.app_chrome_control_unchecked)))
             row.delete.visibility = if (ready && !active) View.VISIBLE else View.GONE
             row.delete.isEnabled = !downloading
-            row.delete.alpha = if (downloading) .4f else 1f
+            row.delete.alpha = 1f
         }
         refreshing = false
     }

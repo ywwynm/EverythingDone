@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">音声入力</string>
+    <string name="speech_behavior">動作</string>
+    <string name="speech_runtime_name">オフライン音声認識の実行環境</string>
+    <string name="speech_runtime_info">この端末でオフライン音声認識を実行</string>
+    <string name="speech_description_download_size">%1$s · 約%2$s</string>
+    <string name="speech_enable">新規メモボタンを長押しして音声でメモを作成</string>
+    <string name="speech_save_audio">音声もメモの添付ファイルとして保存</string>
+    <string name="speech_models">認識モデル</string>
+    <string name="speech_model_480">バランス</string>
+    <string name="speech_model_160">低遅延</string>
+    <string name="speech_model_480_download_name">バランスモデル</string>
+    <string name="speech_model_160_download_name">低遅延モデル</string>
+    <string name="speech_metered_message">@string/spatial_metered_message</string>
+    <string name="speech_model_info">中国語、英語に対応、約 %1$d ms ごとにテキストを更新</string>
+    <string name="speech_delete_confirm">この端末からこの音声コンポーネントを削除しますか？再使用時には再ダウンロードが必要です。実行環境または選択中のモデルを削除すると、音声入力も無効になります。</string>
+    <string name="speech_listening">聞き取り中 · 離すと保存、上にスライドでキャンセル</string>
+    <string name="speech_cancel_hint">離すとキャンセル · 下にスライドで続行</string>
+    <string name="speech_finalizing">認識結果を確定中…</string>
+    <string name="speech_say_now">話し始めてください</string>
+    <string name="speech_saved">音声でメモを作成しました</string>
+    <string name="speech_interrupted_saved">音声入力が中断されました。内容は保存されました</string>
+    <string name="speech_permission_ready">マイクの使用が許可されました。もう一度ボタンを長押しして話してください</string>
+    <string name="speech_microphone_permission">マイクの権限</string>
+    <string name="speech_permission_denied">音声入力にはマイクの権限が必要です</string>
+    <string name="speech_permission_settings">設定を開く</string>
+    <string name="speech_permission_settings_message">マイクへのアクセスが無効です。アプリのシステム設定でマイクの使用を許可し、戻って新規メモボタンを長押しして話してください。</string>
+    <string name="speech_undo_changed">メモは編集されているため、作成を元に戻せませんでした</string>
+    <string name="speech_download_waiting">ネットワークを待機中 · %1$s</string>
+    <string name="speech_download_preparing">ダウンロードを準備中…</string>
+    <string name="speech_runtime_installing">実行環境を検証してインストール中…</string>
+    <string name="speech_model_installing">モデルを検証してインストール中…</string>
+    <string name="speech_download_channel">音声コンポーネントのダウンロード</string>
+    <string name="speech_error_unsupported">この端末のアーキテクチャはオフライン音声認識に対応していません</string>
+    <string name="speech_error_space">空き容量を%1$s以上確保してください</string>
+    <string name="speech_download_retry">タップして再試行</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

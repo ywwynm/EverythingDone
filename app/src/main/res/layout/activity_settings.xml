@@ -1516,11 +1516,7 @@
                         android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="12dp" android:paddingBottom="12dp"
                         android:background="@drawable/selectable_item_background">
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:text="@string/speech_settings_title" android:textSize="16sp"
-                            android:textColor="@color/app_chrome_on_surface_primary" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp" android:text="@string/speech_settings_summary" android:textSize="14sp"
-                            android:textColor="@color/app_chrome_on_surface_secondary" />
+                            android:text="@string/speech_page_title" android:textSize="16sp" />
                     </LinearLayout>
 
                     <RelativeLayout

@@ -4,6 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <instrumentation android:name=".speechprototype.SpeechSettingsProbe"
+        android:targetPackage="${applicationId}" android:label="语音设置多语言、组件状态与布局检查" />
     <instrumentation android:name=".speechprototype.SpeechHomeCancellationProbe"
         android:targetPackage="${applicationId}" android:label="首页语音取消退场与实际重力输入验证" />
     <instrumentation android:name=".speechprototype.SpeechHomeEntryProbe"

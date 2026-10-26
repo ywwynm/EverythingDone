@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_page_title">语音输入</string>
+    <string name="speech_behavior">行为</string>
+    <string name="speech_runtime_name">离线语音识别运行环境</string>
+    <string name="speech_runtime_info">在本机执行离线语音识别</string>
+    <string name="speech_description_download_size">%1$s · 约%2$s</string>
+    <string name="speech_enable">长按新建记事按钮以通过语音创建记事</string>
+    <string name="speech_save_audio">将语音同时保存为记事附件</string>
+    <string name="speech_models">识别模型</string>
+    <string name="speech_model_480">均衡</string>
+    <string name="speech_model_160">低延迟</string>
+    <string name="speech_model_480_download_name">均衡模型</string>
+    <string name="speech_model_160_download_name">低延迟模型</string>
+    <string name="speech_metered_message">%1$s需要下载%2$s；中断后可以续传。</string>
+    <string name="speech_model_info">支持中文、英文，文字约每 %1$d ms更新</string>
+    <string name="speech_delete_confirm">删除本机的此项语音组件？再次使用时需要重新下载。删除运行环境或当前模型也会关闭语音输入。</string>
+    <string name="speech_listening">正在听 · 松手完成，上滑取消</string>
+    <string name="speech_cancel_hint">松手取消 · 下滑可继续</string>
+    <string name="speech_finalizing">正在定稿…</string>
+    <string name="speech_say_now">请开始说话</string>
+    <string name="speech_saved">已创建语音记事</string>
+    <string name="speech_interrupted_saved">语音输入已中断，内容已保存</string>
+    <string name="speech_permission_ready">麦克风权限已开启，请再次长按说话</string>
+    <string name="speech_microphone_permission">麦克风权限</string>
+    <string name="speech_permission_denied">尚未获得麦克风权限，无法使用语音输入</string>
+    <string name="speech_permission_settings">前往设置</string>
+    <string name="speech_permission_settings_message">麦克风访问已被关闭。请在应用的系统设置中允许麦克风权限，返回后再次长按新建记事按钮说话。</string>
+    <string name="speech_undo_changed">记事已被修改，未撤销创建</string>
+    <string name="speech_download_waiting">正在等待网络 · %1$s</string>
+    <string name="speech_download_preparing">正在准备下载…</string>
+    <string name="speech_runtime_installing">正在校验并安装运行环境…</string>
+    <string name="speech_model_installing">正在校验并安装模型…</string>
+    <string name="speech_download_channel">语音组件下载</string>
+    <string name="speech_error_unsupported">本机架构暂不支持离线语音识别</string>
+    <string name="speech_error_space">请至少保留%1$s可用空间</string>
+    <string name="speech_download_retry">请点击重试</string>
+    <string name="speech_runtime">@string/spatial_settings_runtime</string>
+    <string name="speech_delete">@string/act_delete</string>
+    <string name="speech_undo">@string/act_undo</string>
+</resources>

@@ -30,6 +30,19 @@ def read(locale):
             entries[key] = node
     return entries, errors
 
+def resolved_text(node, entries, fallback):
+    """先解析字符串别名，才能检查复用文案的实际格式参数。"""
+    text = ''.join(node.itertext())
+    seen = set()
+    while alias := re.fullmatch(r'@string/([A-Za-z0-9_]+)', text.strip()):
+        key = ('string', alias.group(1))
+        if key in seen: raise ValueError(f'循环资源引用 {key[1]}')
+        seen.add(key)
+        referenced = entries.get(key, fallback.get(key))
+        if referenced is None: raise ValueError(f'资源引用不存在 {key[1]}')
+        text = ''.join(referenced.itertext())
+    return text
+
 def check():
     loaded = {locale: read(locale) for locale in LOCALES}
     baseline = loaded['values-zh-rCN'][0]
@@ -52,9 +65,14 @@ def check():
                     errors.append(f'{locale}: 复数缺少 other {key[1]}')
                 source_items = [next(item for item in source_items if item.get('quantity') == 'other')] * len(target_items)
             for index, (base_item, item) in enumerate(zip(source_items, target_items)):
-                text = ''.join(item.itertext())
+                try:
+                    source_text = resolved_text(base_item, loaded['values-zh-rCN'][0], loaded['values'][0])
+                    text = resolved_text(item, entries, loaded['values'][0])
+                except ValueError as error:
+                    errors.append(f'{locale}: {key[1]}[{index}]: {error}')
+                    continue
                 if not text.strip(): errors.append(f'{locale}: 空文案 {key[1]}[{index}]')
-                expected = {} if source.get('formatted') == 'false' else parameters(''.join(base_item.itertext()))
+                expected = {} if source.get('formatted') == 'false' else parameters(source_text)
                 actual = {} if target.get('formatted') == 'false' else parameters(text)
                 # 中文帮助保留原有字面日期例子；外语按已授权的语言日期顺序填入示例。
                 if key[1] == 'create_daily_todo_help_info' and not locale.startswith('values-zh-'):
