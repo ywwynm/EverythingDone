@@ -285,7 +285,7 @@ class SpatialPhotoSettingsActivity : EverythingDoneBaseActivity() {
             val radio = findViewById<RadioButton>(id)
             BackgroundUtil.applyRadioAccent(
                 radio, bg,
-                footprintDp = BackgroundUtil.CHECKBOX_LABEL_ROW_FOOTPRINT_DP,
+                // 默认 24dp 行首占位，与组图标中心对齐；右侧倾斜开关仍用 32dp。
                 uncheckedGradient = true
             )
             GradientRippleDrawable.applyCheckboxRipple(radio, bg)
@@ -295,7 +295,6 @@ class SpatialPhotoSettingsActivity : EverythingDoneBaseActivity() {
                 val checkbox = findViewById<CheckBox>(id)
                 BackgroundUtil.applyCheckboxAccent(
                     checkbox, bg,
-                    footprintDp = BackgroundUtil.CHECKBOX_LABEL_ROW_FOOTPRINT_DP,
                     uncheckedGradient = true
                 )
                 GradientRippleDrawable.applyCheckboxRipple(checkbox, bg)
@@ -1591,7 +1590,7 @@ class SpatialPhotoSettingsActivity : EverythingDoneBaseActivity() {
     }
 
     /**
-     * 勾选控件只在模型已下载时显示（GONE）。控件在时文字容器缩进 12dp 紧随其后；
+     * 勾选控件只在模型已下载时显示（GONE）。24dp 控件后留 14dp，与组标题文字左对齐；
      * 控件没了就把缩进改成 2dp——行自身 padding 16dp 之上再 2dp，文字左缘落在 18dp，
      * 与组标题图标的左缘同一条线（2026-08-15 用户要求，不顶行首也不吊在 28dp 半空）。
      * 文字容器没有 id，但每行结构固定为「控件、文字、下载钮、删除钮」，按相邻关系取。
@@ -1600,7 +1599,8 @@ class SpatialPhotoSettingsActivity : EverythingDoneBaseActivity() {
         control.visibility = if (visible) View.VISIBLE else View.GONE
         val parent = control.parent as ViewGroup
         val texts = parent.getChildAt(parent.indexOfChild(control) + 1)
-        val margin = ((if (visible) 12f else 2f) * resources.displayMetrics.density).toInt()
+        val margin = if (visible) resources.getDimensionPixelSize(R.dimen.settings_leading_control_text_gap)
+            else (2f * resources.displayMetrics.density).toInt()
         val lp = texts.layoutParams as ViewGroup.MarginLayoutParams
         if (lp.marginStart != margin) {
             lp.marginStart = margin

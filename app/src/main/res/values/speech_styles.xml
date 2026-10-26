@@ -48,11 +48,7 @@
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/app_chrome_on_surface_hint</item>
     </style>
-    <style name="SpeechSettingsAction">
-        <item name="android:layout_width">40dp</item>
-        <item name="android:layout_height">40dp</item>
-        <item name="android:layout_marginStart">8dp</item>
-        <item name="android:scaleType">center</item>
+    <style name="SpeechSettingsAction" parent="SettingsComponentAction">
         <item name="android:focusable">true</item>
     </style>
 </resources>

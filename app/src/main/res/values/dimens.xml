@@ -91,6 +91,8 @@
 
     <dimen name="settings_card_margin_top">8dp</dimen>
     <dimen name="settings_card_margin_side">-2dp</dimen>
+    <!-- 行首 16 + 控件占位 24 + 间距 14 = 组标题 18 + 图标 20 + 图文间距 16。 -->
+    <dimen name="settings_leading_control_text_gap">14dp</dimen>
 
     <dimen name="dialog_width_thing_doing">280dp</dimen>
     <dimen name="dialog_width_date_time">320dp</dimen>

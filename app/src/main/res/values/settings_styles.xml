@@ -1,0 +1,10 @@
+<resources>
+    <!-- 保留 40dp 点击区域，向行末补偿 4dp，与首页 32dp 复选控件的中心对齐。 -->
+    <style name="SettingsComponentAction">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:layout_marginEnd">-4dp</item>
+        <item name="android:scaleType">center</item>
+    </style>
+</resources>

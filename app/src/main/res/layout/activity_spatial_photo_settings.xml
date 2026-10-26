@@ -109,22 +109,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_runtime"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_runtime_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -158,8 +148,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:orientation="vertical">
 
                             <TextView
@@ -186,22 +176,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_qnn"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_qnn_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -276,8 +256,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -297,22 +277,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_zipdepth"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_zipdepth_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -340,8 +310,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -361,22 +331,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_dav2"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_dav2_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -404,8 +364,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -425,22 +385,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_da3"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_da3_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -468,8 +418,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -489,22 +439,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_moge2"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_moge2_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -532,8 +472,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -553,22 +493,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_moge2b"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_moge2b_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -680,8 +610,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -701,22 +631,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_migan"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_migan_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -744,8 +664,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -765,22 +685,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_aotgan"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_aotgan_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -808,8 +718,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -829,22 +739,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_big_lama"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_big_lama_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -872,8 +772,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -893,22 +793,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_big_lama_npu"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_big_lama_npu_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -1027,8 +917,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:orientation="vertical">
 
                             <TextView
@@ -1047,22 +937,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_modnet"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_modnet_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -1137,8 +1017,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -1158,22 +1038,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_rfdetr_seg"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_rfdetr_seg_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                         android:visibility="gone"/>
 
@@ -1201,8 +1071,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -1222,22 +1092,12 @@
 
                         </LinearLayout>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_rfdetr_npu"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_rfdetr_npu_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 
@@ -1266,8 +1126,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginLeft="12dp"
+                            android:layout_marginStart="@dimen/settings_leading_control_text_gap"
+                            android:layout_marginLeft="@dimen/settings_leading_control_text_gap"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -1290,22 +1150,12 @@
 
 
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/btn_edgetam_refinement"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/spatial_download"/>
 
-                        <ImageView
+                        <ImageView style="@style/SettingsComponentAction"
                             android:id="@+id/iv_edgetam_refinement_delete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:scaleType="center"
                             android:contentDescription="@string/act_delete"
                             android:visibility="gone"/>
 

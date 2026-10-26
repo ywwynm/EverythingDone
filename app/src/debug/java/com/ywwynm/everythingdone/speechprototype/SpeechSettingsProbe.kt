@@ -24,6 +24,7 @@ import com.ywwynm.everythingdone.Def
 import com.ywwynm.everythingdone.R
 import com.ywwynm.everythingdone.activities.SettingsActivity
 import com.ywwynm.everythingdone.activities.SpeechSettingsActivity
+import com.ywwynm.everythingdone.settings.SettingsAlignmentChecks
 import com.ywwynm.everythingdone.speech.SpeechAssets
 import com.ywwynm.everythingdone.speech.SpeechDownloadWorker
 import com.ywwynm.everythingdone.speech.SpeechDownloadPrompt
@@ -51,6 +52,7 @@ class SpeechSettingsProbe : Instrumentation() {
     private val hiddenAssets = mutableListOf<Pair<File, File>>()
     private val generatedFiles = mutableListOf<File>()
     private var probeDownloadId: UUID? = null
+    private val alignment = SettingsAlignmentChecks(::verify, samples)
 
     override fun onCreate(arguments: Bundle?) { super.onCreate(arguments); args = arguments ?: Bundle(); start() }
     private fun <T> main(block: () -> T): T {
@@ -121,6 +123,9 @@ class SpeechSettingsProbe : Instrumentation() {
     }
     private fun shot(name: String) {
         syncFrame()
+        main { (host as? SpeechSettingsActivity)?.let {
+            alignment.inspect(it, it.findViewById(R.id.speech_settings_scroll), name)
+        } }
         val image = uiAutomation.takeScreenshot() ?: error("无法截屏")
         File(output, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
         image.recycle()
@@ -203,7 +208,10 @@ class SpeechSettingsProbe : Instrumentation() {
         refresh(activity, finished)
         capture("transition-finished", activity)
         val completed = selectionSample(activity, "completed-without-reopening", SpeechVariant.MS160)
-        verify("completed radio has 12dp gap", kotlin.math.abs(completed.getDouble("gapDp") - 12.0) < 1.0)
+        verify("completed text aligns with settings title", main {
+            alignment.leadingTextIsAligned(activity.findViewById<View>(R.id.row_speech_model_160)
+                .findViewById(R.id.ll_speech_component_text))
+        })
         val reopened = open("zh-CN")
         capture("transition-reopened", reopened)
         val afterReopen = selectionSample(reopened, "reopened", SpeechVariant.MS160)
@@ -281,7 +289,9 @@ class SpeechSettingsProbe : Instrumentation() {
         capture("real-completed", activity)
         val selected = selectionSample(activity, "real-completed", SpeechVariant.MS160)
         verify("successful download automatically selects model", prefs.getInt("chunk-ms", 0) == 160 && selected.getBoolean("checked") && selected.getInt("centerAlpha") > 200)
-        verify("real completion spacing", kotlin.math.abs(selected.getDouble("gapDp") - 12.0) < 1.0)
+        verify("real completion text aligns with settings title", main {
+            alignment.leadingTextIsAligned(row.findViewById(R.id.ll_speech_component_text))
+        })
         verify("download does not enable voice behavior", !SpeechPreferences.enabled(activity))
         // 完成后通过原界面打开功能，确认实际识别器也使用新模型；不录音、不创建记事。
         main { activity.findViewById<View>(R.id.row_speech_enable).performClick() }
@@ -357,6 +367,11 @@ class SpeechSettingsProbe : Instrumentation() {
         try {
             check(WorkManager.getInstance(targetContext).getWorkInfosForUniqueWork(SpeechDownloadWorker.WORK).get().none { !it.state.isFinished }) { "已有语音下载任务" }
             check(main { SpeechInput.state.value?.phase == SpeechInput.Phase.IDLE }) { "正在语音输入" }
+            host = startActivitySync(Intent(targetContext, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            syncFrame()
+            main { alignment.reference(host!!) }
+            shot("settings-reference")
+            close()
             if (args.getString("mode") == "transitions") { transitions(); return }
             if (args.getString("mode") == "download") { realDownload(); return }
             check(prefs.edit().remove("enabled").remove("save-audio").commit())

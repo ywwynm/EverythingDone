@@ -91,7 +91,8 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
             row.radio.visibility = if (variant == null) View.GONE else View.VISIBLE
             row.radio.contentDescription = row.title.text
             if (variant != null) {
-                BackgroundUtil.applyRadioAccent(row.radio, accent, footprintDp = BackgroundUtil.CHECKBOX_LABEL_ROW_FOOTPRINT_DP, uncheckedGradient = true)
+                // 行首使用默认 24dp 占位：16dp 行留白 + 12dp 半宽 = 组图标中心 28dp。
+                BackgroundUtil.applyRadioAccent(row.radio, accent, uncheckedGradient = true)
                 GradientRippleDrawable.applyCheckboxRipple(row.radio, accent)
             }
             GradientRippleDrawable.applyAccentRowRipple(row.root, accent, accent.representativeColor())
@@ -193,7 +194,9 @@ class SpeechSettingsActivity : EverythingDoneBaseActivity() {
             } else description
             row.radio.visibility = if (row.variant != null && ready) View.VISIBLE else View.GONE
             row.root.findViewById<LinearLayout>(R.id.ll_speech_component_text).let { text ->
-                val margin = if (row.radio.visibility == View.VISIBLE) dp(12) else 0
+                val margin = if (row.radio.visibility == View.VISIBLE) {
+                    resources.getDimensionPixelSize(R.dimen.settings_leading_control_text_gap)
+                } else 0
                 val params = text.layoutParams as LinearLayout.LayoutParams
                 if (params.marginStart != margin) {
                     params.marginStart = margin

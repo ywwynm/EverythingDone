@@ -1,0 +1,59 @@
+{
+  "date": "2026-10-26",
+  "baseline": {
+    "device": "一加 15T",
+    "checks": 506,
+    "failures": 54,
+    "controlOffsetPx": 14,
+    "textOffsetPx": 21,
+    "actionOffsetPx": -14
+  },
+  "validation": [
+    {
+      "scenario": "oneplus-speech-transitions",
+      "coverage": "语音输入连续状态",
+      "checks": 506,
+      "failures": 0,
+      "measuredCoordinates": 102,
+      "maxAbsoluteErrorPx": 0.0,
+      "reference": {
+        "scene": "settings-reference",
+        "iconCenter": 98,
+        "textStart": 189,
+        "trailingCenter": 1104
+      }
+    },
+    {
+      "scenario": "oneplus-speech-states",
+      "coverage": "语音输入全部状态、中文与德文、深色",
+      "checks": 1189,
+      "failures": 0,
+      "measuredCoordinates": 211,
+      "maxAbsoluteErrorPx": 0.0,
+      "reference": {
+        "scene": "settings-reference",
+        "iconCenter": 98,
+        "textStart": 189,
+        "trailingCenter": 1104
+      }
+    },
+    {
+      "scenario": "samsung-spatial",
+      "coverage": "空间照片全部分组与动态状态",
+      "checks": 3203,
+      "failures": 0,
+      "measuredCoordinates": 1248,
+      "maxAbsoluteErrorPx": 0.5,
+      "reference": {
+        "scene": "settings-reference",
+        "iconCenter": 105.5,
+        "textStart": 203,
+        "trailingCenter": 1320
+      }
+    }
+  ],
+  "jvmTests": 37,
+  "screenshotsReviewed": true,
+  "stateReplay": "真实组件和页面；就绪标记暂存恢复；工作状态固定重放；未重下模型",
+  "originalDataRestored": true
+}
